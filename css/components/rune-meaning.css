@@ -132,3 +132,13 @@
     .rune-meaning__nav--prev { left: 8px; }
     .rune-meaning__nav--next { right: 8px; }
 }
+
+/* Canvas 花邊符石卡（取代大符號） */
+.rune-meaning__canvas {
+    display: block;
+    width: 130px;
+    height: auto;
+    margin: 0 auto var(--space-sm);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}

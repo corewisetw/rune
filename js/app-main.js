@@ -255,13 +255,14 @@ class RuneDivinationApp {
             const item = document.createElement('div');
             item.className = 'rune-library__item';
             item.innerHTML = `
-                <span class="rune-library__symbol">${rune.symbol}</span>
+                <canvas class="rune-library__canvas" width="200" height="300" data-rune-id="${(rune.name || '').toLowerCase()}"></canvas>
                 <span class="rune-library__name">${rune.name}</span>
                 <span class="rune-library__cname">${rune.chineseName}</span>
             `;
             item.addEventListener('click', () => this.showRuneDetail(rune));
             grid.appendChild(item);
         });
+        this._paintRuneCanvases(grid);
     }
 
     /**
@@ -276,7 +277,7 @@ class RuneDivinationApp {
 
         const html = `
             <div class="rune-detail__hero">
-                <div class="rune-detail__symbol">${rune.symbol}</div>
+                <canvas class="rune-detail__canvas" width="200" height="300" data-rune-id="${(rune.name || '').toLowerCase()}"></canvas>
                 <div class="rune-detail__names">
                     <span class="rune-detail__name">${rune.name}</span>
                     <span class="rune-detail__cname">${rune.chineseName}</span>
@@ -303,6 +304,7 @@ class RuneDivinationApp {
             subtitle: `${rune.name}（${rune.chineseName}） · ${this.currentRuneIndex + 1}/${total}`,
             counter: `${this.currentRuneIndex + 1} / ${total}`
         });
+        this._paintRuneCanvases(document.getElementById('runeLibraryDetail'));
     }
 
     /**
@@ -690,12 +692,24 @@ class RuneDivinationApp {
         const kw = (rune.keywords || []).map(k => `<span class="rune-meaning__tag">${k}</span>`).join('');
         body.innerHTML = `
             <div class="rune-meaning__pos">${posLabel ? posLabel + ' · ' : ''}${this.meaningIndex + 1} / ${total}</div>
-            <div class="rune-meaning__symbol" style="transform: rotate(${rune.isReversed ? 180 : 0}deg)">${rune.symbol}</div>
+            <canvas class="rune-meaning__canvas" width="200" height="300" data-rune-id="${(rune.name || '').toLowerCase()}" data-reversed="${rune.isReversed ? '1' : '0'}"></canvas>
             <div class="rune-meaning__name">${rune.name}（${rune.chineseName}）</div>
             <div class="rune-meaning__orient rune-meaning__orient--${rune.isReversed ? 'reversed' : 'upright'}">${rune.getOrientationText()}</div>
             <div class="rune-meaning__keywords">${kw}</div>
             <div class="rune-meaning__detail">${rune.getDetailedInterpretation()}</div>
         `;
+        this._paintRuneCanvases(body);
+    }
+
+    /**
+     * 將容器內帶 data-rune-id 的 canvas 以 RuneCardRenderer 繪製花邊符石卡
+     */
+    _paintRuneCanvases(container) {
+        if (!container || !window.runeRenderer) return;
+        container.querySelectorAll('canvas[data-rune-id]').forEach(c => {
+            if (c.dataset.reversed === '1') c.style.transform = 'rotate(180deg)';
+            window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(c, c.dataset.runeId));
+        });
     }
 
     /**

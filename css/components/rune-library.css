@@ -172,3 +172,22 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ==================== Canvas 花邊符石卡 ==================== */
+.rune-library__canvas {
+    display: block;
+    width: 100%;
+    max-width: 120px;
+    height: auto;
+    margin: 0 auto;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.rune-detail__canvas {
+    width: 120px;
+    height: auto;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
