@@ -14,6 +14,18 @@ videos/
 .env.local
 .env.*.local
 
+# 機密 / 憑證（預防誤提交）
+*.key
+*.pem
+*.pfx
+*.p12
+*.secret
+secrets/
+credentials*.json
+auth.json
+*service-account*.json
+*.credentials
+
 # 編輯器 / 系統
 .vscode/
 .idea/
