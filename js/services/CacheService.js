@@ -5,7 +5,7 @@
 class CacheService {
     constructor() {
         this.STORAGE_KEY = 'rune_divination_cache';
-        this.MAX_CACHE_SIZE = 50;
+        this.MAX_CACHE_SIZE = 5; // 占卜紀錄只保留最近 5 局
         this.CACHE_EXPIRY_DAYS = 30;
         this.AUTO_CLEANUP_INTERVAL = 24 * 60 * 60 * 1000; // 24 小時
         
