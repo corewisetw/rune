@@ -29,7 +29,7 @@ class CacheService {
                 type: session.type || 'three',
                 question: session.question || '',
                 category: session.category || '',
-                runes: session.selectedRunes || [],
+                selectedRunes: session.selectedRunes || [],
                 interpretation: session.interpretation || '',
                 createdAt: new Date().toISOString()
             };
