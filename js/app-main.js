@@ -542,17 +542,24 @@ class RuneDivinationApp {
     _createFullscreenCanvas() {
         const canvas = document.createElement('canvas');
         const isDesktop = window.innerWidth > 768;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssScale = isDesktop ? 2 : 1; // CSS transform 放大倍率
+        const lw = window.innerWidth;
+        const lh = window.innerHeight;
 
-        // 保持全解析度（不模糊），Desktop 以 CSS transform scale(2) 放大
-        // CSS transform 在 GPU 合成層進行，不影響畫質
-        canvas.width  = window.innerWidth;
-        canvas.height = window.innerHeight;
+        // 物理屬元素 = CSS 視窗 × CSS倍率 × DPR
+        // → CSS transform 2× 後對每個 visual pixel 正好有一個個 canvas pixel，完全清晰
+        canvas.width  = Math.round(lw * cssScale * dpr);
+        canvas.height = Math.round(lh * cssScale * dpr);
 
-        const transformStyle = isDesktop ? 'transform:scale(2);transform-origin:center;' : '';
+        // 告知 CardShuffleCanvas 邀輯坐標基準（CSS viewport 尺寸）
+        canvas._logicalW = lw;
+        canvas._logicalH = lh;
+
         canvas.style.cssText =
             'position:fixed;top:0;left:0;width:100%;height:100%;' +
             'z-index:9999;pointer-events:none;background:#0a0f1e;' +
-            transformStyle;
+            (isDesktop ? 'transform:scale(2);transform-origin:center;' : '');
 
         canvas.dataset.role = 'shuffle';
         document.body.appendChild(canvas);
