@@ -1,0 +1,52 @@
+{
+  "selectedFiles": {
+    "cardBack": "images/card-backs/card-back-01-norse-gold.jpg",
+    "runeCardRendererJs": "canvas/RuneCardRenderer.js",
+    "backgroundJs": "canvas/backgrounds/FloatingRunesCanvas.js",
+    "clickEffectJs": "canvas/click-effects/RuneAscendCanvas.js",
+    "flipEffectJs": "canvas/card-effects/CardMistRevealCanvas.js",
+    "hoverEffectJs": "canvas/card-effects/CardHoverAuraCanvas.js",
+    "shuffleEffectJs": "canvas/shuffle-effects/CardShuffleCanvas.js"
+  },
+  "config": {
+    "cardBack": "card-back-01-norse-gold.jpg",
+    "runeCardTheme": {
+      "bgColor": "#142537",
+      "borderColor": "#e2be68",
+      "symbolColor": "#ebd080",
+      "glowOpacity": 0.55
+    },
+    "bg": {
+      "type": "runes",
+      "enabled": true,
+      "opacity": 1
+    },
+    "click": {
+      "type": "rune-ascend",
+      "enabled": true,
+      "sizeScale": 0.6,
+      "opacity": 0.35,
+      "speedScale": 0.7
+    },
+    "shuffle": {
+      "mode": "scatter-gather",
+      "spread4Enabled": true,
+      "speedScale": 1
+    },
+    "flip": {
+      "type": "mist",
+      "speedScale": 1,
+      "opacity": 1,
+      "sizeScale": 1,
+      "inset": 0
+    },
+    "hover": {
+      "type": "aura",
+      "enabled": true,
+      "speedScale": 0.5,
+      "opacity": 0.3,
+      "sizeScale": 0.9,
+      "inset": -2
+    }
+  }
+}

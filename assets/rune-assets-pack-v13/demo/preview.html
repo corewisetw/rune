@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>盧恩符石素材包 v11 — 自訂卡面配色／洗牌＋牌陣開關／一鍵導出給 AI</title>
+  <style>
+    body { margin:0; font-family: system-ui, -apple-system, 'Noto Sans TC', sans-serif; color:#f3efe4; background:#050712; }
+    .wrap { position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:26px 20px 64px; }
+    h1, h2 { color:#f5d57a; margin:0 0 12px; }
+    .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; padding:12px 14px; border-radius:14px; background:rgba(12,16,36,0.84); border:1px solid rgba(212,175,55,0.3); }
+    button { cursor:pointer; padding:6px 12px; border-radius:9px; border:1px solid rgba(212,175,55,0.45); background:rgba(212,175,55,0.12); color:#f5e6b3; font-size:13px; }
+    button.active, button:hover { background:rgba(212,175,55,0.32); border-color:#ffd700; color:#fff; }
+    button.off { background:rgba(100,116,139,0.2); border-color:rgba(148,163,184,0.4); color:#94a3b8; }
+    button.primary { background:linear-gradient(135deg, rgba(212,175,55,0.45), rgba(245,158,11,0.3)); border-color:#ffd700; color:#fff; font-weight:600; }
+    .stage { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:24px; padding:22px 16px; margin-bottom:26px; border-radius:16px; background:rgba(10,14,32,0.55); border:1px solid rgba(212,175,55,0.25); }
+    .flip-canvas { cursor:pointer; border-radius:14px; display:block; }
+    #shuffle-canvas { max-width:100%; height:auto; cursor:pointer; display:block; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:16px; margin-bottom:32px; }
+    .grid-bg { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px; margin-bottom:32px; }
+    .item { background:rgba(12,16,36,0.75); border:1px solid rgba(212,175,55,0.28); border-radius:12px; overflow:hidden; cursor:pointer; }
+    .item.picked { border:2px solid #ffd700; box-shadow:0 0 16px rgba(255,215,0,0.4); }
+    .item img, .item canvas { width:100%; display:block; }
+    .item .meta { display:flex; align-items:center; justify-content:space-between; padding:7px 9px; font-size:12px; color:#e5d8b0; }
+    .item .dl-btn { padding:2px 7px; font-size:11px; border-radius:6px; }
+    label { font-size:12px; color:#f5e6b3; display:inline-flex; align-items:center; gap:5px; }
+    input[type="range"] { width:68px; accent-color:#ffd700; }
+    input[type="color"] { width:28px; height:24px; padding:0; border:1px solid rgba(255,215,0,0.5); border-radius:5px; background:transparent; cursor:pointer; }
+    .export-box { padding:16px; border-radius:14px; background:rgba(12,16,36,0.9); border:1px solid rgba(255,215,0,0.45); margin-bottom:28px; }
+    textarea { width:100%; height:170px; margin-top:10px; padding:10px; border-radius:10px; border:1px solid rgba(212,175,55,0.3); background:#070a18; color:#e2e8f0; font-family:ui-monospace, monospace; font-size:12px; box-sizing:border-box; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>盧恩符石素材包 v11 互動調色與設定匯出器</h1>
+    <p style="color:#cbd5e1;margin-top:0;">洗牌與「4 型牌陣」已獨立開關；下方可自由調整 25 張符石卡的背景色、花邊色與符號色並直接下載 PNG 或一鍵匯出給其他 AI。</p>
+
+    <!-- 1. 洗牌與牌陣獨立控制 -->
+    <div class="bar" id="shuffle-bar">
+      <strong style="color:#ffd700;">Canvas 洗牌：</strong>
+      <button data-shuffle="scatter-gather" class="active">★ 星塵散開重組</button>
+      <button data-shuffle="orbit">星辰圓陣慢轉</button>
+      <button data-shuffle="riffle">塔羅雙疊交錯</button>
+      <button data-shuffle="fan-spread">扇形優雅展開</button>
+      <button data-shuffle="overhand-cut">真實多段切牌</button>
+      <span style="width:1px;height:20px;background:rgba(212,175,55,0.3);margin:0 4px;"></span>
+      <button id="toggle-spread4" class="active">4 型牌陣（上／左中右）：開</button>
+      <button id="btn-run-shuffle" class="primary">▶ 開始洗牌</button>
+      <label onclick="event.stopPropagation()" style="margin-left:auto;">
+        速度 <input id="shuffle-speed" type="range" min="0.5" max="1.6" step="0.1" value="1.0" /><span id="shuffle-speed-val">1.0x</span>
+      </label>
+    </div>
+
+    <div class="stage">
+      <canvas id="shuffle-canvas" width="760" height="360" title="點擊開始洗牌"></canvas>
+    </div>
+
+    <!-- 2. Canvas 背景 -->
+    <div class="bar" id="bg-bar">
+      <strong style="color:#ffd700;">Canvas 背景（8 款）：</strong>
+      <button id="toggle-bg" class="active">背景：開</button>
+      <button data-bg="aurora" class="active">★ 北歐暗夜極光</button>
+      <button data-bg="runes">★ 漂浮盧恩古文字</button>
+      <button data-bg="galaxy">★ 星河螺旋星雲</button>
+      <button data-bg="golddust">金塵慢飄夜空</button>
+      <button data-bg="snowfall">北歐靜謐星雪</button>
+      <button data-bg="sacredorbit">神聖星軌慢旋</button>
+      <button data-bg="starry">閃爍星空＋流星</button>
+      <button data-bg="constellation">互動星座連線</button>
+      <label onclick="event.stopPropagation()" style="margin-left:auto;">
+        濃淡 <input id="bg-opacity" type="range" min="0.1" max="1" step="0.05" value="1" /><span id="bg-op-val">100%</span>
+      </label>
+    </div>
+
+    <!-- 3. 點擊特效 -->
+    <div class="bar" id="fx-bar">
+      <strong style="color:#ffd700;">點擊特效（5 款）：</strong>
+      <button id="toggle-click" class="active">點擊：開</button>
+      <button data-fx="magic-circle" class="active">★ 旋轉魔法陣</button>
+      <button data-fx="starlight-ripple">★ 星光漣漪</button>
+      <button data-fx="moon-petal">★ 月光花瓣綻放</button>
+      <button data-fx="rune-ascend">★ 古符文光柱浮升</button>
+      <button data-fx="golden-feather">★ 星羽光塵飄落</button>
+      <label onclick="event.stopPropagation()">大小 <input id="click-size" type="range" min="0.5" max="2.0" step="0.1" value="1.0" /><span id="click-size-val">1.0x</span></label>
+      <label onclick="event.stopPropagation()">濃淡 <input id="click-op" type="range" min="0.1" max="1.0" step="0.05" value="0.9" /><span id="click-op-val">90%</span></label>
+      <label onclick="event.stopPropagation()">速度 <input id="click-speed" type="range" min="0.5" max="1.5" step="0.1" value="1.0" /><span id="click-speed-val">1.0x</span></label>
+    </div>
+
+    <!-- 4. Canvas 翻牌 -->
+    <div class="bar" id="flip-bar">
+      <strong style="color:#ffd700;">Canvas 翻牌（5 款）：</strong>
+      <button data-flip="3d" class="active">1. 3D 水平流光</button>
+      <button data-flip="veil">2. 金色光幕揭曉</button>
+      <button data-flip="portal">3. 星辰圓陣傳送門</button>
+      <button data-flip="golden-rise">4. 金光浮現</button>
+      <button data-flip="mist">5. 神聖星霧顯影</button>
+      <label onclick="event.stopPropagation()">速度 <input id="flip-speed" type="range" min="0.4" max="2.0" step="0.1" value="1.0" /><span id="flip-speed-val">1.0x</span></label>
+      <label onclick="event.stopPropagation()">濃淡 <input id="flip-op" type="range" min="0.3" max="1.0" step="0.05" value="1.0" /><span id="flip-op-val">100%</span></label>
+      <label onclick="event.stopPropagation()">大小 <input id="flip-size" type="range" min="0.6" max="1.5" step="0.1" value="1.0" /><span id="flip-size-val">1.0x</span></label>
+      <label onclick="event.stopPropagation()">內縮 <input id="flip-inset" type="range" min="0" max="16" step="1" value="0" /><span id="flip-inset-val">0px</span></label>
+    </div>
+
+    <!-- 5. Canvas Hover -->
+    <div class="bar" id="hover-bar">
+      <strong style="color:#ffd700;">Canvas Hover：</strong>
+      <button id="toggle-hover" class="active">Hover：開</button>
+      <button data-hover="aura" class="active">貼邊流光繞邊</button>
+      <button data-hover="shimmer">滑鼠星光</button>
+      <button data-hover="halo">符文環繞</button>
+      <label onclick="event.stopPropagation()">速度 <input id="hover-speed" type="range" min="0.4" max="2.0" step="0.1" value="1.0" /><span id="hover-speed-val">1.0x</span></label>
+      <label onclick="event.stopPropagation()">濃淡 <input id="hover-op" type="range" min="0.1" max="1.0" step="0.05" value="0.9" /><span id="hover-op-val">90%</span></label>
+      <label onclick="event.stopPropagation()">大小 <input id="hover-size" type="range" min="0.5" max="2.0" step="0.1" value="1.0" /><span id="hover-size-val">1.0x</span></label>
+      <label onclick="event.stopPropagation()">內縮 <input id="hover-inset" type="range" min="-4" max="14" step="1" value="0" /><span id="hover-inset-val">0px</span></label>
+    </div>
+
+    <div class="stage" id="flip-stage">
+      <canvas class="flip-canvas rune-card" width="210" height="315" data-rune="fehu"></canvas>
+      <canvas class="flip-canvas rune-card" width="210" height="315" data-rune="ansuz"></canvas>
+      <canvas class="flip-canvas rune-card" width="210" height="315" data-rune="algiz"></canvas>
+      <canvas class="flip-canvas rune-card" width="210" height="315" data-rune="wyrd"></canvas>
+    </div>
+
+    <!-- 🚀 一鍵導出設定給其他 AI -->
+    <section class="export-box" onclick="event.stopPropagation()">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;">
+        <div>
+          <strong style="color:#ffd700;font-size:15px;">🚀 一鍵導出目前設定給其他 AI</strong>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">包含你挑的牌背、25 張符石卡自訂配色、洗牌＋4 型牌陣開關、翻牌／Hover／點擊與背景全部參數。</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-copy-ai" class="primary">📋 一鍵複製給 AI 的串接指令</button>
+          <button id="btn-download-json">💾 下載 preset-config.json</button>
+        </div>
+      </div>
+      <textarea id="export-preview" readonly></textarea>
+    </section>
+
+    <h2>5 款華麗卡片背面（點擊即可套用到上方洗牌／翻牌並自動建議對應卡面色）</h2>
+    <div class="grid" id="cardbacks-grid">
+      <div class="item rune-card picked" data-cb="card-back-01-norse-gold.jpg" data-preset="navy-gold"><img src="../images/card-backs/card-back-01-norse-gold.jpg" alt="cb1" /><div class="meta"><span>01 北歐深藍金</span></div></div>
+      <div class="item rune-card" data-cb="card-back-02-celestial-purple.jpg" data-preset="purple-gold"><img src="../images/card-backs/card-back-02-celestial-purple.jpg" alt="cb2" /><div class="meta"><span>02 星月紫金</span></div></div>
+      <div class="item rune-card" data-cb="card-back-03-white-silver-gray.jpg" data-preset="white-silver"><img src="../images/card-backs/card-back-03-white-silver-gray.jpg" alt="cb3" /><div class="meta"><span>03 純白銀灰</span></div></div>
+      <div class="item rune-card" data-cb="card-back-04-white-champagne-gold.jpg" data-preset="white-gold"><img src="../images/card-backs/card-back-04-white-champagne-gold.jpg" alt="cb4" /><div class="meta"><span>04 象牙香檳金</span></div></div>
+      <div class="item rune-card" data-cb="card-back-05-white-frost-blue.jpg" data-preset="white-frost"><img src="../images/card-backs/card-back-05-white-frost-blue.jpg" alt="cb5" /><div class="meta"><span>05 純白霧藍銀</span></div></div>
+    </div>
+
+    <h2>🎨 25 張統一風格盧恩符石 — 自訂背景色、花邊色、符號色</h2>
+    <div class="bar" id="rune-theme-bar" onclick="event.stopPropagation()">
+      <strong style="color:#ffd700;">快速主題：</strong>
+      <button data-theme="navy-gold" class="active">深藍金典</button>
+      <button data-theme="white-silver">純白銀灰</button>
+      <button data-theme="white-gold">象牙香檳金</button>
+      <button data-theme="white-frost">純白霧藍銀</button>
+      <button data-theme="purple-gold">星夜紫金</button>
+      <span style="width:1px;height:20px;background:rgba(212,175,55,0.3);margin:0 4px;"></span>
+      <label>背景色 <input id="rune-bg-color" type="color" value="#142537" /></label>
+      <label>花邊色 <input id="rune-border-color" type="color" value="#e2be68" /></label>
+      <label>符號＆字色 <input id="rune-symbol-color" type="color" value="#ebd080" /></label>
+      <label>光暈 <input id="rune-glow" type="range" min="0" max="1" step="0.05" value="0.55" /><span id="rune-glow-val">55%</span></label>
+      <button id="btn-dl-all-runes" class="primary" style="margin-left:auto;">📦 一鍵打包下載 25 張 PNG (.zip)</button>
+    </div>
+
+    <div class="grid" id="runes-grid"></div>
+
+    <h2>6 款網站星空背景圖（images/backgrounds/）</h2>
+    <div class="grid-bg">
+      <div class="item"><img src="../images/backgrounds/bg-01-midnight-nebula.jpg" alt="bg-01" /><div class="meta"><span>bg-01-midnight-nebula.jpg</span></div></div>
+      <div class="item"><img src="../images/backgrounds/bg-02-nordic-aurora.jpg" alt="bg-02" /><div class="meta"><span>bg-02-nordic-aurora.jpg</span></div></div>
+      <div class="item"><img src="../images/backgrounds/bg-03-gold-milkyway.jpg" alt="bg-03" /><div class="meta"><span>bg-03-gold-milkyway.jpg</span></div></div>
+      <div class="item"><img src="../images/backgrounds/bg-04-violet-moon-halo.jpg" alt="bg-04" /><div class="meta"><span>bg-04-violet-moon-halo.jpg</span></div></div>
+      <div class="item"><img src="../images/backgrounds/bg-05-nordic-fjord-stars.jpg" alt="bg-05" /><div class="meta"><span>bg-05-nordic-fjord-stars.jpg</span></div></div>
+      <div class="item"><img src="../images/backgrounds/bg-06-constellation-map.jpg" alt="bg-06" /><div class="meta"><span>bg-06-constellation-map.jpg</span></div></div>
+    </div>
+  </div>
+
+  <script src="../canvas/backgrounds/AuroraNebulaCanvas.js"></script>
+  <script src="../canvas/backgrounds/FloatingRunesCanvas.js"></script>
+  <script src="../canvas/backgrounds/StarlightVortexBgCanvas.js"></script>
+  <script src="../canvas/backgrounds/GoldenDustCanvas.js"></script>
+  <script src="../canvas/backgrounds/NordicSnowfallCanvas.js"></script>
+  <script src="../canvas/backgrounds/SacredOrbitCanvas.js"></script>
+  <script src="../canvas/backgrounds/StarryNightCanvas.js"></script>
+  <script src="../canvas/backgrounds/ConstellationCanvas.js"></script>
+
+  <script src="../canvas/click-effects/RuneMagicCircleCanvas.js"></script>
+  <script src="../canvas/click-effects/StarlightRippleCanvas.js"></script>
+  <script src="../canvas/click-effects/MoonPetalBloomCanvas.js"></script>
+  <script src="../canvas/click-effects/RuneAscendCanvas.js"></script>
+  <script src="../canvas/click-effects/GoldenFeatherBurstCanvas.js"></script>
+
+  <script src="../canvas/card-effects/CardFlipCanvas.js"></script>
+  <script src="../canvas/card-effects/CardRevealVeilCanvas.js"></script>
+  <script src="../canvas/card-effects/CardPortalRevealCanvas.js"></script>
+  <script src="../canvas/card-effects/CardGoldenRiseCanvas.js"></script>
+  <script src="../canvas/card-effects/CardMistRevealCanvas.js"></script>
+  <script src="../canvas/card-effects/CardHoverAuraCanvas.js"></script>
+  <script src="../canvas/card-effects/CardHoverShimmerCanvas.js"></script>
+  <script src="../canvas/card-effects/CardHoverRuneHaloCanvas.js"></script>
+
+  <script src="../canvas/shuffle-effects/CardShuffleCanvas.js"></script>
+  <script src="../canvas/RuneCardRenderer.js"></script>
+  <script src="../canvas/CanvasEffectsManager.js"></script>
+  <script>
+    const FILE_MAP = {
+      bg: {
+        aurora: { file: 'canvas/backgrounds/AuroraNebulaCanvas.js', cls: 'AuroraNebulaCanvas' },
+        runes: { file: 'canvas/backgrounds/FloatingRunesCanvas.js', cls: 'FloatingRunesCanvas' },
+        galaxy: { file: 'canvas/backgrounds/StarlightVortexBgCanvas.js', cls: 'StarlightVortexBgCanvas' },
+        golddust: { file: 'canvas/backgrounds/GoldenDustCanvas.js', cls: 'GoldenDustCanvas' },
+        snowfall: { file: 'canvas/backgrounds/NordicSnowfallCanvas.js', cls: 'NordicSnowfallCanvas' },
+        sacredorbit: { file: 'canvas/backgrounds/SacredOrbitCanvas.js', cls: 'SacredOrbitCanvas' },
+        starry: { file: 'canvas/backgrounds/StarryNightCanvas.js', cls: 'StarryNightCanvas' },
+        constellation: { file: 'canvas/backgrounds/ConstellationCanvas.js', cls: 'ConstellationCanvas' }
+      },
+      click: {
+        'magic-circle': { file: 'canvas/click-effects/RuneMagicCircleCanvas.js', cls: 'RuneMagicCircleCanvas' },
+        'starlight-ripple': { file: 'canvas/click-effects/StarlightRippleCanvas.js', cls: 'StarlightRippleCanvas' },
+        'moon-petal': { file: 'canvas/click-effects/MoonPetalBloomCanvas.js', cls: 'MoonPetalBloomCanvas' },
+        'rune-ascend': { file: 'canvas/click-effects/RuneAscendCanvas.js', cls: 'RuneAscendCanvas' },
+        'golden-feather': { file: 'canvas/click-effects/GoldenFeatherBurstCanvas.js', cls: 'GoldenFeatherBurstCanvas' }
+      },
+      flip: {
+        '3d': { file: 'canvas/card-effects/CardFlipCanvas.js', cls: 'CardFlipCanvas' },
+        'veil': { file: 'canvas/card-effects/CardRevealVeilCanvas.js', cls: 'CardRevealVeilCanvas' },
+        'portal': { file: 'canvas/card-effects/CardPortalRevealCanvas.js', cls: 'CardPortalRevealCanvas' },
+        'golden-rise': { file: 'canvas/card-effects/CardGoldenRiseCanvas.js', cls: 'CardGoldenRiseCanvas' },
+        'mist': { file: 'canvas/card-effects/CardMistRevealCanvas.js', cls: 'CardMistRevealCanvas' }
+      },
+      hover: {
+        aura: { file: 'canvas/card-effects/CardHoverAuraCanvas.js', cls: 'CardHoverAuraCanvas' },
+        shimmer: { file: 'canvas/card-effects/CardHoverShimmerCanvas.js', cls: 'CardHoverShimmerCanvas' },
+        halo: { file: 'canvas/card-effects/CardHoverRuneHaloCanvas.js', cls: 'CardHoverRuneHaloCanvas' }
+      }
+    };
+
+    const RUNE_THEMES = {
+      'navy-gold':    { bgColor: '#142537', borderColor: '#e2be68', symbolColor: '#ebd080', glowOpacity: 0.55 },
+      'white-silver': { bgColor: '#fcfdff', borderColor: '#7a8799', symbolColor: '#5c697a', glowOpacity: 0.15 },
+      'white-gold':   { bgColor: '#fdfbf6', borderColor: '#b5924a', symbolColor: '#9c7834', glowOpacity: 0.18 },
+      'white-frost':  { bgColor: '#fafcff', borderColor: '#6687ab', symbolColor: '#4c6d91', glowOpacity: 0.15 },
+      'purple-gold':  { bgColor: '#1a1230', borderColor: '#e2be68', symbolColor: '#f3d88c', glowOpacity: 0.55 }
+    };
+
+    const cfg = {
+      cardBack: 'card-back-01-norse-gold.jpg',
+      runeCardTheme: { ...RUNE_THEMES['navy-gold'] },
+      bg: { type: 'aurora', enabled: true, opacity: 1.0 },
+      click: { type: 'magic-circle', enabled: true, sizeScale: 1.0, opacity: 0.9, speedScale: 1.0 },
+      shuffle: { mode: 'scatter-gather', spread4Enabled: true, speedScale: 1.0 },
+      flip: { type: '3d', speedScale: 1.0, opacity: 1.0, sizeScale: 1.0, inset: 0 },
+      hover: { type: 'aura', enabled: true, speedScale: 1.0, opacity: 0.9, sizeScale: 1.0, inset: 0 }
+    };
+
+    const manager = new CanvasEffectsManager({ clickSpeedScale: 1.0, clickSizeScale: 1.0, clickOpacity: 0.9 });
+    manager.setBackground(cfg.bg.type);
+    manager.setClickEffect(cfg.click.type);
+    manager.bindClickSelector(null);
+
+    // 25 張符石即時渲染器
+    const runeRenderer = new RuneCardRenderer({ ...cfg.runeCardTheme });
+
+    function renderAllRuneCards() {
+      const grid = document.getElementById('runes-grid');
+      if (grid.children.length === 0) {
+        RuneCardRenderer.RUNES.forEach(r => {
+          const div = document.createElement('div');
+          div.className = 'item rune-card';
+          div.innerHTML = `
+            <canvas width="340" height="510" data-rune-id="${r.id}"></canvas>
+            <div class="meta">
+              <span>${r.name}</span>
+              <button type="button" class="dl-btn" data-dl="${r.id}">下載 PNG</button>
+            </div>
+          `;
+          div.querySelector('.dl-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const url = runeRenderer.renderDataURL(r.id, 800, 1200);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = r.file;
+            a.click();
+          });
+          grid.appendChild(div);
+        });
+      }
+      grid.querySelectorAll('canvas[data-rune-id]').forEach(c => {
+        runeRenderer.renderToCanvas(c, c.dataset.runeId);
+      });
+      initFlipStage();
+    }
+
+    function applyRuneTheme(themeObj) {
+      cfg.runeCardTheme = { ...themeObj };
+      document.getElementById('rune-bg-color').value = cfg.runeCardTheme.bgColor;
+      document.getElementById('rune-border-color').value = cfg.runeCardTheme.borderColor;
+      document.getElementById('rune-symbol-color').value = cfg.runeCardTheme.symbolColor;
+      document.getElementById('rune-glow').value = cfg.runeCardTheme.glowOpacity;
+      document.getElementById('rune-glow-val').textContent = Math.round(cfg.runeCardTheme.glowOpacity * 100) + '%';
+      runeRenderer.setTheme(cfg.runeCardTheme);
+      runeRenderer.whenReady(() => renderAllRuneCards());
+      updateExportText();
+    }
+
+    // 洗牌控制器（洗牌歸洗牌，牌陣 4 獨立開關）
+    const shuffler = new CardShuffleCanvas({
+      canvas: document.getElementById('shuffle-canvas'),
+      backSrc: '../images/card-backs/' + cfg.cardBack,
+      cardCount: 12,
+      speedScale: cfg.shuffle.speedScale
+    });
+
+    function runShuffleAction() {
+      if (cfg.shuffle.spread4Enabled) {
+        shuffler.playAndSpread4(cfg.shuffle.mode);
+      } else {
+        shuffler.play(cfg.shuffle.mode);
+      }
+    }
+
+    document.getElementById('shuffle-canvas').addEventListener('click', (e) => { e.stopPropagation(); runShuffleAction(); });
+    document.getElementById('btn-run-shuffle').addEventListener('click', (e) => { e.stopPropagation(); runShuffleAction(); });
+
+    const toggleSpread4 = document.getElementById('toggle-spread4');
+    toggleSpread4.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cfg.shuffle.spread4Enabled = !cfg.shuffle.spread4Enabled;
+      toggleSpread4.textContent = cfg.shuffle.spread4Enabled ? '4 型牌陣（上／左中右）：開' : '4 型牌陣（上／左中右）：關';
+      toggleSpread4.classList.toggle('active', cfg.shuffle.spread4Enabled);
+      toggleSpread4.classList.toggle('off', !cfg.shuffle.spread4Enabled);
+      updateExportText();
+    });
+
+    document.querySelectorAll('#shuffle-bar button[data-shuffle]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('#shuffle-bar button[data-shuffle]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cfg.shuffle.mode = btn.dataset.shuffle;
+        runShuffleAction();
+        updateExportText();
+      });
+    });
+
+    document.getElementById('shuffle-speed').addEventListener('input', (e) => {
+      cfg.shuffle.speedScale = parseFloat(e.target.value);
+      document.getElementById('shuffle-speed-val').textContent = cfg.shuffle.speedScale.toFixed(1) + 'x';
+      shuffler.setConfig({ speedScale: cfg.shuffle.speedScale });
+      updateExportText();
+    });
+
+    // 翻牌舞台（自動套用目前自訂配色的符石卡面！）
+    const FLIP_MAP = { '3d': CardFlipCanvas, 'veil': CardRevealVeilCanvas, 'portal': CardPortalRevealCanvas, 'golden-rise': CardGoldenRiseCanvas, 'mist': CardMistRevealCanvas };
+    let flipInstances = [];
+
+    function initFlipStage() {
+      const Cls = FLIP_MAP[cfg.flip.type] || CardFlipCanvas;
+      flipInstances = [];
+      document.querySelectorAll('.flip-canvas').forEach(canvas => {
+        const runeId = canvas.dataset.rune;
+        const frontDataUrl = runeRenderer.ready ? runeRenderer.renderDataURL(runeId, 420, 630) : '../images/runes/rune-01-fehu.jpg';
+        const inst = new Cls({
+          canvas,
+          backSrc: '../images/card-backs/' + cfg.cardBack,
+          frontSrc: frontDataUrl,
+          speedScale: cfg.flip.speedScale,
+          opacity: cfg.flip.opacity,
+          sizeScale: cfg.flip.sizeScale,
+          inset: cfg.flip.inset,
+          radius: 14
+        });
+        canvas.onclick = () => inst.flip();
+        flipInstances.push(inst);
+      });
+    }
+
+    runeRenderer.whenReady(() => renderAllRuneCards());
+
+    // Hover 特效
+    let currentHoverFx = new CardHoverAuraCanvas({ ...cfg.hover });
+    currentHoverFx.attach('.rune-card');
+
+    function setHoverMode(mode) {
+      cfg.hover.type = mode;
+      if (currentHoverFx) currentHoverFx.detach();
+      const opts = { ...cfg.hover };
+      if (mode === 'aura') currentHoverFx = new CardHoverAuraCanvas(opts);
+      else if (mode === 'shimmer') currentHoverFx = new CardHoverShimmerCanvas(opts);
+      else currentHoverFx = new CardHoverRuneHaloCanvas(opts);
+      currentHoverFx.attach('.rune-card');
+      updateExportText();
+    }
+
+    // 牌背選擇（自動連動建議配色，之後仍可手動微調色票）
+    document.querySelectorAll('#cardbacks-grid .item').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#cardbacks-grid .item').forEach(x => x.classList.remove('picked'));
+        el.classList.add('picked');
+        cfg.cardBack = el.dataset.cb;
+        shuffler.setConfig({ backSrc: '../images/card-backs/' + cfg.cardBack });
+        const presetKey = el.dataset.preset;
+        if (RUNE_THEMES[presetKey]) {
+          document.querySelectorAll('#rune-theme-bar button[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === presetKey));
+          applyRuneTheme(RUNE_THEMES[presetKey]);
+        } else {
+          initFlipStage();
+          updateExportText();
+        }
+      });
+    });
+
+    // 25 張卡面主題預設與色票控制
+    document.querySelectorAll('#rune-theme-bar button[data-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#rune-theme-bar button[data-theme]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyRuneTheme(RUNE_THEMES[btn.dataset.theme]);
+      });
+    });
+
+    document.getElementById('rune-bg-color').addEventListener('input', (e) => {
+      cfg.runeCardTheme.bgColor = e.target.value;
+      runeRenderer.setTheme({ bgColor: e.target.value });
+      renderAllRuneCards();
+      updateExportText();
+    });
+    document.getElementById('rune-border-color').addEventListener('input', (e) => {
+      cfg.runeCardTheme.borderColor = e.target.value;
+      runeRenderer.setTheme({ borderColor: e.target.value });
+      renderAllRuneCards();
+      updateExportText();
+    });
+    document.getElementById('rune-symbol-color').addEventListener('input', (e) => {
+      cfg.runeCardTheme.symbolColor = e.target.value;
+      runeRenderer.setTheme({ symbolColor: e.target.value });
+      renderAllRuneCards();
+      updateExportText();
+    });
+    document.getElementById('rune-glow').addEventListener('input', (e) => {
+      cfg.runeCardTheme.glowOpacity = parseFloat(e.target.value);
+      document.getElementById('rune-glow-val').textContent = Math.round(cfg.runeCardTheme.glowOpacity * 100) + '%';
+      runeRenderer.setTheme({ glowOpacity: cfg.runeCardTheme.glowOpacity });
+      renderAllRuneCards();
+      updateExportText();
+    });
+
+    // 純 JS 離線 ZIP 打包器（無須外部套件，支援 file:// 直接下載單一 ZIP）
+    function makeZipBlob(files) {
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c >>> 0;
+      }
+      const crc32 = (bytes) => {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      };
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.data;
+        const crc = crc32(data);
+
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+        localParts.push(new Uint8Array(lh), data);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+        centralParts.push(new Uint8Array(ch));
+
+        offset += 30 + nameBytes.length + data.length;
+      }
+
+      const centralSize = centralParts.reduce((sum, a) => sum + a.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+    }
+
+    function dataURLToBytes(dataUrl) {
+      const bin = atob(dataUrl.split(',')[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    document.getElementById('btn-dl-all-runes').addEventListener('click', () => {
+      const btn = document.getElementById('btn-dl-all-runes');
+      btn.textContent = '⏳ 正在打包 25 張 PNG...';
+      btn.disabled = true;
+      setTimeout(() => {
+        try {
+          const files = RuneCardRenderer.RUNES.map(r => ({
+            name: r.file,
+            data: dataURLToBytes(runeRenderer.renderDataURL(r.id, 800, 1200))
+          }));
+          const zipBlob = makeZipBlob(files);
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(zipBlob);
+          a.download = 'custom-25-runes.zip';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+          btn.textContent = '✅ 已下載 custom-25-runes.zip';
+        } finally {
+          btn.disabled = false;
+          setTimeout(() => btn.textContent = '📦 一鍵打包下載 25 張 PNG (.zip)', 2200);
+        }
+      }, 40);
+    });
+
+    // 開關
+    const toggleBg = document.getElementById('toggle-bg');
+    toggleBg.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cfg.bg.enabled = !cfg.bg.enabled;
+      manager.setBackgroundEnabled(cfg.bg.enabled);
+      toggleBg.textContent = cfg.bg.enabled ? '背景：開' : '背景：關';
+      toggleBg.classList.toggle('active', cfg.bg.enabled);
+      toggleBg.classList.toggle('off', !cfg.bg.enabled);
+      updateExportText();
+    });
+
+    const toggleClick = document.getElementById('toggle-click');
+    toggleClick.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cfg.click.enabled = !cfg.click.enabled;
+      manager.setClickEnabled(cfg.click.enabled);
+      toggleClick.textContent = cfg.click.enabled ? '點擊：開' : '點擊：關';
+      toggleClick.classList.toggle('active', cfg.click.enabled);
+      toggleClick.classList.toggle('off', !cfg.click.enabled);
+      updateExportText();
+    });
+
+    const toggleHover = document.getElementById('toggle-hover');
+    toggleHover.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cfg.hover.enabled = !cfg.hover.enabled;
+      currentHoverFx.setEnabled(cfg.hover.enabled);
+      toggleHover.textContent = cfg.hover.enabled ? 'Hover：開' : 'Hover：關';
+      toggleHover.classList.toggle('active', cfg.hover.enabled);
+      toggleHover.classList.toggle('off', !cfg.hover.enabled);
+      updateExportText();
+    });
+
+    // 模式切換
+    document.querySelectorAll('#bg-bar button[data-bg]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('#bg-bar button[data-bg]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cfg.bg.type = btn.dataset.bg;
+        manager.setBackground(cfg.bg.type);
+        updateExportText();
+      });
+    });
+
+    document.querySelectorAll('#fx-bar button[data-fx]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('#fx-bar button[data-fx]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cfg.click.type = btn.dataset.fx;
+        manager.setClickEffect(cfg.click.type);
+        updateExportText();
+      });
+    });
+
+    document.querySelectorAll('#flip-bar button[data-flip]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('#flip-bar button[data-flip]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cfg.flip.type = btn.dataset.flip;
+        initFlipStage();
+        updateExportText();
+      });
+    });
+
+    document.querySelectorAll('#hover-bar button[data-hover]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('#hover-bar button[data-hover]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        setHoverMode(btn.dataset.hover);
+      });
+    });
+
+    // 滑桿
+    document.getElementById('bg-opacity').addEventListener('input', (e) => {
+      cfg.bg.opacity = parseFloat(e.target.value);
+      document.getElementById('bg-op-val').textContent = Math.round(cfg.bg.opacity * 100) + '%';
+      manager.setBackgroundOpacity(cfg.bg.opacity);
+      updateExportText();
+    });
+
+    document.getElementById('click-size').addEventListener('input', (e) => {
+      cfg.click.sizeScale = parseFloat(e.target.value);
+      document.getElementById('click-size-val').textContent = cfg.click.sizeScale.toFixed(1) + 'x';
+      manager.setClickSize(cfg.click.sizeScale);
+      updateExportText();
+    });
+    document.getElementById('click-op').addEventListener('input', (e) => {
+      cfg.click.opacity = parseFloat(e.target.value);
+      document.getElementById('click-op-val').textContent = Math.round(cfg.click.opacity * 100) + '%';
+      manager.setClickOpacity(cfg.click.opacity);
+      updateExportText();
+    });
+    document.getElementById('click-speed').addEventListener('input', (e) => {
+      cfg.click.speedScale = parseFloat(e.target.value);
+      document.getElementById('click-speed-val').textContent = cfg.click.speedScale.toFixed(1) + 'x';
+      manager.setClickSpeed(cfg.click.speedScale);
+      updateExportText();
+    });
+
+    document.getElementById('flip-speed').addEventListener('input', (e) => {
+      cfg.flip.speedScale = parseFloat(e.target.value);
+      document.getElementById('flip-speed-val').textContent = cfg.flip.speedScale.toFixed(1) + 'x';
+      flipInstances.forEach(i => i.setConfig({ speedScale: cfg.flip.speedScale }));
+      updateExportText();
+    });
+    document.getElementById('flip-op').addEventListener('input', (e) => {
+      cfg.flip.opacity = parseFloat(e.target.value);
+      document.getElementById('flip-op-val').textContent = Math.round(cfg.flip.opacity * 100) + '%';
+      flipInstances.forEach(i => i.setConfig({ opacity: cfg.flip.opacity }));
+      updateExportText();
+    });
+    document.getElementById('flip-size').addEventListener('input', (e) => {
+      cfg.flip.sizeScale = parseFloat(e.target.value);
+      document.getElementById('flip-size-val').textContent = cfg.flip.sizeScale.toFixed(1) + 'x';
+      flipInstances.forEach(i => i.setConfig({ sizeScale: cfg.flip.sizeScale }));
+      updateExportText();
+    });
+    document.getElementById('flip-inset').addEventListener('input', (e) => {
+      cfg.flip.inset = parseInt(e.target.value, 10);
+      document.getElementById('flip-inset-val').textContent = cfg.flip.inset + 'px';
+      flipInstances.forEach(i => i.setConfig({ inset: cfg.flip.inset }));
+      updateExportText();
+    });
+
+    document.getElementById('hover-speed').addEventListener('input', (e) => {
+      cfg.hover.speedScale = parseFloat(e.target.value);
+      document.getElementById('hover-speed-val').textContent = cfg.hover.speedScale.toFixed(1) + 'x';
+      currentHoverFx.setConfig({ speedScale: cfg.hover.speedScale });
+      updateExportText();
+    });
+    document.getElementById('hover-op').addEventListener('input', (e) => {
+      cfg.hover.opacity = parseFloat(e.target.value);
+      document.getElementById('hover-op-val').textContent = Math.round(cfg.hover.opacity * 100) + '%';
+      currentHoverFx.setConfig({ opacity: cfg.hover.opacity });
+      updateExportText();
+    });
+    document.getElementById('hover-size').addEventListener('input', (e) => {
+      cfg.hover.sizeScale = parseFloat(e.target.value);
+      document.getElementById('hover-size-val').textContent = cfg.hover.sizeScale.toFixed(1) + 'x';
+      currentHoverFx.setConfig({ sizeScale: cfg.hover.sizeScale });
+      updateExportText();
+    });
+    document.getElementById('hover-inset').addEventListener('input', (e) => {
+      cfg.hover.inset = parseInt(e.target.value, 10);
+      document.getElementById('hover-inset-val').textContent = cfg.hover.inset + 'px';
+      currentHoverFx.setConfig({ inset: cfg.hover.inset });
+      updateExportText();
+    });
+
+    function buildExportPrompt() {
+      const bgInfo = FILE_MAP.bg[cfg.bg.type];
+      const clickInfo = FILE_MAP.click[cfg.click.type];
+      const flipInfo = FILE_MAP.flip[cfg.flip.type];
+      const hoverInfo = FILE_MAP.hover[cfg.hover.type];
+      return `請將以下我挑選好的盧恩符石視覺與 Canvas 動畫素材串接到我的網站專案中：
+
+【1. 選用的圖片與符石卡面配色】
+- 牌背圖：images/card-backs/${cfg.cardBack}
+- 25 張符石卡面渲染模組：canvas/RuneCardRenderer.js（背景色 ${cfg.runeCardTheme.bgColor}、花邊色 ${cfg.runeCardTheme.borderColor}、符號與標題色 ${cfg.runeCardTheme.symbolColor}、光暈 ${cfg.runeCardTheme.glowOpacity}）
+
+【2. 選用的 Canvas JS 模組檔案】
+- 背景動畫：${bgInfo.file}（類別：${bgInfo.cls}）
+- 點擊特效：${clickInfo.file}（類別：${clickInfo.cls}）
+- 翻牌動畫：${flipInfo.file}（類別：${flipInfo.cls}）
+- Hover 特效：${hoverInfo.file}（類別：${hoverInfo.cls}）
+- 洗牌動畫：canvas/shuffle-effects/CardShuffleCanvas.js（模式：${cfg.shuffle.mode}，4 型牌陣 [上]/[左][中][右] 開關：${cfg.shuffle.spread4Enabled ? '開（呼叫 playAndSpread4）' : '關（呼叫 play）'}）
+
+【3. 完整參數 JSON】
+${JSON.stringify(cfg, null, 2)}`;
+    }
+
+    function updateExportText() {
+      document.getElementById('export-preview').value = buildExportPrompt();
+    }
+    updateExportText();
+
+    document.getElementById('btn-copy-ai').addEventListener('click', () => {
+      const ta = document.getElementById('export-preview');
+      ta.select();
+      try { navigator.clipboard.writeText(ta.value); } catch (e) { document.execCommand('copy'); }
+      const btn = document.getElementById('btn-copy-ai');
+      btn.textContent = '✅ 已複製！可直接貼給其他 AI';
+      setTimeout(() => btn.textContent = '📋 一鍵複製給 AI 的串接指令', 2000);
+    });
+
+    document.getElementById('btn-download-json').addEventListener('click', () => {
+      const payload = {
+        selectedFiles: {
+          cardBack: 'images/card-backs/' + cfg.cardBack,
+          runeCardRendererJs: 'canvas/RuneCardRenderer.js',
+          backgroundJs: FILE_MAP.bg[cfg.bg.type].file,
+          clickEffectJs: FILE_MAP.click[cfg.click.type].file,
+          flipEffectJs: FILE_MAP.flip[cfg.flip.type].file,
+          hoverEffectJs: FILE_MAP.hover[cfg.hover.type].file,
+          shuffleEffectJs: 'canvas/shuffle-effects/CardShuffleCanvas.js'
+        },
+        config: cfg
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rune-canvas-preset.json';
+      a.click();
+    });
+  </script>
+</body>
+</html>
