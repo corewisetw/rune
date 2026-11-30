@@ -64,10 +64,15 @@ class RuneDivinationApp {
             this.canvasFx.setClickEffect('rune-ascend');
             this.canvasFx.bindClickSelector(null);
             window.canvasFx = this.canvasFx;
-        } else if (typeof window.effectsManager !== 'undefined') {
-            window.effectsManager.init();
-            this.effects = window.effectsManager;
         }
+
+        // 卡片 hover 金色光環（preset: aura）
+        if (typeof CardHoverAuraCanvas !== 'undefined') {
+            this.hoverFx = new CardHoverAuraCanvas({ sizeScale: 0.9, opacity: 0.3, speedScale: 0.5, inset: -2 });
+            this.hoverFx.attach('.result-rune-card, .rune-library__item');
+        }
+
+        // 並行的粒子特效（effectsManager）已由素材包 CanvasEffectsManager 取代，不再啟用
         
         console.log('✅ 盧恩符石占卜應用已啟動 (OOP 架構)');
         console.log('管理器:', {
