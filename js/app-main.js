@@ -499,9 +499,10 @@ class RuneDivinationApp {
         // 優先用 CardShuffleCanvas（preset: scatter-gather + spread4）
         if (typeof CardShuffleCanvas !== 'undefined') {
             const shuffleCanvas = this._createFullscreenCanvas();
-            // 卡片尺寸：canvas 半解析度後 CSS 2× 顯示，96×144 自然放大為 192×288px
+            // 卡片尺寸：desktop 用 CSS transform 放大，96×144 在螢幕上顯示為 192×288px
             const _vw = window.innerWidth;
             const _isDesk = _vw > 768;
+            // mobile 略放大（canvas 1:1）；desktop 保持 96×144（CSS 2× 後 192×288）
             const _cardW = _isDesk ? 96  : Math.min(110, Math.round(_vw * 0.26));
             const _cardH = _isDesk ? 144 : Math.min(Math.round(_cardW * 1.5), 160);
 
@@ -540,12 +541,19 @@ class RuneDivinationApp {
      */
     _createFullscreenCanvas() {
         const canvas = document.createElement('canvas');
+        const isDesktop = window.innerWidth > 768;
+
+        // 保持全解析度（不模糊），Desktop 以 CSS transform scale(2) 放大
+        // CSS transform 在 GPU 合成層進行，不影響畫質
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const transformStyle = isDesktop ? 'transform:scale(2);transform-origin:center;' : '';
         canvas.style.cssText =
-            'position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;pointer-events:none;background:#0a0f1e;';
-        // Desktop: 半解析度讓 CSS 2× 拉伸 → 牌陣和卡片都等比例放大
-        const _scale = window.innerWidth > 768 ? 0.5 : 1.0;
-        canvas.width  = Math.round(window.innerWidth  * _scale);
-        canvas.height = Math.round(window.innerHeight * _scale);
+            'position:fixed;top:0;left:0;width:100%;height:100%;' +
+            'z-index:9999;pointer-events:none;background:#0a0f1e;' +
+            transformStyle;
+
         canvas.dataset.role = 'shuffle';
         document.body.appendChild(canvas);
         return canvas;
