@@ -623,7 +623,7 @@ class RuneDivinationApp {
             // 獲取 AI 解讀
             const interpretation = await this.interpreter.interpret(this.currentSession);
             
-            // 保存解讀到會話
+            // 儲存解讀到會話
             this.currentSession.setInterpretation(interpretation);
             
             // 顯示解讀
@@ -632,7 +632,7 @@ class RuneDivinationApp {
                 interpretation
             );
             
-            // 保存到快取
+            // 儲存到快取
             this.cache.save(this.currentSession.toJSON());
             // 記住本次結果：重整頁面時可恢復，避免手誤回首頁
             sessionStorage.setItem('rune_last_result', JSON.stringify(this.currentSession.toJSON()));

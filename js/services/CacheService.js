@@ -14,9 +14,9 @@ class CacheService {
     }
 
     /**
-     * 保存占卜記錄
+     * 儲存占卜記錄
      * @param {Object} session - 占卜會話資料
-     * @returns {boolean} 是否成功保存
+     * @returns {boolean} 是否成功儲存
      */
     save(session) {
         try {
@@ -42,14 +42,14 @@ class CacheService {
                 cache.length = this.MAX_CACHE_SIZE;
             }
             
-            // 保存到 localStorage
+            // 儲存到 localStorage
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(cache));
             
-            console.log('✅ 占卜記錄已保存:', record.id);
+            console.log('✅ 占卜記錄已儲存:', record.id);
             return true;
             
         } catch (error) {
-            console.error('❌ 保存占卜記錄失敗:', error);
+            console.error('❌ 儲存占卜記錄失敗:', error);
             return false;
         }
     }

@@ -3,9 +3,9 @@
  * 用於安全地調用 AI API（避免在前端暴露 API 密鑰）
  * 
  * 使用方式：
- * 1. 複製此文件為 server.js
+ * 1. 複製此檔案為 server.js
  * 2. 安裝依賴：npm install express cors dotenv openai
- * 3. 創建 .env 文件並設置 OPENAI_API_KEY
+ * 3. 創建 .env 檔案並設定 OPENAI_API_KEY
  * 4. 運行：node server.js
  */
 
@@ -104,7 +104,7 @@ async function callOpenAI(prompt) {
 function generateMockInterpretation() {
     return `
         <h4>🔮 整體解讀</h4>
-        <p>這是一個模擬的 AI 解讀。要獲得真實的 AI 解讀，請在 .env 文件中設置你的 OPENAI_API_KEY。</p>
+        <p>這是一個模擬的 AI 解讀。要獲得真實的 AI 解讀，請在 .env 檔案中設定你的 OPENAI_API_KEY。</p>
         
         <h4>💡 建議與行動</h4>
         <p>當前使用的是備用解讀系統。符石已經為你提供了基本的指引，請參考上方符石的含義。</p>

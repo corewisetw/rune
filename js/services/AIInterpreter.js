@@ -10,7 +10,7 @@ class AIInterpreter {
     }
 
     /**
-     * 設置 API URL
+     * 設定 API URL
      */
     setApiUrl(url) {
         this.apiUrl = url;

@@ -35,7 +35,7 @@ class ThemeManager {
     }
 
     /**
-     * 保存主題到 localStorage
+     * 儲存主題到 localStorage
      */
     _saveTheme(theme) {
         localStorage.setItem(this.STORAGE_KEY, theme);
@@ -72,7 +72,7 @@ class ThemeManager {
     }
 
     /**
-     * 設置主題
+     * 設定主題
      */
     setTheme(theme) {
         if (theme !== 'dark' && theme !== 'light') {

@@ -39,7 +39,7 @@ class DivinationSession {
     }
 
     /**
-     * 設置問題
+     * 設定問題
      */
     setQuestion(question) {
         this.question = question.trim();
@@ -105,7 +105,7 @@ class DivinationSession {
     }
 
     /**
-     * 設置 AI 解讀
+     * 設定 AI 解讀
      */
     setInterpretation(interpretation) {
         this.interpretation = interpretation;
