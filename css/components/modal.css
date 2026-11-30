@@ -127,6 +127,7 @@
     max-width: 90vw;
     max-height: 90vh;
     overflow-y: auto;
+    border-radius: var(--radius-2xl);
 }
 
 /* ==================== 響應式 ==================== */

@@ -64,6 +64,31 @@ class RuneDivinationApp {
             Cache: this.cache,
             Effects: this.effects
         });
+
+        // 重整頁面時恢復上次結果（手誤重整不回首頁）
+        this._restoreLastResult();
+    }
+
+    /**
+     * 重整頁面後恢復上次占卜結果（存於 sessionStorage）
+     */
+    _restoreLastResult() {
+        try {
+            const raw = sessionStorage.getItem('rune_last_result');
+            if (!raw) return;
+            const json = JSON.parse(raw);
+            this.currentSession = DivinationSession.fromJSON(json);
+            this.ui.showResultPage(this.currentSession);
+            this.bindResultRuneClicks();
+            const content = document.getElementById('interpretationContent');
+            if (content && this.currentSession.interpretation) {
+                content.innerHTML = this.currentSession.interpretation;
+            }
+            this.ui.hideLoading();
+        } catch (e) {
+            console.warn('恢復上次結果失敗:', e);
+            sessionStorage.removeItem('rune_last_result');
+        }
     }
 
     /**
@@ -352,7 +377,20 @@ class RuneDivinationApp {
     showHistoryDetail(record) {
         const typeName = DIVINATION_TYPES[record.type]?.name || record.type;
         const cat = CATEGORIES[record.category];
-        const runesHtml = (record.selectedRunes || []).map(r => `
+        const isFour = record.type === 'four-runes';
+        const posMeanings = { top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢' };
+        const runesHtml = isFour
+            ? (record.selectedRunes || []).map(r => `
+            <div class="result-rune result-rune--position-${r.position}">
+                <div class="result-rune-card">
+                    <div class="result-rune-card__symbol" style="transform: rotate(${r.isReversed ? 180 : 0}deg)">${r.symbol}</div>
+                    <div class="result-rune-card__name">${r.name}</div>
+                </div>
+                <div class="result-rune__position">${posMeanings[r.position] || r.position || ''}</div>
+                <div class="result-rune__meaning">${r.chineseName} - ${r.isReversed ? '逆位' : '正位'}</div>
+            </div>
+        `).join('')
+            : (record.selectedRunes || []).map(r => `
             <div class="history-detail-rune">
                 <div class="history-detail-rune__symbol" style="${r.isReversed ? 'transform:rotate(180deg)' : ''}">${r.symbol}</div>
                 <div class="history-detail-rune__pos">${r.position || ''}</div>
@@ -368,7 +406,7 @@ class RuneDivinationApp {
                 <span class="history__time">${this._formatTime(record.timestamp)}</span>
             </div>
             <div class="history-detail__question">問題：${record.question ? record.question : '未提出問題，直接占卜'}</div>
-            <div class="history-detail__runes">${runesHtml}</div>
+            <div class="history-detail__runes${isFour ? ' selected-runes--four-spread' : ''}">${runesHtml}</div>
             <div class="interpretation__content history-detail__interpretation">${record.interpretation || '（無解讀內容）'}</div>
         `;
 
@@ -589,6 +627,8 @@ class RuneDivinationApp {
             
             // 保存到快取
             this.cache.save(this.currentSession.toJSON());
+            // 記住本次結果：重整頁面時可恢復，避免手誤回首頁
+            sessionStorage.setItem('rune_last_result', JSON.stringify(this.currentSession.toJSON()));
             
         } catch (error) {
             console.error('解讀失敗:', error);
@@ -632,7 +672,7 @@ class RuneDivinationApp {
             <div class="rune-meaning__pos">${posLabel ? posLabel + ' · ' : ''}${this.meaningIndex + 1} / ${total}</div>
             <div class="rune-meaning__symbol" style="transform: rotate(${rune.isReversed ? 180 : 0}deg)">${rune.symbol}</div>
             <div class="rune-meaning__name">${rune.name}（${rune.chineseName}）</div>
-            <div class="rune-meaning__orient">${rune.getOrientationText()}</div>
+            <div class="rune-meaning__orient rune-meaning__orient--${rune.isReversed ? 'reversed' : 'upright'}">${rune.getOrientationText()}</div>
             <div class="rune-meaning__keywords">${kw}</div>
             <div class="rune-meaning__detail">${rune.getDetailedInterpretation()}</div>
         `;
@@ -702,6 +742,7 @@ class RuneDivinationApp {
      */
     reset() {
         this.currentSession = null;
+        sessionStorage.removeItem('rune_last_result');
         this.ui.showPage('homepage');
         
         // 重置表單
