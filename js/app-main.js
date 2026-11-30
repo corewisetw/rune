@@ -55,9 +55,16 @@ class RuneDivinationApp {
      */
     init() {
         this._bindEvents();
-        
-        // 初始化特效系統
-        if (typeof window.effectsManager !== 'undefined') {
+
+        // 背景 + 點擊特效：依 preset 用素材包 CanvasEffectsManager
+        // （浮動符文背景 + 符文升起點擊），取代並行的粒子特效
+        if (typeof CanvasEffectsManager !== 'undefined') {
+            this.canvasFx = new CanvasEffectsManager({ clickSpeedScale: 0.7, clickSizeScale: 0.6, clickOpacity: 0.35 });
+            this.canvasFx.setBackground('runes');
+            this.canvasFx.setClickEffect('rune-ascend');
+            this.canvasFx.bindClickSelector(null);
+            window.canvasFx = this.canvasFx;
+        } else if (typeof window.effectsManager !== 'undefined') {
             window.effectsManager.init();
             this.effects = window.effectsManager;
         }
