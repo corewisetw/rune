@@ -36,7 +36,7 @@ class RuneDivinationApp {
             listId: 'historyList',
             detailId: 'historyDetail',
             subtitleId: 'historySubtitle',
-            listHint: `最多保存最近 ${this.cache.MAX_CACHE_SIZE} 局`,
+            listHint: `最多儲存最近 ${this.cache.MAX_CACHE_SIZE} 局`,
             modal: this.modal
         });
 
@@ -334,7 +334,7 @@ class RuneDivinationApp {
                 <div class="history__empty">
                     <div class="history__empty-icon">📜</div>
                     <p>尚無占卜紀錄</p>
-                    <p class="history__empty-hint">完成一次占卜後，紀錄會自動保存在這裡</p>
+                    <p class="history__empty-hint">完成一次占卜後，紀錄會自動儲存在這裡</p>
                 </div>`;
             return;
         }
@@ -399,15 +399,22 @@ class RuneDivinationApp {
             </div>
         `).join('');
 
+        const hasRunes = (record.selectedRunes || []).length > 0;
+        const runesBlock = hasRunes
+            ? `<div class="history-detail__runes${isFour ? ' selected-runes--four-spread' : ''}">${runesHtml}</div>`
+            : `<div class="history-detail__empty-runes">（此筆為舊紀錄，無牌陣資料）</div>`;
+
         const html = `
             <div class="history-detail__meta">
                 <span class="history__badge">${typeName}</span>
                 ${cat ? `<span class="history__cat">${cat.icon} ${cat.name}</span>` : ''}
                 <span class="history__time">${this._formatTime(record.timestamp)}</span>
             </div>
-            <div class="history-detail__question">問題：${record.question ? record.question : '未提出問題，直接占卜'}</div>
-            <div class="history-detail__runes${isFour ? ' selected-runes--four-spread' : ''}">${runesHtml}</div>
-            <div class="interpretation__content history-detail__interpretation">${record.interpretation || '（無解讀內容）'}</div>
+            <details class="history-detail__section" open>
+                <summary class="history-detail__summary">問題：${record.question ? record.question : '未提出問題，直接占卜'}</summary>
+                ${runesBlock}
+                <div class="interpretation__content history-detail__interpretation">${record.interpretation || '（無解讀內容）'}</div>
+            </details>
         `;
 
         this.historyDrawer.showDetail(html, {

@@ -187,6 +187,45 @@
     border-radius: var(--radius-lg);
 }
 
+/* 可收合區塊（問題為標題，點擊收合牌陣與解讀） */
+.history-detail__section {
+    margin-top: var(--space-md);
+}
+
+.history-detail__summary {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    padding: var(--space-sm) 0;
+    margin-bottom: var(--space-md);
+    transition: color var(--duration-fast) var(--easing-ease);
+}
+
+.history-detail__summary::-webkit-details-marker { display: none; }
+
+.history-detail__summary::before {
+    content: '▾ ';
+    color: var(--color-accent-primary);
+}
+
+.history-detail__section:not([open]) .history-detail__summary::before {
+    content: '▸ ';
+}
+
+.history-detail__summary:hover {
+    color: var(--color-accent-primary);
+}
+
+.history-detail__empty-runes {
+    text-align: center;
+    color: var(--color-text-secondary);
+    padding: var(--space-2xl) var(--space-lg);
+    font-size: var(--font-size-sm);
+}
+
 /* ==================== 響應式 ==================== */
 
 @media (max-width: 768px) {
