@@ -20,6 +20,12 @@ class RuneDivinationApp {
         // 符石庫
         this.runesLibrary = this._initializeRunesLibrary();
 
+        // 盧恩符石卡 Canvas 渲染器（素材包 preset 主題色）
+        this.runeRenderer = (typeof RuneCardRenderer !== 'undefined')
+            ? new RuneCardRenderer({ bgColor: '#142537', borderColor: '#e2be68', symbolColor: '#ebd080', glowOpacity: 0.55 })
+            : null;
+        window.runeRenderer = this.runeRenderer;
+
         // 抽屬（圖鑑 / 紀錄 共用 Drawer）
         this.currentRuneIndex = 0;
         this.libraryDrawer = new Drawer({

@@ -229,19 +229,33 @@ class UIManager {
             ? positionMeanings[rune.position] || rune.position
             : rune.position || '';
         
-        runeDiv.innerHTML = `
-            <div class="result-rune-card">
-                <div class="result-rune-card__symbol" style="transform: rotate(${rune.isReversed ? 180 : 0}deg)">
-                    ${rune.symbol}
-                </div>
-                <div class="result-rune-card__name">${rune.name}</div>
-            </div>
+        // RuneCardRenderer 畫花邊符石卡（canvas）
+        const card = document.createElement('div');
+        card.className = 'result-rune-card';
+        const canvas = document.createElement('canvas');
+        canvas.width = 220;
+        canvas.height = 330;
+        canvas.className = 'result-rune-card__canvas';
+        if (rune.isReversed) canvas.style.transform = 'rotate(180deg)';
+        card.appendChild(canvas);
+        if (window.runeRenderer) {
+            const runeId = (rune.name || '').toLowerCase();
+            window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
+        } else {
+            // 回退：無渲染器時用符號文字
+            canvas.replaceWith(Object.assign(document.createElement('div'), {
+                className: 'result-rune-card__symbol', textContent: rune.symbol
+            }));
+        }
+
+        runeDiv.appendChild(card);
+        const info = document.createElement('div');
+        info.innerHTML = `
             ${positionLabel ? `<div class="result-rune__position">${positionLabel}</div>` : ''}
-            <div class="result-rune__meaning">
-                ${rune.chineseName} - ${rune.getOrientationText()}
-            </div>
+            <div class="result-rune__meaning">${rune.chineseName} - ${rune.getOrientationText()}</div>
         `;
-        
+        while (info.firstChild) runeDiv.appendChild(info.firstChild);
+
         return runeDiv;
     }
 
