@@ -1,39 +1,8 @@
 /**
- * 占卜類型配置
+ * 占卜類型 / 類別配置的「單一真相」在 runes-data.js
+ * （DIVINATION_TYPES、CATEGORIES）。本檔於檔末將其暴露為
+ * window.DIVINATION_TYPES / window.CATEGORIES，供 getTypeConfig 等讀取。
  */
-// 占卜類型配置
-if (!window.DIVINATION_TYPES) {
-    window.DIVINATION_TYPES = {
-        'single-rune': {
-            name: '單石占卜',
-            runeCount: 1,
-            positions: ['指引']
-        },
-        'three-runes': {
-            name: '三石陣占卜',
-            runeCount: 3,
-            positions: ['過去', '現在', '未來']
-        },
-        'four-runes': {
-            name: '四石陣占卜',
-            runeCount: 4,
-            positions: ['總體建議', '過去影響', '當下狀況', '未來趋勢']
-        }
-    };
-}
-
-// 問題類別配置
-if (!window.CATEGORIES) {
-    window.CATEGORIES = {
-        'love': { name: '感情', icon: '❤️' },
-        'career': { name: '事業', icon: '💼' },
-        'wealth': { name: '財富', icon: '💰' },
-        'life': { name: '人生', icon: '🌟' },
-        'general': { name: '綜合', icon: '🔮' }
-    };
-}
-
-// 直接使用 window 引用，避免 const 重複聲明問題
 
 /**
  * 占卜會話類別
