@@ -236,11 +236,16 @@ class UIManager {
         canvas.width = 220;
         canvas.height = 330;
         canvas.className = 'result-rune-card__canvas';
-        if (rune.isReversed) canvas.style.transform = 'rotate(180deg)';
+        const runeId = (rune.name || '').toLowerCase();
+        canvas.dataset.runeId = runeId;
+        if (rune.isReversed) canvas.dataset.reversed = '1';
         card.appendChild(canvas);
         if (window.runeRenderer) {
-            const runeId = (rune.name || '').toLowerCase();
-            window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
+            // 有 CardMistRevealCanvas 時不直接畫，由 app-main 的翻牌動畫接手
+            if (typeof CardMistRevealCanvas === 'undefined') {
+                if (rune.isReversed) canvas.style.transform = 'rotate(180deg)';
+                window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
+            }
         } else {
             // 回退：無渲染器時用符號文字
             canvas.replaceWith(Object.assign(document.createElement('div'), {
