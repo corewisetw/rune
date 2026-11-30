@@ -25,12 +25,17 @@ class FloatingRunesCanvas {
   }
 
   resize() {
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
+    // HiDPI 支援
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this._lw = window.innerWidth;
+    this._lh = window.innerHeight;
+    this.canvas.width  = Math.round(this._lw * dpr);
+    this.canvas.height = Math.round(this._lh * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.runes = Array.from({ length: this.runeCount }, () => this._makeRune(true));
     this.dust = Array.from({ length: this.dustCount }, () => ({
-      x: Math.random() * this.canvas.width,
-      y: Math.random() * this.canvas.height,
+      x: Math.random() * this._lw,
+      y: Math.random() * this._lh,
       r: 0.8 + Math.random() * 2,
       vy: 0.12 + Math.random() * 0.35,
       vx: (Math.random() - 0.5) * 0.2,
@@ -41,8 +46,8 @@ class FloatingRunesCanvas {
   _makeRune(randomY = false) {
     return {
       char: this.runeChars[Math.floor(Math.random() * this.runeChars.length)],
-      x: Math.random() * this.canvas.width,
-      y: randomY ? Math.random() * this.canvas.height : this.canvas.height + 40,
+      x: Math.random() * this._lw,
+      y: randomY ? Math.random() * this._lh : this._lh + 40,
       size: 16 + Math.random() * 26,
       vy: 0.16 + Math.random() * 0.42,
       drift: Math.random() * Math.PI * 2,
@@ -53,21 +58,22 @@ class FloatingRunesCanvas {
 
   _loop() {
     if (!this.running) return;
-    const { ctx, canvas } = this;
+    const { ctx } = this;
+    const lw = this._lw, lh = this._lh;
     const bg = ctx.createRadialGradient(
-      canvas.width * 0.5, canvas.height * 0.35, 20,
-      canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.8
+      lw * 0.5, lh * 0.35, 20,
+      lw * 0.5, lh * 0.5, Math.max(lw, lh) * 0.8
     );
     bg.addColorStop(0, '#14172b');
     bg.addColorStop(0.55, '#090b18');
     bg.addColorStop(1, '#020205');
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, lw, lh);
 
     for (const d of this.dust) {
       d.y -= d.vy;
       d.x += d.vx;
-      if (d.y < -10) { d.y = canvas.height + 10; d.x = Math.random() * canvas.width; }
+      if (d.y < -10) { d.y = this._lh + 10; d.x = Math.random() * this._lw; }
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, 215, 110, ${d.alpha})`;

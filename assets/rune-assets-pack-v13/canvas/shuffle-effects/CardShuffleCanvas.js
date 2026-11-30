@@ -12,6 +12,17 @@ class CardShuffleCanvas {
     this.canvas = options.canvas;
     if (!this.canvas) throw new Error('CardShuffleCanvas 需要傳入 canvas 元素');
     this.ctx = this.canvas.getContext('2d');
+
+    // ── HiDPI 支援 ────────────────────────────────────────────────────
+    // 呼叫端應在 canvas 上設 _logicalW/H（CSS viewport 尺寸）
+    // 若未設，退回 clientWidth 或 canvas.width（DPR=1 舊行為）
+    this._lw = this.canvas._logicalW ?? this.canvas.clientWidth ?? this.canvas.width;
+    this._lh = this.canvas._logicalH ?? this.canvas.clientHeight ?? this.canvas.height;
+    // 物理 canvas 已由呼叫端設為 CSS × cssScale × DPR，推算總倍率
+    const _totalScale = this.canvas.width / this._lw;
+    if (_totalScale > 1) this.ctx.setTransform(_totalScale, 0, 0, _totalScale, 0, 0);
+    // ──────────────────────────────────────────────────────────────────
+
     this.cardCount = options.cardCount ?? 12;
     this.cardW = options.cardW ?? 96;
     this.cardH = options.cardH ?? 144;
@@ -103,9 +114,9 @@ class CardShuffleCanvas {
 
   drawIdleDeck() {
     const { ctx, canvas } = this;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
+    ctx.clearRect(0, 0, this._lw, this._lh);
+    const cx = this._lw / 2;
+    const cy = this._lh / 2;
     const stackN = Math.min(6, this.cardCount);
     for (let i = 0; i < stackN; i++) {
       this._drawCard(cx - i * 1.4, cy - i * 1.4, (i - stackN / 2) * 0.008, 1, 0.22);
@@ -137,9 +148,9 @@ class CardShuffleCanvas {
     const tick = (now) => {
       const t = Math.min(1, (now - startTime) / duration);
       const { ctx, canvas } = this;
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = this._lw / 2;
+      const cy = this._lh / 2;
+      ctx.clearRect(0, 0, this._lw, this._lh);
 
       if (mode === 'orbit') {
         this._frameOrbit(t, cx, cy);
@@ -330,9 +341,9 @@ class CardShuffleCanvas {
     const tick = (now) => {
       const t = Math.min(1, (now - startTime) / duration);
       const { ctx, canvas } = this;
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = this._lw / 2;
+      const cy = this._lh / 2;
+      ctx.clearRect(0, 0, this._lw, this._lh);
 
       const slots = targets(cx, cy);
       // 剩餘淡出的牌疊底影
