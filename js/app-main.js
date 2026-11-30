@@ -18,6 +18,14 @@ function secureRandomBool() {
     return (buf[0] & 1) === 0;
 }
 
+
+/** 素材包卡背路徑（單一真相，兩處共用） */
+const RUNE_CARD_BACK_SRC = 'assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg';
+
+/** 四石陣位置中文對照（單一真相，三處共用） */
+const POSITION_MEANINGS = {
+    top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢'
+};
 /**
  * 應用主入口
  * 初始化所有管理器和服務
@@ -65,6 +73,11 @@ class RuneDivinationApp {
             listHint: `最多儲存最近 ${this.cache.MAX_CACHE_SIZE} 局`,
             modal: this.modal
         });
+
+        // 防重入旗標與翻牌計時器 ID 集合
+        this._isShuffling = false;
+        this._isInterpreting = false;
+        this._flipTimerIds = [];
 
         // 初始化
         this.init();
@@ -123,6 +136,8 @@ class RuneDivinationApp {
                 content.innerHTML = this.currentSession.interpretation;
             }
             this.ui.hideLoading();
+            // 恢復後直接渲染符石正面（使用者已看過翻牌，不重跑）
+            this._renderResultCanvasesDirectly();
         } catch (e) {
             console.warn('恢復上次結果失敗:', e);
             sessionStorage.removeItem('rune_last_result');
@@ -168,10 +183,9 @@ class RuneDivinationApp {
         // 跳過問題選項
         document.getElementById('skipQuestion')?.addEventListener('change', (e) => {
             const textarea = document.getElementById('questionInput');
+            if (!textarea) return;
             textarea.disabled = e.target.checked;
-            if (e.target.checked) {
-                textarea.value = '';
-            }
+            if (e.target.checked) textarea.value = '';
         });
 
         // 返回按鈕
@@ -418,7 +432,7 @@ class RuneDivinationApp {
         const typeName = DIVINATION_TYPES[record.type]?.name || record.type;
         const cat = CATEGORIES[record.category];
         const isFour = record.type === 'four-runes';
-        const posMeanings = { top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢' };
+        const posMeanings = POSITION_MEANINGS;
         const runesHtml = isFour
             ? (record.selectedRunes || []).map(r => `
             <div class="result-rune result-rune--position-${r.position}">
@@ -478,6 +492,8 @@ class RuneDivinationApp {
      * 開始占卜（新流程：Canvas 洗牌展牌 + 自動抽4張）
      */
     startDivination() {
+        if (this._isShuffling) return; // 防重入：洗牌中不重複觸發
+        this._isShuffling = true;
         this.currentSession = new DivinationSession('four-runes', 'general');
 
         // 優先用 CardShuffleCanvas（preset: scatter-gather + spread4）
@@ -485,10 +501,11 @@ class RuneDivinationApp {
             const shuffleCanvas = this._createFullscreenCanvas();
             const shuffler = new CardShuffleCanvas({
                 canvas: shuffleCanvas,
-                backSrc: 'assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg',
+                backSrc: RUNE_CARD_BACK_SRC,
                 speedScale: 1
             });
             shuffler.playAndSpread4('scatter-gather', () => {
+                this._isShuffling = false;
                 shuffleCanvas.remove();
                 this.autoDrawFourRunes();
             });
@@ -500,14 +517,14 @@ class RuneDivinationApp {
             const shuffleAnim = new ShuffleAnimation({
                 container: document.body,
                 duration: 3000,
-                onComplete: () => { this.autoDrawFourRunes(); }
+                onComplete: () => { this._isShuffling = false; this.autoDrawFourRunes(); }
             });
             shuffleAnim.start();
             return;
         }
 
         // 最後手段
-        setTimeout(() => { this.autoDrawFourRunes(); }, 500);
+        setTimeout(() => { this._isShuffling = false; this.autoDrawFourRunes(); }, 500);
     }
 
     /**
@@ -516,9 +533,10 @@ class RuneDivinationApp {
     _createFullscreenCanvas() {
         const canvas = document.createElement('canvas');
         canvas.style.cssText =
-            'position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;background:rgba(10,15,30,0.95);';
+            'position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;pointer-events:none;background:rgba(10,15,30,0.95);';
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
+        canvas.dataset.role = 'shuffle';
         document.body.appendChild(canvas);
         return canvas;
     }
@@ -671,6 +689,8 @@ class RuneDivinationApp {
      * 顯示結果
      */
     async showResult() {
+        if (this._isInterpreting) return; // 防重入：解讀中不重複觸發
+        this._isInterpreting = true;
         this.ui.showResultPage(this.currentSession);
         this.bindResultRuneClicks();
         this.ui.showLoading();
@@ -702,6 +722,7 @@ class RuneDivinationApp {
             this.ui.showError('解讀失敗，請稍後再試');
         } finally {
             this.ui.hideLoading();
+            this._isInterpreting = false;
         }
     }
 
@@ -710,9 +731,12 @@ class RuneDivinationApp {
      * 需要 CardMistRevealCanvas 與 RuneCardRenderer 均已載入
      */
     _applyFlipToResultCards() {
-        if (typeof CardMistRevealCanvas === 'undefined' || !window.runeRenderer) return;
+        if (typeof CardMistRevealCanvas === 'undefined' || !window.runeRenderer) {
+            // CardMistRevealCanvas 不可用時直接渲染符石正面
+            this._renderResultCanvasesDirectly();
+            return;
+        }
 
-        const backSrc = 'assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg';
         const canvases = Array.from(
             document.querySelectorAll('#selectedRunes .result-rune-card__canvas')
         );
@@ -721,27 +745,56 @@ class RuneDivinationApp {
             canvases.forEach((canvas, i) => {
                 const runeId = canvas.dataset.runeId;
                 if (!runeId) return;
-
-                // 渲染正面為 DataURL（RuneCardRenderer 已 ready，同步完成）
-                const frontSrc = window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
                 const isReversed = canvas.dataset.reversed === '1';
 
-                const flipCard = new CardMistRevealCanvas({
-                    canvas,
-                    backSrc,
-                    frontSrc,
-                    speedScale: 1,
-                    opacity: 1
-                });
+                try {
+                    const frontSrc = window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
 
-                // 翻牌後若逆位需旋轉
-                const delay = 500 + i * 350;
-                setTimeout(() => {
-                    flipCard.flip(() => {
-                        if (isReversed) canvas.style.transform = 'rotate(180deg)';
+                    const flipCard = new CardMistRevealCanvas({
+                        canvas,
+                        backSrc: RUNE_CARD_BACK_SRC,
+                        frontSrc,
+                        speedScale: 1,
+                        opacity: 1
                     });
-                }, delay);
+
+                    const delay = 500 + i * 350;
+                    const tid = setTimeout(() => {
+                        // 若 canvas 已從 DOM 移除（使用者提前 reset），直接跳過
+                        if (!canvas.isConnected) return;
+                        try {
+                            flipCard.flip(() => {
+                                if (isReversed) canvas.style.transform = 'rotate(180deg)';
+                            });
+                        } catch (e) {
+                            console.warn('[翻牌動畫] flip 失敗，直接顯示:', e);
+                            window.runeRenderer.renderToCanvas(canvas, runeId);
+                            if (isReversed) canvas.style.transform = 'rotate(180deg)';
+                        }
+                    }, delay);
+                    this._flipTimerIds.push(tid);
+
+                } catch (e) {
+                    // CardMistRevealCanvas 建立失敗 → fallback 直接渲染
+                    console.warn('[翻牌動畫] 初始化失敗，直接顯示:', e);
+                    window.runeRenderer.renderToCanvas(canvas, runeId);
+                    if (isReversed) canvas.style.transform = 'rotate(180deg)';
+                }
             });
+        });
+    }
+
+    /**
+     * 直接渲染結果頁所有符石 canvas（無動畫，用於恢復或降級）
+     */
+    _renderResultCanvasesDirectly() {
+        if (!window.runeRenderer) return;
+        document.querySelectorAll('#selectedRunes .result-rune-card__canvas').forEach(canvas => {
+            const runeId = canvas.dataset.runeId;
+            if (!runeId) return;
+            const isReversed = canvas.dataset.reversed === '1';
+            if (isReversed) canvas.style.transform = 'rotate(180deg)';
+            window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
         });
     }
 
@@ -772,7 +825,7 @@ class RuneDivinationApp {
         const body = document.getElementById('runeMeaningBody');
         if (!rune || !body) return;
         const total = runes.length;
-        const posMeanings = { top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢' };
+        const posMeanings = POSITION_MEANINGS;
         const posLabel = posMeanings[rune.position] || rune.position || '';
         const kw = (rune.keywords || []).map(k => `<span class="rune-meaning__tag">${k}</span>`).join('');
         body.innerHTML = `
@@ -812,12 +865,10 @@ class RuneDivinationApp {
      */
     handleBack() {
         const currentPage = this.ui.currentPage;
-        
-        if (currentPage === 'drawPage') {
-            this.ui.showPage('homepage');
+        // 新流程（洗牌自動抽）沒有中間的 drawPage 步驟，
+        // 無論從 drawPage 或 resultPage 返回都直接回首頁並重置
+        if (currentPage === 'drawPage' || currentPage === 'resultPage') {
             this.reset();
-        } else if (currentPage === 'resultPage') {
-            this.ui.showPage('drawPage');
         }
     }
 
@@ -825,6 +876,7 @@ class RuneDivinationApp {
      * 分享結果
      */
     shareResult() {
+        if (!this.currentSession) return; // 防禦：currentSession 不存在
         const question = this.currentSession.question || '直接占卜';
         const shareText = `我在盧恩符石占卜網站進行了占卜！\n問題：${question}\n結果非常準確，你也來試試吧！`;
         
@@ -838,7 +890,7 @@ class RuneDivinationApp {
             // 備用：複製到剪貼簿
             navigator.clipboard.writeText(shareText + '\n' + window.location.href)
                 .then(() => this.ui.showToast('結果已複製到剪貼簿！'))
-                .catch(err => console.error('複製失敗', err));
+                .catch(() => this.ui.showToast('複製失敗，請手動複製網址'));
         }
     }
 
@@ -846,28 +898,35 @@ class RuneDivinationApp {
      * 開啟側邊選單
      */
     openSideMenu() {
-        document.getElementById('sideMenu').classList.add('side-menu--active');
+        document.getElementById('sideMenu')?.classList.add('side-menu--active');
     }
 
     /**
      * 關閉側邊選單
      */
     closeSideMenu() {
-        document.getElementById('sideMenu').classList.remove('side-menu--active');
+        document.getElementById('sideMenu')?.classList.remove('side-menu--active');
     }
 
     /**
      * 重置應用
      */
     reset() {
+        // 清除進行中的翻牌計時器（防止翻牌動畫污染新頁面）
+        this._flipTimerIds.forEach(id => clearTimeout(id));
+        this._flipTimerIds = [];
+        this._isShuffling = false;
+        this._isInterpreting = false;
+
         this.currentSession = null;
         sessionStorage.removeItem('rune_last_result');
         this.ui.showPage('homepage');
-        
-        // 重置表單
-        document.getElementById('questionInput').value = '';
-        document.getElementById('skipQuestion').checked = false;
-        document.getElementById('questionInput').disabled = false;
+
+        // 重置表單（帶 null 保護）
+        const questionInput = document.getElementById('questionInput');
+        const skipQuestion = document.getElementById('skipQuestion');
+        if (questionInput) { questionInput.value = ''; questionInput.disabled = false; }
+        if (skipQuestion) skipQuestion.checked = false;
         
         // 重置類別為第一個
         document.querySelectorAll('[data-category]').forEach((btn, index) => {
