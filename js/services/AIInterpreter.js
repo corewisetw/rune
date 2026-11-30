@@ -128,7 +128,7 @@ class AIInterpreter {
         text += `</p><p><strong>總體建議</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`;
         text += `</p><p><strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`;
         text += `</p><p><strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`;
-        text += `</p><p><strong>未來趋勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`;
+        text += `</p><p><strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`;
         return text;
     }
 
