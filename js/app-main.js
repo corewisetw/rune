@@ -1,4 +1,24 @@
 /**
+ * 真隨機工具函數（CSPRNG）
+ */
+function secureShuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        const j = buf[0] % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function secureRandomBool() {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return (buf[0] & 1) === 0;
+}
+
+/**
  * 應用主入口
  * 初始化所有管理器和服務
  */
@@ -496,9 +516,8 @@ class RuneDivinationApp {
             return;
         }
         
-        // 洗牌
-        const shuffled = [...this.runesLibrary]
-            .sort(() => Math.random() - 0.5);
+        // 洗牌（Fisher-Yates + CSPRNG）
+        const shuffled = secureShuffle(this.runesLibrary);
         
         // 抽取 4 張
         const drawnRunes = [];
@@ -577,9 +596,8 @@ class RuneDivinationApp {
      * 渲染符石選項
      */
     renderRuneOptions() {
-        // 洗牌
-        const shuffled = [...this.runesLibrary]
-            .sort(() => Math.random() - 0.5);
+        // 洗牌（Fisher-Yates + CSPRNG）
+        const shuffled = secureShuffle(this.runesLibrary);
         
         this.ui.renderRuneOptions(shuffled, (rune, element) => {
             this.handleRuneSelection(rune, element);
@@ -604,8 +622,8 @@ class RuneDivinationApp {
                 // 創建新的符石實例（避免修改原始數據）
                 const rune = runeData.clone();
                 
-                // 隨機決定正位或逆位
-                const isReversed = Math.random() > 0.5;
+                // 隨機決定正位或逆位（CSPRNG）
+                const isReversed = secureRandomBool();
                 rune.setOrientation(isReversed);
                 
                 // 添加到會話

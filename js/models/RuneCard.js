@@ -26,9 +26,12 @@ class RuneCard {
 
     /**
      * 隨機設定符石方向（正位或50%，逆位50%）
+     * 使用 CSPRNG（crypto.getRandomValues）確保真隨機
      */
     randomizeOrientation() {
-        this.isReversed = Math.random() < 0.5;
+        const buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        this.isReversed = (buf[0] & 1) === 0;
         return this;
     }
 
