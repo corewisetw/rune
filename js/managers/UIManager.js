@@ -228,8 +228,10 @@ class UIManager {
         const card = document.createElement('div');
         card.className = 'result-rune-card';
         const canvas = document.createElement('canvas');
-        canvas.width = 220;
-        canvas.height = 330;
+        // canvas 解析度依螢幕縮放（配合 CSS clamp(90px,15vw,200px)×1.5）
+        const _cw = Math.round(Math.min(Math.max(90, window.innerWidth * 0.15), 200));
+        canvas.width = _cw * 2;   // ×2 高解析
+        canvas.height = _cw * 3;
         canvas.className = 'result-rune-card__canvas';
         const runeId = (rune.name || '').toLowerCase();
         canvas.dataset.runeId = runeId;

@@ -178,6 +178,18 @@
 
 /* ==================== 響應式 ==================== */
 
+/* Desktop: 卡片放大、版型展開 */
+@media (min-width: 1024px) {
+    .selected-runes--four-spread {
+        max-width: 980px;
+        gap: var(--space-2xl);
+    }
+
+    .result-page {
+        max-width: 1100px;
+    }
+}
+
 @media (max-width: 768px) {
     .selected-runes {
         flex-direction: column;
