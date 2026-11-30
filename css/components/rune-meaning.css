@@ -108,9 +108,9 @@
     transition: all var(--duration-fast) var(--easing-ease);
 }
 
-/* 貼在 440px modal 內容兩側外緣 */
-.rune-meaning__nav--prev { left: calc(50% - 220px - 64px); }
-.rune-meaning__nav--next { right: calc(50% - 220px - 64px); }
+/* 貼近 modal 內容兩側（讓算式更穩健）*/
+.rune-meaning__nav--prev { left: max(8px, calc(50vw - 240px - 56px)); }
+.rune-meaning__nav--next { right: max(8px, calc(50vw - 240px - 56px)); }
 
 .rune-meaning__nav:hover {
     background: var(--color-accent-primary);

@@ -42,9 +42,9 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: auto auto;
-    gap: var(--space-xl);
-    max-width: 800px;
-    margin: var(--space-3xl) auto;
+    gap: var(--space-lg);
+    max-width: 760px;
+    margin: var(--space-2xl) auto;
     position: relative;
 }
 
