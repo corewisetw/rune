@@ -31,6 +31,7 @@
 @import './components/drawer.css';
 @import './components/rune-library.css';
 @import './components/history.css';
+@import './components/rune-meaning.css';
 
 /* ==================== 頁面層 ==================== */
 @import './pages/homepage.css';

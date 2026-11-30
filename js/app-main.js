@@ -147,8 +147,18 @@ class RuneDivinationApp {
             });
         });
 
-        // 圖鑑詳情：鍵盤左右方向鍵切換符石
+        // 符石含義 modal 的左右輪詢切換鈕
+        document.getElementById('runeMeaningPrev')?.addEventListener('click', () => this.navigateRuneMeaning(-1));
+        document.getElementById('runeMeaningNext')?.addEventListener('click', () => this.navigateRuneMeaning(1));
+
+        // 圖鑑詳情 / 符石含義：鍵盤左右方向鍵切換
         document.addEventListener('keydown', (e) => {
+            const rm = document.getElementById('runeMeaningModal');
+            if (rm && rm.classList.contains('modal--active')) {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); this.navigateRuneMeaning(-1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); this.navigateRuneMeaning(1); }
+                return;
+            }
             if (!this.libraryDrawer || !this.libraryDrawer.isDetailOpen()) return;
             if (e.key === 'ArrowLeft') { e.preventDefault(); this.navigateRune(-1); }
             else if (e.key === 'ArrowRight') { e.preventDefault(); this.navigateRune(1); }
@@ -433,15 +443,17 @@ class RuneDivinationApp {
             drawnRunes.push(rune);
         }
         
-        // 設定位置：上、左、中、右
-        drawnRunes[0].position = 'top';    // 第1張：上方（總體建議）
-        drawnRunes[1].position = 'left';   // 第2張：左方（過去）
-        drawnRunes[2].position = 'center'; // 第3張：中間（現在）
-        drawnRunes[3].position = 'right';  // 第4張：右方（未來）
-        
-        // 加入會話
+        // 加入會話（注意：addRune 會以 session.positions 覆蓋 rune.position）
         drawnRunes.forEach(rune => {
             this.currentSession.addRune(rune);
+        });
+        
+        // 重設為版面方位（供 result-rune--position-* 佈局 class 使用；
+        // 中文位置標籤由 UIManager 的 positionMeanings 對照顯示）
+        ['top', 'left', 'center', 'right'].forEach((pos, i) => {
+            if (this.currentSession.selectedRunes[i]) {
+                this.currentSession.selectedRunes[i].position = pos;
+            }
         });
         
         // 顯示結果頁面
@@ -558,6 +570,7 @@ class RuneDivinationApp {
      */
     async showResult() {
         this.ui.showResultPage(this.currentSession);
+        this.bindResultRuneClicks();
         this.ui.showLoading();
         this.ui.scrollToTop();
         
@@ -583,6 +596,56 @@ class RuneDivinationApp {
         } finally {
             this.ui.hideLoading();
         }
+    }
+
+    /**
+     * 綁定結果頁符石點擊 → 開啟含義 modal
+     */
+    bindResultRuneClicks() {
+        document.querySelectorAll('#selectedRunes .result-rune').forEach((el, i) => {
+            el.addEventListener('click', () => this.openRuneMeaning(i));
+        });
+    }
+
+    /**
+     * 開啟「本次占卜·符石含義」modal
+     */
+    openRuneMeaning(index) {
+        this.meaningIndex = index;
+        this.renderRuneMeaning();
+        this.modal.show('runeMeaningModal');
+    }
+
+    /**
+     * 渲染當前符石含義
+     */
+    renderRuneMeaning() {
+        const runes = this.currentSession?.selectedRunes || [];
+        const rune = runes[this.meaningIndex];
+        const body = document.getElementById('runeMeaningBody');
+        if (!rune || !body) return;
+        const total = runes.length;
+        const posMeanings = { top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢' };
+        const posLabel = posMeanings[rune.position] || rune.position || '';
+        const kw = (rune.keywords || []).map(k => `<span class="rune-meaning__tag">${k}</span>`).join('');
+        body.innerHTML = `
+            <div class="rune-meaning__pos">${posLabel ? posLabel + ' · ' : ''}${this.meaningIndex + 1} / ${total}</div>
+            <div class="rune-meaning__symbol" style="transform: rotate(${rune.isReversed ? 180 : 0}deg)">${rune.symbol}</div>
+            <div class="rune-meaning__name">${rune.name}（${rune.chineseName}）</div>
+            <div class="rune-meaning__orient">${rune.getOrientationText()}</div>
+            <div class="rune-meaning__keywords">${kw}</div>
+            <div class="rune-meaning__detail">${rune.getDetailedInterpretation()}</div>
+        `;
+    }
+
+    /**
+     * 左右輪詢本次占卜的符石（循環）
+     */
+    navigateRuneMeaning(direction) {
+        const len = this.currentSession?.selectedRunes?.length || 0;
+        if (!len) return;
+        this.meaningIndex = ((this.meaningIndex ?? 0) + direction + len) % len;
+        this.renderRuneMeaning();
     }
 
     /**

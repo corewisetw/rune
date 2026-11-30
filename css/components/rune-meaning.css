@@ -1,0 +1,120 @@
+/**
+ * 本次占卜 · 符石含義 Modal
+ * 點結果頁符石彈出；左右切換在本次抽到的符石間輪詢。
+ */
+
+.rune-meaning {
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+}
+
+.rune-meaning__body {
+    padding: var(--space-sm) 0;
+}
+
+.rune-meaning__pos {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-md);
+}
+
+.rune-meaning__symbol {
+    font-size: 4.5rem;
+    line-height: 1;
+    color: var(--color-accent-primary);
+    text-shadow: var(--shadow-glow-gold);
+    margin-bottom: var(--space-sm);
+}
+
+.rune-meaning__name {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+.rune-meaning__orient {
+    display: inline-block;
+    margin: var(--space-sm) 0 var(--space-md);
+    padding: 2px var(--space-md);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-primary);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--color-border-light);
+}
+
+.rune-meaning__keywords {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.rune-meaning__tag {
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-primary);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-full);
+    padding: var(--space-xs) var(--space-md);
+}
+
+.rune-meaning__detail {
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    text-align: left;
+}
+
+/* ==================== 左右輪詢切換鈕 ==================== */
+
+.rune-meaning__nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    color: var(--color-accent-primary);
+    background: rgba(30, 30, 30, 0.92);
+    border: 2px solid var(--color-accent-primary);
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: calc(var(--z-index-modal) + 10);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: all var(--duration-fast) var(--easing-ease);
+}
+
+/* 貼在 440px modal 內容兩側外緣 */
+.rune-meaning__nav--prev { left: calc(50% - 220px - 64px); }
+.rune-meaning__nav--next { right: calc(50% - 220px - 64px); }
+
+.rune-meaning__nav:hover {
+    background: var(--color-accent-primary);
+    color: var(--color-bg-primary);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.25), var(--shadow-glow-gold);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.rune-meaning__nav:active {
+    transform: translateY(-50%) scale(0.96);
+}
+
+/* 僅在此 modal 開啟時顯示切換鈕 */
+#runeMeaningModal.modal--active .rune-meaning__nav {
+    display: flex;
+}
+
+@media (max-width: 640px) {
+    .rune-meaning__nav--prev { left: 8px; }
+    .rune-meaning__nav--next { right: 8px; }
+}

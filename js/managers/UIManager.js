@@ -222,7 +222,7 @@ class UIManager {
             'top': '總體建議',
             'left': '過去影響',
             'center': '當下狀況',
-            'right': '未來趋勢'
+            'right': '未來趨勢'
         };
         
         const positionLabel = isFourSpread && rune.position 
