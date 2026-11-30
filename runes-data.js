@@ -416,6 +416,12 @@ const DIVINATION_TYPES = {
         runeCount: 1,
         positions: ['指引'],
         description: '單一符石的指引與建議'
+    },
+    'four-runes': {
+        name: '四石陣占卜',
+        runeCount: 4,
+        positions: ['總體建議', '過去影響', '當下狀況', '未來趋勢'],
+        description: '透過四塊符石，綜觀總體建議與過去、現在、未來'
     }
 };
 
@@ -424,7 +430,8 @@ const CATEGORIES = {
     love: { name: '感情', icon: '💕', color: '#ff6b9d' },
     career: { name: '事業', icon: '💼', color: '#4a90e2' },
     wealth: { name: '財富', icon: '💰', color: '#f5a623' },
-    life: { name: '人生', icon: '🌟', color: '#7ed321' }
+    life: { name: '人生', icon: '🌟', color: '#7ed321' },
+    general: { name: '綜合', icon: '🔮', color: '#9b59b6' }
 };
 
 // 導出數據

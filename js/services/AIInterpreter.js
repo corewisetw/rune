@@ -86,7 +86,9 @@ class AIInterpreter {
         
         let interpretation = `<h4>🔮 整體解讀</h4>\n<p>`;
         
-        if (typeConfig.runeCount === 3) {
+        if (typeConfig.runeCount === 4) {
+            interpretation += this._generateFourRunesInterpretation(session, categoryInfo);
+        } else if (typeConfig.runeCount === 3) {
             interpretation += this._generateThreeRunesInterpretation(session, categoryInfo);
         } else {
             interpretation += this._generateSingleRuneInterpretation(session, categoryInfo);
@@ -114,6 +116,19 @@ class AIInterpreter {
         text += `</p><p>`;
         text += `展望未來，${future.getFullDescription()}指引著方向：${future.getDetailedInterpretation()}`;
         
+        return text;
+    }
+
+    /**
+     * 生成四石陣解讀
+     */
+    _generateFourRunesInterpretation(session, categoryInfo) {
+        const [overall, past, present, future] = session.selectedRunes;
+        let text = `在${categoryInfo.name}方面，這組四石陣為你揭示：`;
+        text += `</p><p><strong>總體建議</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`;
+        text += `</p><p><strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`;
+        text += `</p><p><strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`;
+        text += `</p><p><strong>未來趋勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`;
         return text;
     }
 
