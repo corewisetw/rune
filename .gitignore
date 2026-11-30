@@ -32,3 +32,6 @@ auth.json
 .DS_Store
 Thumbs.db
 *.tmp
+
+# worktree 本地登記（各機器不同）
+.worktrees.json
