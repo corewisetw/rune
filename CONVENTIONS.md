@@ -88,12 +88,13 @@ rune-divination/
 
 | 偏差 | 現況 | 目標 |
 |---|---|---|
-| 根目錄散落文件 | `ASSETS_QUICK_START.md`、`EFFECTS_SUMMARY.txt`、`NEW_FLOW_COMPLETE.txt`、`RECOMMENDATIONS_*`、`START_HERE.md`、`QUICKSTART.md` 堆在根 | 併入 `docs/`（分類到 guides/maintenance…） |
-| 文件重複 | 根 `QUICKSTART.md` vs `docs/QUICKSTART.md`；`UI_UX_ISSUES.md` 根/docs 各一份 | 只留 `docs/` 一份（單一真相） |
-| 資料/腳本混入根 | `runes-data.js`、`pool-run.mjs`、`drawer-verify.mjs`、`cleanup.*`、`server.example.js` | 分別歸位 `js/data/`、`tests/`、`scripts/`、`examples/` |
-| 命名不一致 | `SCREAMING_SNAKE` 與 kebab 混用 | 新檔一律 kebab-case |
+| 根目錄殘留文件 | `NEW_FLOW_COMPLETE.txt` 仍在根 | 移入 `docs/maintenance/` 或刪除 |
+| 資料/腳本混入根 | `runes-data.js`（資料）、`pool-run.mjs`（測試入口）、`server.example.js`（範例）仍在根 | 分別歸位 `js/data/`、`tests/`、`examples/`；`js/data/` 目錄尚未建立 |
+| 媒體目錄位置 | `screenshots/`、`videos/` 在根目錄 | 可考慮歸入 `assets/` 或 `docs/`（非緊急） |
 
-> 代碼層（`js/`、`css/`）已符合規範，**本次整改聚焦根目錄歸位與文件去重**。
+**已完成整改**（相較前版）：`ASSETS_QUICK_START.md`、`EFFECTS_SUMMARY.txt`、`RECOMMENDATIONS_*` 已從根目錄移除；`START_HERE.md` 已歸入 `docs/`；根目錄 `QUICKSTART.md` 重複版已刪除（`docs/QUICKSTART.md` 為唯一真相）。
+
+> 代碼層（`js/`、`css/`）符合規範。**剩餘整改聚焦**：`runes-data.js` 歸位 `js/data/`（需同步更新 `index.html` 引用）、`pool-run.mjs` 歸位 `tests/`。
 
 ---
 
