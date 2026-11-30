@@ -15,6 +15,7 @@
 .history__actions {
     display: flex;
     justify-content: flex-end;
+    margin-bottom: var(--space-md); /* 與第一筆紀錄保持間距 */
 }
 
 .history__clear {

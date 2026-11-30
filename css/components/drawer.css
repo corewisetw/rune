@@ -73,9 +73,9 @@
     transition: all var(--duration-fast) var(--easing-ease);
 }
 
-/* 貼在 modal 內容（min(960px, 92vw) 居中）的外側 */
-.drawer__pager--prev { left: calc((100vw - min(960px, 92vw)) / 2 - 72px); }
-.drawer__pager--next { right: calc((100vw - min(960px, 92vw)) / 2 - 72px); }
+/* 貼近 drawer 內容兩側（至少留 8px 辺距）*/
+.drawer__pager--prev { left: max(8px, calc((100vw - min(960px, 92vw)) / 2 - 64px)); }
+.drawer__pager--next { right: max(8px, calc((100vw - min(960px, 92vw)) / 2 - 64px)); }
 
 .drawer__pager:hover {
     background: var(--color-accent-primary);

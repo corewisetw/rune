@@ -28,7 +28,8 @@ body {
     font-weight: var(--font-weight-normal);
     line-height: var(--line-height-normal);
     color: var(--color-text-primary);
-    background: var(--color-bg-primary);
+    background-color: #0a0f1e; /* 強制深色：CSS 變數有時不解析 */
+    background: var(--color-bg-primary, #0a0f1e);
     overflow-x: hidden;
     transition: background var(--duration-normal) var(--easing-ease),
                 color var(--duration-normal) var(--easing-ease);

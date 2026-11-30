@@ -39,7 +39,9 @@
 /* ==================== 資訊區塊 ==================== */
 
 .info-section {
-    margin-top: var(--space-lg);
+    margin-top: 0;        /* 不功讓白色間距漏出 */
+    padding-top: var(--space-xl);
+    background: #0a0f1e; /* 和 body 同色，補足 canvas 沒蓋到的區域 */
     display: flex;
     flex-direction: column;
     gap: var(--space-xl);
