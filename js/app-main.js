@@ -77,9 +77,9 @@ class RuneDivinationApp {
      * 綁定所有事件
      */
     _bindEvents() {
-        // 開始按鈕
+        // 開始按鈕 - 直接進入洗牌動畫
         document.getElementById('startBtn')?.addEventListener('click', () => {
-            this.modal.show('typeModal');
+            this.startDivination();
         });
 
         // 類型選擇
@@ -292,7 +292,7 @@ class RuneDivinationApp {
     renderHistoryList() {
         const list = document.getElementById('historyList');
         if (!list) return;
-        const records = this.cache.getAll();
+        const records = this.cache.load();
 
         if (!records.length) {
             list.innerHTML = `
@@ -373,14 +373,83 @@ class RuneDivinationApp {
      */
     clearHistory() {
         if (!confirm('確定要清除所有占卜紀錄嗎？此操作無法復原。')) return;
-        this.cache.clearAll();
+        this.cache.clear();
         this.renderHistoryList();
         this.historyDrawer.showList();
         this.ui.showToast('已清除所有占卜紀錄');
     }
 
     /**
-     * 處理占卜類型選擇
+     * 開始占卜（新流程：直接洗牌 + 自動抽4張）
+     */
+    startDivination() {
+        // 創建固定的 4 張卡片會話
+        this.currentSession = new DivinationSession('four-runes', 'general');
+        
+        // 檢查 ShuffleAnimation 是否可用
+        if (typeof ShuffleAnimation === 'undefined') {
+            console.error('ShuffleAnimation 未載入，直接跳到結果');
+            // 直接跳到抽卡結果
+            setTimeout(() => {
+                this.autoDrawFourRunes();
+            }, 500);
+            return;
+        }
+        
+        // 顯示洗牌動畫
+        const shuffleAnim = new ShuffleAnimation({
+            container: document.body,
+            duration: 3000,
+            onComplete: () => {
+                // 3秒後自動抽4張卡
+                this.autoDrawFourRunes();
+            }
+        });
+        
+        shuffleAnim.start();
+    }
+
+    /**
+     * 自動抽 4 張符石
+     */
+    autoDrawFourRunes() {
+        // 檢查符石庫
+        if (!this.runesLibrary || this.runesLibrary.length < 4) {
+            console.error('符石庫數據不足，無法抽取 4 張卡片');
+            this.ui.showToast('載入失敗，請重新整理頁面');
+            this.reset();
+            return;
+        }
+        
+        // 洗牌
+        const shuffled = [...this.runesLibrary]
+            .sort(() => Math.random() - 0.5);
+        
+        // 抽取 4 張
+        const drawnRunes = [];
+        for (let i = 0; i < 4; i++) {
+            const rune = shuffled[i].clone();
+            rune.randomizeOrientation(); // 隨機正逆位
+            drawnRunes.push(rune);
+        }
+        
+        // 設定位置：上、左、中、右
+        drawnRunes[0].position = 'top';    // 第1張：上方（總體建議）
+        drawnRunes[1].position = 'left';   // 第2張：左方（過去）
+        drawnRunes[2].position = 'center'; // 第3張：中間（現在）
+        drawnRunes[3].position = 'right';  // 第4張：右方（未來）
+        
+        // 加入會話
+        drawnRunes.forEach(rune => {
+            this.currentSession.addRune(rune);
+        });
+        
+        // 顯示結果頁面
+        this.showResult();
+    }
+
+    /**
+     * 處理占卜類型選擇（舊流程，保留但不再使用）
      */
     handleTypeSelection(type) {
         const category = document.querySelector('[data-category].form-tab--active')?.dataset.category || 'love';

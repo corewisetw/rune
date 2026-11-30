@@ -110,8 +110,11 @@ class UIManager {
         const questionText = session.question || '未提出問題，直接占卜';
         this.elements.resultQuestion.textContent = `問題：${questionText}`;
         
+        // 判斷是否為 4 張卡片佈局
+        const isFourSpread = session.type === 'four-runes';
+        
         // 顯示符石
-        this.renderSelectedRunes(session.selectedRunes);
+        this.renderSelectedRunes(session.selectedRunes, isFourSpread);
     }
 
     /**
@@ -185,12 +188,19 @@ class UIManager {
     /**
      * 渲染選中的符石（結果頁面）
      */
-    renderSelectedRunes(runes) {
+    renderSelectedRunes(runes, isFourSpread = false) {
         const container = this.elements.selectedRunes;
         container.innerHTML = '';
         
+        // 如果是 4 張卡片佈局，添加特殊 class
+        if (isFourSpread) {
+            container.classList.add('selected-runes--four-spread');
+        } else {
+            container.classList.remove('selected-runes--four-spread');
+        }
+        
         runes.forEach(rune => {
-            const runeDiv = this._createSelectedRuneElement(rune);
+            const runeDiv = this._createSelectedRuneElement(rune, isFourSpread);
             container.appendChild(runeDiv);
         });
     }
@@ -198,9 +208,26 @@ class UIManager {
     /**
      * 創建選中的符石元素（結果顯示）
      */
-    _createSelectedRuneElement(rune) {
+    _createSelectedRuneElement(rune, isFourSpread = false) {
         const runeDiv = document.createElement('div');
         runeDiv.className = 'result-rune';
+        
+        // 如果是 4 張卡片佈局，添加位置 class
+        if (isFourSpread && rune.position) {
+            runeDiv.classList.add(`result-rune--position-${rune.position}`);
+        }
+        
+        // 位置意義對照
+        const positionMeanings = {
+            'top': '總體建議',
+            'left': '過去影響',
+            'center': '當下狀況',
+            'right': '未來趋勢'
+        };
+        
+        const positionLabel = isFourSpread && rune.position 
+            ? positionMeanings[rune.position] || rune.position
+            : rune.position || '';
         
         runeDiv.innerHTML = `
             <div class="result-rune-card">
@@ -209,7 +236,7 @@ class UIManager {
                 </div>
                 <div class="result-rune-card__name">${rune.name}</div>
             </div>
-            <div class="result-rune__position">${rune.position}</div>
+            ${positionLabel ? `<div class="result-rune__position">${positionLabel}</div>` : ''}
             <div class="result-rune__meaning">
                 ${rune.chineseName} - ${rune.getOrientationText()}
             </div>

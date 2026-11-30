@@ -25,6 +25,14 @@ class RuneCard {
     }
 
     /**
+     * 隨機設置符石方向（正位或50%，逆位50%）
+     */
+    randomizeOrientation() {
+        this.isReversed = Math.random() < 0.5;
+        return this;
+    }
+
+    /**
      * 設置符石位置（過去/現在/未來等）
      */
     setPosition(position) {

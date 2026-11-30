@@ -41,3 +41,4 @@
 - [CLEANUP_PLAN.md](maintenance/CLEANUP_PLAN.md) - 清理計劃
 - [CLEANUP_REPORT.md](maintenance/CLEANUP_REPORT.md) - 清理報告
 - [CLEANUP_SUMMARY.txt](maintenance/CLEANUP_SUMMARY.txt) - 清理摘要
+- [UI_UX_ISSUES.md](maintenance/UI_UX_ISSUES.md) ⭐ - UI/UX 問題報告

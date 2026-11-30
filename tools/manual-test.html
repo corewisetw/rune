@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手動測試 - 開啟主網站並查看控制台</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #eee;
+        }
+        .instruction {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #d4af37;
+        }
+        h1 {
+            color: #d4af37;
+        }
+        .step {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 5px;
+        }
+        .step strong {
+            color: #d4af37;
+        }
+        code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #7ed321;
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 30px;
+            background: #d4af37;
+            color: #1a1a2e;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        a:hover {
+            background: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 手動 E2E 測試指南</h1>
+    
+    <div class="instruction">
+        <h2>測試步驟：</h2>
+        
+        <div class="step">
+            <strong>步驟 1：</strong> 點擊下方按鈕開啟主網站
+        </div>
+        
+        <div class="step">
+            <strong>步驟 2：</strong> 打開瀏覽器開發者工具（F12）
+        </div>
+        
+        <div class="step">
+            <strong>步驟 3：</strong> 查看 Console 是否有錯誤訊息
+        </div>
+        
+        <div class="step">
+            <strong>步驟 4：</strong> 點擊首頁的「開始占卜」按鈕
+        </div>
+        
+        <div class="step">
+            <strong>步驟 5：</strong> 觀察洗牌動畫（應該顯示 3 秒）
+        </div>
+        
+        <div class="step">
+            <strong>步驟 6：</strong> 檢查是否自動顯示 4 張卡片結果
+        </div>
+        
+        <div class="step">
+            <strong>步驟 7：</strong> 在 Console 輸入以下命令檢查：
+            <br><br>
+            <code>window.DIVINATION_TYPES</code> - 應該顯示配置物件
+            <br>
+            <code>window.RuneApp.currentSession</code> - 應該顯示會話物件
+            <br>
+            <code>window.RuneApp.currentSession.selectedRunes.length</code> - 應該是 4
+        </div>
+    </div>
+    
+    <div class="instruction">
+        <h2>✅ 預期結果：</h2>
+        <ul>
+            <li>✅ 無 JavaScript 錯誤</li>
+            <li>✅ 洗牌動畫正常顯示</li>
+            <li>✅ 自動抽取 4 張卡片</li>
+            <li>✅ 卡片佈局為 [上][左][中][右]</li>
+            <li>✅ 每張卡片顯示位置標籤</li>
+        </ul>
+    </div>
+    
+    <div class="instruction">
+        <h2>❌ 如果失敗：</h2>
+        <ul>
+            <li>清除瀏覽器緩存（Ctrl+Shift+Delete）</li>
+            <li>強制刷新（Ctrl+Shift+R）</li>
+            <li>重新啟動瀏覽器</li>
+            <li>查看 Console 錯誤訊息</li>
+        </ul>
+    </div>
+    
+    <a href="index.html" target="_blank">🚀 開啟主網站進行測試</a>
+    
+    <div style="margin-top: 30px; padding: 15px; background: rgba(126, 211, 33, 0.1); border-radius: 8px; border-left: 4px solid #7ed321;">
+        <strong style="color: #7ed321;">💡 提示：</strong>
+        建議使用無痕模式（Ctrl+Shift+N）測試，避免緩存問題
+    </div>
+</body>
+</html>

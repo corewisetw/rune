@@ -17,6 +17,7 @@
 /* ==================== 特效層 ==================== */
 @import './effects/starry-background.css';
 @import './effects/enhanced-hover.css';
+@import './effects/shuffle-animation.css';
 
 /* ==================== 佈局層 ==================== */
 @import './layout/container.css';
@@ -39,6 +40,7 @@
 /* ==================== 工具層 ==================== */
 @import './utilities/spacing.css';
 @import './utilities/helpers.css';
+@import './utilities/deprecated.css';
 
 /* ==================== 專案特定樣式 ==================== */
 

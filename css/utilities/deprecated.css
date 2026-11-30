@@ -1,0 +1,19 @@
+/**
+ * 已棄用的 UI 元素
+ * 新流程不再需要的模態框和按鈕
+ */
+
+/* 選擇占卜類型模態框 - 已棄用（新流程固定4張卡片） */
+#typeModal {
+    display: none !important;
+}
+
+/* 問題輸入模態框 - 已棄用（新流程直接開始） */
+#questionModal {
+    display: none !important;
+}
+
+/* 抽卡頁面 - 已棄用（新流程自動抽卡） */
+#drawPage {
+    display: none !important;
+}

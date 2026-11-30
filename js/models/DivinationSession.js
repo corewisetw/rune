@@ -1,4 +1,41 @@
 /**
+ * 占卜類型配置
+ */
+// 占卜類型配置
+if (!window.DIVINATION_TYPES) {
+    window.DIVINATION_TYPES = {
+        'single-rune': {
+            name: '單石占卜',
+            runeCount: 1,
+            positions: ['指引']
+        },
+        'three-runes': {
+            name: '三石陣占卜',
+            runeCount: 3,
+            positions: ['過去', '現在', '未來']
+        },
+        'four-runes': {
+            name: '四石陣占卜',
+            runeCount: 4,
+            positions: ['總體建議', '過去影響', '當下狀況', '未來趋勢']
+        }
+    };
+}
+
+// 問題類別配置
+if (!window.CATEGORIES) {
+    window.CATEGORIES = {
+        'love': { name: '感情', icon: '❤️' },
+        'career': { name: '事業', icon: '💼' },
+        'wealth': { name: '財富', icon: '💰' },
+        'life': { name: '人生', icon: '🌟' },
+        'general': { name: '綜合', icon: '🔮' }
+    };
+}
+
+// 直接使用 window 引用，避免 const 重複聲明問題
+
+/**
  * 占卜會話類別
  * 管理單次占卜的所有數據和狀態
  */
@@ -20,7 +57,7 @@ class DivinationSession {
      * 獲取該類型占卜的最大符石數量
      */
     _getMaxRunes() {
-        const config = DIVINATION_TYPES[this.type];
+        const config = window.DIVINATION_TYPES[this.type];
         return config ? config.runeCount : 1;
     }
 
@@ -28,7 +65,7 @@ class DivinationSession {
      * 獲取符石位置列表
      */
     _getPositions() {
-        const config = DIVINATION_TYPES[this.type];
+        const config = window.DIVINATION_TYPES[this.type];
         return config ? config.positions : ['指引'];
     }
 
@@ -132,14 +169,14 @@ class DivinationSession {
      * 獲取占卜類型配置
      */
     getTypeConfig() {
-        return DIVINATION_TYPES[this.type];
+        return window.DIVINATION_TYPES[this.type];
     }
 
     /**
      * 獲取類別配置
      */
     getCategoryConfig() {
-        return CATEGORIES[this.category];
+        return window.CATEGORIES[this.category];
     }
 
     /**
@@ -213,4 +250,11 @@ class DivinationSession {
         this.status = 'selecting';
         return this;
     }
+}
+
+// 暴露到全域
+if (typeof window !== 'undefined') {
+    window.DivinationSession = DivinationSession;
+    window.DIVINATION_TYPES = DIVINATION_TYPES;
+    window.CATEGORIES = CATEGORIES;
 }
