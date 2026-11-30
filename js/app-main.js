@@ -475,33 +475,52 @@ class RuneDivinationApp {
     }
 
     /**
-     * 開始占卜（新流程：直接洗牌 + 自動抽4張）
+     * 開始占卜（新流程：Canvas 洗牌展牌 + 自動抽4張）
      */
     startDivination() {
-        // 創建固定的 4 張卡片會話
         this.currentSession = new DivinationSession('four-runes', 'general');
-        
-        // 檢查 ShuffleAnimation 是否可用
-        if (typeof ShuffleAnimation === 'undefined') {
-            console.error('ShuffleAnimation 未載入，直接跳到結果');
-            // 直接跳到抽卡結果
-            setTimeout(() => {
+
+        // 優先用 CardShuffleCanvas（preset: scatter-gather + spread4）
+        if (typeof CardShuffleCanvas !== 'undefined') {
+            const shuffleCanvas = this._createFullscreenCanvas();
+            const shuffler = new CardShuffleCanvas({
+                canvas: shuffleCanvas,
+                backSrc: 'assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg',
+                speedScale: 1
+            });
+            shuffler.playAndSpread4('scatter-gather', () => {
+                shuffleCanvas.remove();
                 this.autoDrawFourRunes();
-            }, 500);
+            });
             return;
         }
-        
-        // 顯示洗牌動畫
-        const shuffleAnim = new ShuffleAnimation({
-            container: document.body,
-            duration: 3000,
-            onComplete: () => {
-                // 3秒後自動抽4張卡
-                this.autoDrawFourRunes();
-            }
-        });
-        
-        shuffleAnim.start();
+
+        // Fallback: CSS-based ShuffleAnimation
+        if (typeof ShuffleAnimation !== 'undefined') {
+            const shuffleAnim = new ShuffleAnimation({
+                container: document.body,
+                duration: 3000,
+                onComplete: () => { this.autoDrawFourRunes(); }
+            });
+            shuffleAnim.start();
+            return;
+        }
+
+        // 最後手段
+        setTimeout(() => { this.autoDrawFourRunes(); }, 500);
+    }
+
+    /**
+     * 建立全螢幕 Canvas 覆蓋層（洗牌動畫用）
+     */
+    _createFullscreenCanvas() {
+        const canvas = document.createElement('canvas');
+        canvas.style.cssText =
+            'position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;background:rgba(10,15,30,0.95);';
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        document.body.appendChild(canvas);
+        return canvas;
     }
 
     /**
@@ -656,7 +675,10 @@ class RuneDivinationApp {
         this.bindResultRuneClicks();
         this.ui.showLoading();
         this.ui.scrollToTop();
-        
+
+        // 翻牌動畫（preset: mist）
+        this._applyFlipToResultCards();
+
         try {
             // 獲取 AI 解讀
             const interpretation = await this.interpreter.interpret(this.currentSession);
@@ -681,6 +703,46 @@ class RuneDivinationApp {
         } finally {
             this.ui.hideLoading();
         }
+    }
+
+    /**
+     * 翻牌動畫：結果頁符石卡從牌背翻出（preset: mist）
+     * 需要 CardMistRevealCanvas 與 RuneCardRenderer 均已載入
+     */
+    _applyFlipToResultCards() {
+        if (typeof CardMistRevealCanvas === 'undefined' || !window.runeRenderer) return;
+
+        const backSrc = 'assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg';
+        const canvases = Array.from(
+            document.querySelectorAll('#selectedRunes .result-rune-card__canvas')
+        );
+
+        window.runeRenderer.whenReady(() => {
+            canvases.forEach((canvas, i) => {
+                const runeId = canvas.dataset.runeId;
+                if (!runeId) return;
+
+                // 渲染正面為 DataURL（RuneCardRenderer 已 ready，同步完成）
+                const frontSrc = window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
+                const isReversed = canvas.dataset.reversed === '1';
+
+                const flipCard = new CardMistRevealCanvas({
+                    canvas,
+                    backSrc,
+                    frontSrc,
+                    speedScale: 1,
+                    opacity: 1
+                });
+
+                // 翻牌後若逆位需旋轉
+                const delay = 500 + i * 350;
+                setTimeout(() => {
+                    flipCard.flip(() => {
+                        if (isReversed) canvas.style.transform = 'rotate(180deg)';
+                    });
+                }, delay);
+            });
+        });
     }
 
     /**
