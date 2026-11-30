@@ -120,8 +120,7 @@
     position: relative;
     width: clamp(200px, 30vw, 280px);
     height: clamp(300px, 45vw, 420px);
-    background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
-    border: 3px solid var(--color-accent-primary);
+    background: url('../../assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg') center / cover no-repeat;
     border-radius: var(--radius-2xl);
     display: flex;
     align-items: center;
@@ -129,6 +128,12 @@
     box-shadow: var(--shadow-lg), var(--shadow-glow-gold);
     overflow: hidden;
     animation: float 3s ease-in-out infinite;
+}
+
+/* 首頁卡片改用華麗卡背，隱藏原符號/光暈 */
+.rune-card-large__symbol,
+.rune-card-large__glow {
+    display: none;
 }
 
 .rune-card-large__symbol {
