@@ -1,0 +1,155 @@
+/**
+ * 模態框組件
+ * 彈出式對話框樣式
+ */
+
+/* ==================== 模態框容器 ==================== */
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-overlay);
+    z-index: var(--z-index-modal-backdrop);
+    padding: var(--space-md);
+    overflow-y: auto;
+    animation: fadeIn var(--duration-normal) var(--easing-ease);
+}
+
+.modal--active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ==================== 模態框內容 ==================== */
+
+.modal__content {
+    position: relative;
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-2xl);
+    max-width: 500px;
+    width: 100%;
+    box-shadow: var(--shadow-xl);
+    animation: slideUp var(--duration-normal) var(--easing-ease);
+    z-index: var(--z-index-modal);
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==================== 模態框標題 ==================== */
+
+.modal__header {
+    margin-bottom: var(--space-lg);
+}
+
+.modal__title {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-sm);
+    color: var(--color-text-primary);
+}
+
+.modal__subtitle {
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+}
+
+/* ==================== 模態框主體 ==================== */
+
+.modal__body {
+    margin-bottom: var(--space-lg);
+}
+
+/* ==================== 模態框底部 ==================== */
+
+.modal__footer {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: flex-end;
+}
+
+/* ==================== 關閉按鈕 ==================== */
+
+.modal__close {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-3xl);
+    line-height: 1;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--easing-ease);
+}
+
+.modal__close:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+/* ==================== 模態框變體 ==================== */
+
+.modal--sm .modal__content {
+    max-width: 400px;
+}
+
+.modal--lg .modal__content {
+    max-width: 700px;
+}
+
+.modal--full .modal__content {
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* ==================== 響應式 ==================== */
+
+@media (max-width: 768px) {
+    .modal {
+        padding: var(--space-sm);
+    }
+    
+    .modal__content {
+        padding: var(--space-lg);
+        max-width: 100%;
+    }
+    
+    .modal__title {
+        font-size: var(--font-size-xl);
+    }
+    
+    .modal__footer {
+        flex-direction: column;
+    }
+    
+    .modal__footer .btn {
+        width: 100%;
+    }
+}

@@ -1,0 +1,298 @@
+/**
+ * UI 管理器（單例模式）
+ * 管理所有 UI 相關的操作和狀態
+ */
+class UIManager {
+    constructor() {
+        if (UIManager.instance) {
+            return UIManager.instance;
+        }
+        
+        this.currentPage = 'homepage';
+        this.elements = this._cacheElements();
+        
+        UIManager.instance = this;
+    }
+
+    /**
+     * 獲取實例（單例）
+     */
+    static getInstance() {
+        if (!UIManager.instance) {
+            UIManager.instance = new UIManager();
+        }
+        return UIManager.instance;
+    }
+
+    /**
+     * 緩存 DOM 元素
+     */
+    _cacheElements() {
+        return {
+            // 頁面
+            homepage: document.getElementById('homepage'),
+            drawPage: document.getElementById('drawPage'),
+            resultPage: document.getElementById('resultPage'),
+            
+            // 導航
+            backBtn: document.getElementById('backBtn'),
+            
+            // 首頁
+            startBtn: document.getElementById('startBtn'),
+            
+            // 抽卡頁面
+            drawTitle: document.getElementById('drawTitle'),
+            drawSubtitle: document.getElementById('drawSubtitle'),
+            runesContainer: document.getElementById('runesContainer'),
+            selectedCount: document.getElementById('selectedCount'),
+            totalCount: document.getElementById('totalCount'),
+            
+            // 結果頁面
+            resultQuestion: document.getElementById('resultQuestion'),
+            selectedRunes: document.getElementById('selectedRunes'),
+            interpretationContent: document.getElementById('interpretationContent'),
+            loadingIndicator: document.getElementById('loadingIndicator'),
+            
+            // 按鈕
+            newDivinationBtn: document.getElementById('newDivinationBtn'),
+            shareBtn: document.getElementById('shareBtn')
+        };
+    }
+
+    /**
+     * 顯示頁面
+     */
+    showPage(pageName) {
+        // 隱藏所有頁面
+        this.elements.homepage.style.display = 'none';
+        this.elements.drawPage.style.display = 'none';
+        this.elements.resultPage.style.display = 'none';
+        
+        // 顯示指定頁面
+        const pageElement = this.elements[pageName];
+        if (pageElement) {
+            pageElement.style.display = 'block';
+            this.currentPage = pageName;
+        }
+        
+        // 更新返回按鈕
+        this.updateBackButton();
+    }
+
+    /**
+     * 更新返回按鈕顯示
+     */
+    updateBackButton() {
+        const shouldShow = this.currentPage !== 'homepage';
+        this.elements.backBtn.style.display = shouldShow ? 'block' : 'none';
+    }
+
+    /**
+     * 顯示抽卡頁面
+     */
+    showDrawPage(session) {
+        this.showPage('drawPage');
+        
+        const typeConfig = session.getTypeConfig();
+        this.elements.drawTitle.textContent = `請選擇 ${typeConfig.runeCount} 個符石`;
+        this.elements.drawSubtitle.textContent = '靜心，讓直覺引導你的選擇';
+        this.elements.totalCount.textContent = typeConfig.runeCount;
+        this.updateSelectedCount(0);
+    }
+
+    /**
+     * 顯示結果頁面
+     */
+    showResultPage(session) {
+        this.showPage('resultPage');
+        
+        // 顯示問題
+        const questionText = session.question || '未提出問題，直接占卜';
+        this.elements.resultQuestion.textContent = `問題：${questionText}`;
+        
+        // 顯示符石
+        this.renderSelectedRunes(session.selectedRunes);
+    }
+
+    /**
+     * 更新已選擇數量
+     */
+    updateSelectedCount(count) {
+        this.elements.selectedCount.textContent = count;
+    }
+
+    /**
+     * 渲染盧恩符石供選擇
+     */
+    renderRuneOptions(runes, onSelect) {
+        const container = this.elements.runesContainer;
+        container.innerHTML = '';
+        
+        runes.forEach((rune) => {
+            const runeItem = this._createRuneElement(rune, onSelect);
+            container.appendChild(runeItem);
+        });
+    }
+
+    /**
+     * 創建符石 DOM 元素
+     */
+    _createRuneElement(rune, onSelect) {
+        const runeItem = document.createElement('div');
+        runeItem.className = 'rune-card';
+        runeItem.dataset.runeId = rune.id;
+        runeItem.innerHTML = `<div class="rune-card__back">ᚱ</div>`;
+        
+        runeItem.addEventListener('click', () => onSelect(rune, runeItem));
+        
+        return runeItem;
+    }
+
+    /**
+     * 標記符石為已選擇
+     */
+    markRuneAsSelected(runeElement) {
+        runeElement.classList.add('rune-card--selected');
+    }
+
+    /**
+     * 取消符石選擇標記
+     */
+    unmarkRuneAsSelected(runeElement) {
+        runeElement.classList.remove('rune-card--selected');
+    }
+
+    /**
+     * 禁用未選擇的符石
+     */
+    disableUnselectedRunes() {
+        const allRunes = this.elements.runesContainer.querySelectorAll('.rune-card');
+        allRunes.forEach(item => {
+            if (!item.classList.contains('rune-card--selected')) {
+                item.classList.add('rune-card--disabled');
+            }
+        });
+    }
+
+    /**
+     * 啟用所有符石
+     */
+    enableAllRunes() {
+        const allRunes = this.elements.runesContainer.querySelectorAll('.rune-card');
+        allRunes.forEach(item => item.classList.remove('rune-card--disabled'));
+    }
+
+    /**
+     * 渲染選中的符石（結果頁面）
+     */
+    renderSelectedRunes(runes) {
+        const container = this.elements.selectedRunes;
+        container.innerHTML = '';
+        
+        runes.forEach(rune => {
+            const runeDiv = this._createSelectedRuneElement(rune);
+            container.appendChild(runeDiv);
+        });
+    }
+
+    /**
+     * 創建選中的符石元素（結果顯示）
+     */
+    _createSelectedRuneElement(rune) {
+        const runeDiv = document.createElement('div');
+        runeDiv.className = 'result-rune';
+        
+        runeDiv.innerHTML = `
+            <div class="result-rune-card">
+                <div class="result-rune-card__symbol" style="transform: rotate(${rune.isReversed ? 180 : 0}deg)">
+                    ${rune.symbol}
+                </div>
+                <div class="result-rune-card__name">${rune.name}</div>
+            </div>
+            <div class="result-rune__position">${rune.position}</div>
+            <div class="result-rune__meaning">
+                ${rune.chineseName} - ${rune.getOrientationText()}
+            </div>
+        `;
+        
+        return runeDiv;
+    }
+
+    /**
+     * 顯示載入指示器
+     */
+    showLoading() {
+        this.elements.loadingIndicator.classList.remove('interpretation__loading--hidden');
+    }
+
+    /**
+     * 隱藏載入指示器
+     */
+    hideLoading() {
+        this.elements.loadingIndicator.classList.add('interpretation__loading--hidden');
+    }
+
+    /**
+     * 顯示解讀內容
+     */
+    showInterpretation(content) {
+        this.elements.interpretationContent.innerHTML = content;
+    }
+
+    /**
+     * 顯示錯誤訊息
+     */
+    showError(message) {
+        this.elements.interpretationContent.innerHTML = `
+            <div class="error-message">
+                <p>⚠️ ${message}</p>
+            </div>
+        `;
+    }
+
+    /**
+     * 打字機效果顯示文字
+     */
+    async typeWriter(element, html, speed = 10) {
+        // 簡化版本：直接顯示
+        element.innerHTML = html;
+        
+        // 如果需要真正的打字機效果，可以實現逐字顯示
+        // 這裡為了用戶體驗，直接顯示完整內容
+    }
+
+    /**
+     * 顯示成功訊息（Toast）
+     */
+    showToast(message, duration = 3000) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => toast.classList.add('show'), 100);
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    }
+
+    /**
+     * 滾動到頂部
+     */
+    scrollToTop(smooth = true) {
+        window.scrollTo({
+            top: 0,
+            behavior: smooth ? 'smooth' : 'auto'
+        });
+    }
+
+    /**
+     * 滾動到元素
+     */
+    scrollToElement(element, offset = 0) {
+        const y = element.getBoundingClientRect().top + window.pageYOffset + offset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+}

@@ -1,0 +1,174 @@
+/**
+ * 盧恩符石圖鑑組件
+ * 符石列表網格 + 單一符石詳情
+ */
+
+/* ==================== 網格列表 ==================== */
+
+.rune-library__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+}
+
+.rune-library__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-sm);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--easing-ease);
+}
+
+.rune-library__item:hover {
+    border-color: var(--color-accent-primary);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.rune-library__symbol {
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--color-accent-primary);
+}
+
+.rune-library__name {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+.rune-library__cname {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+}
+
+/* ==================== 單一符石詳情 ==================== */
+
+.rune-detail__hero {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+    padding: var(--space-lg);
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-xl);
+    margin-bottom: var(--space-lg);
+}
+
+.rune-detail__symbol {
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--color-accent-primary);
+    text-shadow: var(--shadow-glow-gold);
+    flex-shrink: 0;
+}
+
+.rune-detail__names {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.rune-detail__name {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+.rune-detail__cname {
+    font-size: var(--font-size-lg);
+    color: var(--color-accent-primary);
+}
+
+.rune-detail__meaning {
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    margin-top: var(--space-xs);
+}
+
+/* 關鍵詞標籤 */
+.rune-detail__keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.rune-detail__tag {
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-primary);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-full);
+    padding: var(--space-xs) var(--space-md);
+}
+
+/* 正位 / 逆位區塊 */
+.rune-detail__orientations {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+}
+
+.rune-detail__card {
+    padding: var(--space-lg);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+}
+
+.rune-detail__card-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-sm);
+    color: var(--color-accent-primary);
+}
+
+.rune-detail__card--reversed .rune-detail__card-title {
+    color: var(--color-text-secondary);
+}
+
+.rune-detail__card-short {
+    font-size: var(--font-size-base);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.rune-detail__card-detail {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+/* ==================== 響應式 ==================== */
+
+@media (max-width: 768px) {
+    .rune-library__grid {
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: var(--space-sm);
+    }
+
+    .rune-detail__hero {
+        flex-direction: column;
+        text-align: center;
+        gap: var(--space-md);
+    }
+
+    .rune-detail__symbol {
+        font-size: 4rem;
+    }
+
+    .rune-detail__orientations {
+        grid-template-columns: 1fr;
+    }
+}

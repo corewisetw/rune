@@ -1,0 +1,608 @@
+/**
+ * 應用主入口
+ * 初始化所有管理器和服務
+ */
+
+class RuneDivinationApp {
+    constructor() {
+        // 當前會話
+        this.currentSession = null;
+        
+        // 管理器（單例）
+        this.ui = UIManager.getInstance();
+        this.modal = ModalManager.getInstance();
+        this.theme = ThemeManager.getInstance();
+        this.cache = new CacheService();
+        
+        // 服務
+        this.interpreter = new AIInterpreter();
+        
+        // 符石庫
+        this.runesLibrary = this._initializeRunesLibrary();
+
+        // 抽屬（圖鑑 / 紀錄 共用 Drawer）
+        this.currentRuneIndex = 0;
+        this.libraryDrawer = new Drawer({
+            modalId: 'runeLibraryModal',
+            listId: 'runeLibraryGrid',
+            detailId: 'runeLibraryDetail',
+            subtitleId: 'runeLibrarySubtitle',
+            listHint: '點擊任一符石，查看詳細介紹',
+            modal: this.modal,
+            pager: { prevId: 'runePrev', nextId: 'runeNext', onNavigate: (d) => this.navigateRune(d) }
+        });
+        this.historyDrawer = new Drawer({
+            modalId: 'historyModal',
+            listId: 'historyList',
+            detailId: 'historyDetail',
+            subtitleId: 'historySubtitle',
+            listHint: `最多保存最近 ${this.cache.MAX_CACHE_SIZE} 局`,
+            modal: this.modal
+        });
+
+        // 初始化
+        this.init();
+    }
+
+    /**
+     * 初始化應用
+     */
+    init() {
+        this._bindEvents();
+        
+        // 初始化特效系統
+        if (typeof window.effectsManager !== 'undefined') {
+            window.effectsManager.init();
+            this.effects = window.effectsManager;
+        }
+        
+        console.log('✅ 盧恩符石占卜應用已啟動 (OOP 架構)');
+        console.log('管理器:', {
+            UI: this.ui,
+            Modal: this.modal,
+            Theme: this.theme,
+            Cache: this.cache,
+            Effects: this.effects
+        });
+    }
+
+    /**
+     * 初始化符石庫
+     */
+    _initializeRunesLibrary() {
+        return RUNES_DATA.map(data => new RuneCard(data));
+    }
+
+    /**
+     * 綁定所有事件
+     */
+    _bindEvents() {
+        // 開始按鈕
+        document.getElementById('startBtn')?.addEventListener('click', () => {
+            this.modal.show('typeModal');
+        });
+
+        // 類型選擇
+        document.querySelectorAll('[data-type]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const type = e.currentTarget.dataset.type;
+                this.handleTypeSelection(type);
+            });
+        });
+
+        // 類別標籤
+        document.querySelectorAll('[data-category]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.handleCategorySelection(e);
+            });
+        });
+
+        // 提交問題
+        document.getElementById('submitQuestion')?.addEventListener('click', () => {
+            this.handleQuestionSubmit();
+        });
+
+        // 跳過問題選項
+        document.getElementById('skipQuestion')?.addEventListener('change', (e) => {
+            const textarea = document.getElementById('questionInput');
+            textarea.disabled = e.target.checked;
+            if (e.target.checked) {
+                textarea.value = '';
+            }
+        });
+
+        // 返回按鈕
+        document.getElementById('backBtn')?.addEventListener('click', () => {
+            this.handleBack();
+        });
+
+        // 再次占卜
+        document.getElementById('newDivinationBtn')?.addEventListener('click', () => {
+            this.reset();
+        });
+
+        // 分享按鈕
+        document.getElementById('shareBtn')?.addEventListener('click', () => {
+            this.shareResult();
+        });
+
+        // 選單按鈕
+        document.getElementById('menuBtn')?.addEventListener('click', () => {
+            this.openSideMenu();
+        });
+
+        document.getElementById('closeSideMenu')?.addEventListener('click', () => {
+            this.closeSideMenu();
+        });
+
+        document.getElementById('sideMenuOverlay')?.addEventListener('click', () => {
+            this.closeSideMenu();
+        });
+
+        // 側邊選單連結導航
+        document.querySelectorAll('.side-menu__link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.handleSideMenuNav(e.currentTarget);
+            });
+        });
+
+        // 圖鑑詳情：鍵盤左右方向鍵切換符石
+        document.addEventListener('keydown', (e) => {
+            if (!this.libraryDrawer || !this.libraryDrawer.isDetailOpen()) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); this.navigateRune(-1); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); this.navigateRune(1); }
+        });
+    }
+
+    /**
+     * 處理側邊選單導航
+     */
+    handleSideMenuNav(link) {
+        // 更新高亮狀態
+        document.querySelectorAll('.side-menu__link').forEach(l =>
+            l.classList.remove('side-menu__link--active')
+        );
+        link.classList.add('side-menu__link--active');
+
+        const action = link.dataset.action;
+        this.closeSideMenu();
+
+        switch (action) {
+            case 'home':
+                this.reset();
+                this.ui.scrollToTop();
+                break;
+
+            case 'intro':
+                this.openRuneLibrary();
+                break;
+
+            case 'history':
+                this.openHistory();
+                break;
+
+            case 'about':
+                this.ui.showToast('盧恩符石占卜 · 結合北歐古老智慧與 AI 解讀');
+                break;
+        }
+    }
+
+    /**
+     * 開啟盧恩符石圖鑑（抽屬）
+     */
+    openRuneLibrary() {
+        this.renderRuneLibraryGrid();
+        this.libraryDrawer.open();
+    }
+
+    /**
+     * 渲染符石網格列表
+     */
+    renderRuneLibraryGrid() {
+        const grid = document.getElementById('runeLibraryGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        RUNES_DATA.forEach(rune => {
+            const item = document.createElement('div');
+            item.className = 'rune-library__item';
+            item.innerHTML = `
+                <span class="rune-library__symbol">${rune.symbol}</span>
+                <span class="rune-library__name">${rune.name}</span>
+                <span class="rune-library__cname">${rune.chineseName}</span>
+            `;
+            item.addEventListener('click', () => this.showRuneDetail(rune));
+            grid.appendChild(item);
+        });
+    }
+
+    /**
+     * 顯示單一符石詳情
+     */
+    showRuneDetail(rune) {
+        this.currentRuneIndex = RUNES_DATA.findIndex(r => r.id === rune.id);
+        const total = RUNES_DATA.length;
+
+        const keywords = (rune.keywords || [])
+            .map(k => `<span class="rune-detail__tag">${k}</span>`).join('');
+
+        const html = `
+            <div class="rune-detail__hero">
+                <div class="rune-detail__symbol">${rune.symbol}</div>
+                <div class="rune-detail__names">
+                    <span class="rune-detail__name">${rune.name}</span>
+                    <span class="rune-detail__cname">${rune.chineseName}</span>
+                    <span class="rune-detail__meaning">${rune.meaning || ''}</span>
+                </div>
+            </div>
+            <div class="rune-detail__keywords">${keywords}</div>
+            <div class="rune-detail__orientations">
+                <div class="rune-detail__card rune-detail__card--upright">
+                    <div class="rune-detail__card-title">⬆️ 正位</div>
+                    <p class="rune-detail__card-short">${rune.upright?.short || ''}</p>
+                    <p class="rune-detail__card-detail">${rune.upright?.detailed || ''}</p>
+                </div>
+                <div class="rune-detail__card rune-detail__card--reversed">
+                    <div class="rune-detail__card-title">⬇️ 逆位</div>
+                    <p class="rune-detail__card-short">${rune.reversed?.short || ''}</p>
+                    <p class="rune-detail__card-detail">${rune.reversed?.detailed || ''}</p>
+                </div>
+            </div>
+        `;
+
+        this.libraryDrawer.showDetail(html, {
+            backLabel: '← 返回圖鑑',
+            subtitle: `${rune.name}（${rune.chineseName}） · ${this.currentRuneIndex + 1}/${total}`,
+            counter: `${this.currentRuneIndex + 1} / ${total}`
+        });
+    }
+
+    /**
+     * 左右切換符石（循環）
+     */
+    navigateRune(direction) {
+        const len = RUNES_DATA.length;
+        if (typeof this.currentRuneIndex !== 'number') this.currentRuneIndex = 0;
+        const next = (this.currentRuneIndex + direction + len) % len;
+        this.showRuneDetail(RUNES_DATA[next]);
+    }
+
+    /**
+     * 開啟占卜紀錄（抽屬）
+     */
+    openHistory() {
+        this.renderHistoryList();
+        this.historyDrawer.open();
+    }
+
+    /**
+     * 格式化時間
+     */
+    _formatTime(ts) {
+        try {
+            const d = new Date(ts);
+            const p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+        } catch (e) { return ''; }
+    }
+
+    /**
+     * 渲染紀錄列表
+     */
+    renderHistoryList() {
+        const list = document.getElementById('historyList');
+        if (!list) return;
+        const records = this.cache.getAll();
+
+        if (!records.length) {
+            list.innerHTML = `
+                <div class="history__empty">
+                    <div class="history__empty-icon">📜</div>
+                    <p>尚無占卜紀錄</p>
+                    <p class="history__empty-hint">完成一次占卜後，紀錄會自動保存在這裡</p>
+                </div>`;
+            return;
+        }
+
+        list.innerHTML = '';
+
+        // 清除按鈕
+        const actions = document.createElement('div');
+        actions.className = 'history__actions';
+        actions.innerHTML = `<button class="history__clear" id="historyClear">🗑️ 清除全部紀錄</button>`;
+        list.appendChild(actions);
+
+        records.forEach(record => {
+            const typeName = DIVINATION_TYPES[record.type]?.name || record.type;
+            const cat = CATEGORIES[record.category];
+            const runesHtml = (record.selectedRunes || [])
+                .map(r => `<span class="history-rune" title="${r.name} · ${r.isReversed ? '逆位' : '正位'}" style="${r.isReversed ? 'transform:rotate(180deg)' : ''}">${r.symbol}</span>`)
+                .join('');
+            const item = document.createElement('div');
+            item.className = 'history__item';
+            item.innerHTML = `
+                <div class="history__item-head">
+                    <span class="history__badge">${typeName}</span>
+                    ${cat ? `<span class="history__cat">${cat.icon} ${cat.name}</span>` : ''}
+                    <span class="history__time">${this._formatTime(record.timestamp)}</span>
+                </div>
+                <div class="history__question">${record.question ? record.question : '未提出問題，直接占卜'}</div>
+                <div class="history__runes">${runesHtml}</div>
+            `;
+            item.addEventListener('click', () => this.showHistoryDetail(record));
+            list.appendChild(item);
+        });
+
+        document.getElementById('historyClear')?.addEventListener('click', () => this.clearHistory());
+    }
+
+    /**
+     * 顯示單筆紀錄詳情
+     */
+    showHistoryDetail(record) {
+        const typeName = DIVINATION_TYPES[record.type]?.name || record.type;
+        const cat = CATEGORIES[record.category];
+        const runesHtml = (record.selectedRunes || []).map(r => `
+            <div class="history-detail-rune">
+                <div class="history-detail-rune__symbol" style="${r.isReversed ? 'transform:rotate(180deg)' : ''}">${r.symbol}</div>
+                <div class="history-detail-rune__pos">${r.position || ''}</div>
+                <div class="history-detail-rune__name">${r.name}（${r.chineseName}）</div>
+                <div class="history-detail-rune__ori">${r.isReversed ? '逆位' : '正位'}</div>
+            </div>
+        `).join('');
+
+        const html = `
+            <div class="history-detail__meta">
+                <span class="history__badge">${typeName}</span>
+                ${cat ? `<span class="history__cat">${cat.icon} ${cat.name}</span>` : ''}
+                <span class="history__time">${this._formatTime(record.timestamp)}</span>
+            </div>
+            <div class="history-detail__question">問題：${record.question ? record.question : '未提出問題，直接占卜'}</div>
+            <div class="history-detail__runes">${runesHtml}</div>
+            <div class="interpretation__content history-detail__interpretation">${record.interpretation || '（無解讀內容）'}</div>
+        `;
+
+        this.historyDrawer.showDetail(html, {
+            backLabel: '← 返回紀錄',
+            subtitle: '單筆紀錄詳情'
+        });
+    }
+
+    /**
+     * 清除所有紀錄
+     */
+    clearHistory() {
+        if (!confirm('確定要清除所有占卜紀錄嗎？此操作無法復原。')) return;
+        this.cache.clearAll();
+        this.renderHistoryList();
+        this.historyDrawer.showList();
+        this.ui.showToast('已清除所有占卜紀錄');
+    }
+
+    /**
+     * 處理占卜類型選擇
+     */
+    handleTypeSelection(type) {
+        const category = document.querySelector('[data-category].form-tab--active')?.dataset.category || 'love';
+        this.currentSession = new DivinationSession(type, category);
+        
+        this.modal.hide('typeModal');
+        this.modal.show('questionModal');
+    }
+
+    /**
+     * 處理類別選擇
+     */
+    handleCategorySelection(e) {
+        document.querySelectorAll('[data-category]').forEach(b => 
+            b.classList.remove('form-tab--active')
+        );
+        e.target.classList.add('form-tab--active');
+        
+        if (this.currentSession) {
+            this.currentSession.category = e.target.dataset.category;
+        }
+    }
+
+    /**
+     * 處理問題提交
+     */
+    handleQuestionSubmit() {
+        const skipQuestion = document.getElementById('skipQuestion').checked;
+        const questionInput = document.getElementById('questionInput');
+        
+        if (!skipQuestion && questionInput.value.trim()) {
+            this.currentSession.setQuestion(questionInput.value);
+        }
+        
+        this.modal.hide('questionModal');
+        this.startDrawing();
+    }
+
+    /**
+     * 開始抽卡
+     */
+    startDrawing() {
+        this.ui.showDrawPage(this.currentSession);
+        this.renderRuneOptions();
+    }
+
+    /**
+     * 渲染符石選項
+     */
+    renderRuneOptions() {
+        // 洗牌
+        const shuffled = [...this.runesLibrary]
+            .sort(() => Math.random() - 0.5);
+        
+        this.ui.renderRuneOptions(shuffled, (rune, element) => {
+            this.handleRuneSelection(rune, element);
+        });
+    }
+
+    /**
+     * 處理符石選擇
+     */
+    handleRuneSelection(runeData, element) {
+        // 檢查是否已選擇
+        const isSelected = element.classList.contains('rune-card--selected');
+        
+        if (isSelected) {
+            // 取消選擇
+            this.ui.unmarkRuneAsSelected(element);
+            this.currentSession.removeRune(runeData.id);
+            this.ui.enableAllRunes();
+        } else {
+            // 選擇符石
+            if (this.currentSession.canAddRune()) {
+                // 創建新的符石實例（避免修改原始數據）
+                const rune = runeData.clone();
+                
+                // 隨機決定正位或逆位
+                const isReversed = Math.random() > 0.5;
+                rune.setOrientation(isReversed);
+                
+                // 添加到會話
+                this.currentSession.addRune(rune);
+                this.ui.markRuneAsSelected(element);
+                
+                // 如果達到上限，禁用其他符石
+                if (!this.currentSession.canAddRune()) {
+                    this.ui.disableUnselectedRunes();
+                }
+            }
+        }
+        
+        // 更新計數
+        this.ui.updateSelectedCount(this.currentSession.getSelectedCount());
+        
+        // 如果選擇完成，自動進入結果頁
+        if (this.currentSession.isComplete()) {
+            setTimeout(() => {
+                this.showResult();
+            }, 500);
+        }
+    }
+
+    /**
+     * 顯示結果
+     */
+    async showResult() {
+        this.ui.showResultPage(this.currentSession);
+        this.ui.showLoading();
+        this.ui.scrollToTop();
+        
+        try {
+            // 獲取 AI 解讀
+            const interpretation = await this.interpreter.interpret(this.currentSession);
+            
+            // 保存解讀到會話
+            this.currentSession.setInterpretation(interpretation);
+            
+            // 顯示解讀
+            await this.ui.typeWriter(
+                document.getElementById('interpretationContent'),
+                interpretation
+            );
+            
+            // 保存到快取
+            this.cache.save(this.currentSession.toJSON());
+            
+        } catch (error) {
+            console.error('解讀失敗:', error);
+            this.ui.showError('解讀失敗，請稍後再試');
+        } finally {
+            this.ui.hideLoading();
+        }
+    }
+
+    /**
+     * 處理返回
+     */
+    handleBack() {
+        const currentPage = this.ui.currentPage;
+        
+        if (currentPage === 'drawPage') {
+            this.ui.showPage('homepage');
+            this.reset();
+        } else if (currentPage === 'resultPage') {
+            this.ui.showPage('drawPage');
+        }
+    }
+
+    /**
+     * 分享結果
+     */
+    shareResult() {
+        const question = this.currentSession.question || '直接占卜';
+        const shareText = `我在盧恩符石占卜網站進行了占卜！\n問題：${question}\n結果非常準確，你也來試試吧！`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: '盧恩符石占卜結果',
+                text: shareText,
+                url: window.location.href
+            }).catch(err => console.log('分享取消', err));
+        } else {
+            // 備用：複製到剪貼簿
+            navigator.clipboard.writeText(shareText + '\n' + window.location.href)
+                .then(() => this.ui.showToast('結果已複製到剪貼簿！'))
+                .catch(err => console.error('複製失敗', err));
+        }
+    }
+
+    /**
+     * 開啟側邊選單
+     */
+    openSideMenu() {
+        document.getElementById('sideMenu').classList.add('side-menu--active');
+    }
+
+    /**
+     * 關閉側邊選單
+     */
+    closeSideMenu() {
+        document.getElementById('sideMenu').classList.remove('side-menu--active');
+    }
+
+    /**
+     * 重置應用
+     */
+    reset() {
+        this.currentSession = null;
+        this.ui.showPage('homepage');
+        
+        // 重置表單
+        document.getElementById('questionInput').value = '';
+        document.getElementById('skipQuestion').checked = false;
+        document.getElementById('questionInput').disabled = false;
+        
+        // 重置類別為第一個
+        document.querySelectorAll('[data-category]').forEach((btn, index) => {
+            if (index === 0) {
+                btn.classList.add('form-tab--active');
+            } else {
+                btn.classList.remove('form-tab--active');
+            }
+        });
+    }
+
+    /**
+     * 獲取快取統計
+     */
+    getCacheStats() {
+        return this.cache.getStats();
+    }
+}
+
+// 當 DOM 載入完成後初始化應用
+let app;
+document.addEventListener('DOMContentLoaded', () => {
+    app = new RuneDivinationApp();
+    
+    // 將 app 暴露到全局（方便調試）
+    window.RuneApp = app;
+    
+    console.log('💡 提示：你可以在控制台使用 window.RuneApp 訪問應用實例');
+    console.log('例如：RuneApp.getCacheStats() 查看快取統計');
+});

@@ -1,0 +1,22 @@
+# 依賴
+node_modules/
+
+# 測試 / 錄製產物
+screenshots/
+videos/
+*.log
+
+# BrowserPool 連線端點
+.browser-ws
+
+# 環境變數（保留 .env.example）
+.env
+.env.local
+.env.*.local
+
+# 編輯器 / 系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp

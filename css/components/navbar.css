@@ -1,0 +1,159 @@
+/**
+ * 導航欄組件
+ * 頂部導航和側邊選單
+ */
+
+/* ==================== 導航欄 ==================== */
+
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--color-bg-secondary);
+    border-bottom: 1px solid var(--color-border-light);
+    padding: var(--space-md) 0;
+    z-index: var(--z-index-fixed);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.navbar__content {
+    max-width: var(--container-xl);
+    margin: 0 auto;
+    padding: 0 var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* ==================== Logo ==================== */
+
+.navbar__logo {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    background: linear-gradient(135deg, var(--color-accent-primary), var(--color-accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ==================== 導航圖標組 ==================== */
+
+.navbar__icons {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+/* ==================== 側邊選單 ==================== */
+
+.side-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-index-modal);
+    pointer-events: none;
+}
+
+.side-menu--active {
+    pointer-events: auto;
+}
+
+/* 側邊選單遮罩 */
+.side-menu__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-overlay);
+    opacity: 0;
+    transition: opacity var(--duration-normal) var(--easing-ease);
+    z-index: 1;
+}
+
+.side-menu--active .side-menu__overlay {
+    opacity: 1;
+}
+
+/* 側邊選單內容 */
+.side-menu__content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(300px, 80vw);
+    background: var(--color-bg-secondary);
+    box-shadow: var(--shadow-xl);
+    transform: translateX(100%);
+    transition: transform var(--duration-normal) var(--easing-ease);
+    padding: var(--space-2xl);
+    overflow-y: auto;
+    z-index: 2;
+}
+
+.side-menu--active .side-menu__content {
+    transform: translateX(0);
+}
+
+/* 側邊選單關閉按鈕 */
+.side-menu__close {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-3xl);
+    line-height: 1;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--easing-ease);
+}
+
+.side-menu__close:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+/* 側邊選單導航 */
+.side-menu__nav {
+    margin-top: var(--space-3xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.side-menu__link {
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    transition: all var(--duration-fast) var(--easing-ease);
+    display: block;
+}
+
+.side-menu__link:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+.side-menu__link--active {
+    background: var(--color-bg-hover);
+    color: var(--color-accent-primary);
+}
+
+/* ==================== 響應式 ==================== */
+
+@media (max-width: 768px) {
+    .navbar__logo {
+        font-size: var(--font-size-xl);
+    }
+}

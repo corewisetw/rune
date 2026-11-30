@@ -1,0 +1,158 @@
+/**
+ * 結果頁面專屬樣式
+ */
+
+/* ==================== 結果頁面 ==================== */
+
+.result-page {
+    min-height: calc(100vh - 70px);
+    padding: var(--space-xl) var(--space-lg);
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.result-page__header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+}
+
+.result-page__title {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-md);
+}
+
+.result-page__question {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
+    font-style: italic;
+}
+
+/* ==================== 選中的符石展示 ==================== */
+
+.selected-runes {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-xl);
+    margin: var(--space-3xl) 0;
+    flex-wrap: wrap;
+}
+
+.result-rune {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.result-rune__position {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-accent-primary);
+}
+
+.result-rune__meaning {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    max-width: 150px;
+}
+
+/* ==================== AI 解讀區塊 ==================== */
+
+.interpretation {
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    margin: var(--space-xl) 0;
+}
+
+.interpretation__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-lg);
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.interpretation__title {
+    font-size: var(--font-size-2xl);
+    color: var(--color-accent-primary);
+}
+
+.interpretation__loading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--color-text-secondary);
+}
+
+.interpretation__loading--hidden {
+    display: none;
+}
+
+/* Loading Spinner */
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-border-light);
+    border-top-color: var(--color-accent-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.interpretation__content {
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.interpretation__content h4 {
+    color: var(--color-text-primary);
+    margin-top: var(--space-lg);
+    margin-bottom: var(--space-md);
+}
+
+.interpretation__content p {
+    margin-bottom: var(--space-md);
+}
+
+.interpretation__content strong {
+    color: var(--color-accent-primary);
+}
+
+/* ==================== 操作按鈕區 ==================== */
+
+.result-actions {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: center;
+    margin-top: var(--space-xl);
+    flex-wrap: wrap;
+}
+
+/* ==================== 響應式 ==================== */
+
+@media (max-width: 768px) {
+    .selected-runes {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .result-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .result-actions .btn {
+        width: 100%;
+    }
+    
+    .interpretation {
+        padding: var(--space-lg);
+    }
+}

@@ -1,0 +1,241 @@
+/**
+ * 按鈕組件
+ * 各種按鈕樣式和變體
+ */
+
+/* ==================== 基礎按鈕 ==================== */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-xl);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    border-radius: var(--radius-full);
+    border: none;
+    cursor: pointer;
+    transition: all var(--duration-normal) var(--easing-ease);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* ==================== 按鈕尺寸 ==================== */
+
+.btn--sm {
+    padding: var(--space-sm) var(--space-lg);
+    font-size: var(--font-size-sm);
+}
+
+.btn--md {
+    padding: var(--space-md) var(--space-xl);
+    font-size: var(--font-size-base);
+}
+
+.btn--lg {
+    padding: var(--space-lg) var(--space-2xl);
+    font-size: var(--font-size-lg);
+}
+
+.btn--full {
+    width: 100%;
+}
+
+/* ==================== 按鈕變體 ==================== */
+
+/* 主要按鈕 - 金色漸變 */
+.btn--primary {
+    background: linear-gradient(135deg, var(--color-accent-primary), var(--color-accent-secondary));
+    color: var(--color-bg-primary);
+    box-shadow: var(--shadow-md), var(--shadow-glow-gold);
+}
+
+.btn--primary:hover {
+    box-shadow: var(--shadow-lg), var(--shadow-glow-gold-lg);
+}
+
+/* 次要按鈕 - 邊框樣式 */
+.btn--secondary {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+    border: 2px solid var(--color-border-light);
+}
+
+.btn--secondary:hover {
+    border-color: var(--color-accent-primary);
+    background: var(--color-bg-hover);
+}
+
+/* 文字按鈕 */
+.btn--text {
+    background: transparent;
+    color: var(--color-text-secondary);
+    padding: var(--space-sm) var(--space-md);
+}
+
+.btn--text:hover {
+    color: var(--color-text-primary);
+    background: var(--color-bg-hover);
+}
+
+/* 幽靈按鈕 */
+.btn--ghost {
+    background: transparent;
+    border: 2px solid var(--color-accent-primary);
+    color: var(--color-accent-primary);
+}
+
+.btn--ghost:hover {
+    background: var(--color-accent-primary);
+    color: var(--color-bg-primary);
+}
+
+/* 危險按鈕 */
+.btn--danger {
+    background: var(--color-error);
+    color: white;
+}
+
+.btn--danger:hover {
+    background: #c0011a;
+}
+
+/* ==================== 圖標按鈕 ==================== */
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--easing-ease);
+}
+
+.btn-icon:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+.btn-icon--sm {
+    width: 32px;
+    height: 32px;
+}
+
+.btn-icon--lg {
+    width: 48px;
+    height: 48px;
+}
+
+/* ==================== 按鈕組 ==================== */
+
+.btn-group {
+    display: inline-flex;
+    gap: var(--space-sm);
+}
+
+.btn-group--vertical {
+    flex-direction: column;
+}
+
+.btn-group--full {
+    width: 100%;
+}
+
+.btn-group--full .btn {
+    flex: 1;
+}
+
+/* ==================== 特殊按鈕 ==================== */
+
+/* 開始占卜按鈕 */
+.btn-start {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-lg) var(--space-2xl);
+    background: linear-gradient(135deg, var(--color-accent-primary), var(--color-accent-secondary));
+    color: var(--color-bg-primary);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: var(--shadow-md), var(--shadow-glow-gold);
+    transition: all var(--duration-normal) var(--easing-ease);
+}
+
+.btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg), var(--shadow-glow-gold-lg);
+}
+
+.btn-start__subtitle {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
+    opacity: 0.9;
+}
+
+/* 返回按鈕 */
+.btn-back {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-sm);
+    background: transparent;
+    border: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--easing-ease);
+}
+
+.btn-back:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+.btn-back--visible {
+    display: flex;
+}
+
+/* ==================== 響應式 ==================== */
+
+@media (max-width: 768px) {
+    .btn--lg {
+        padding: var(--space-md) var(--space-xl);
+        font-size: var(--font-size-base);
+    }
+    
+    .btn-start {
+        padding: var(--space-md) var(--space-xl);
+        font-size: var(--font-size-base);
+    }
+    
+    .btn-group--mobile-stack {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn-group--mobile-stack .btn {
+        width: 100%;
+    }
+}
