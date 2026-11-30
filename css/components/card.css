@@ -56,7 +56,7 @@
 .rune-card {
     position: relative;
     aspect-ratio: 2/3;
-    background: var(--color-bg-tertiary);
+    background: url('../../assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg') center / cover no-repeat;
     border: 2px solid var(--color-border-light);
     border-radius: var(--radius-lg);
     display: flex;
@@ -102,11 +102,7 @@
 }
 
 .rune-card__back {
-    font-size: 2.5rem;
-    color: var(--color-accent-primary);
-    text-shadow: 0 0 10px var(--color-glow-gold);
-    position: relative;
-    z-index: 1;
+    display: none;
 }
 
 @keyframes selectPulse {
