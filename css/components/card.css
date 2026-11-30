@@ -171,8 +171,8 @@
 /* ==================== 結果頁面符石卡片 ==================== */
 
 .result-rune-card {
-    width: 150px;
-    height: 225px;
+    width: clamp(90px, 15vw, 200px);
+    height: calc(clamp(90px, 15vw, 200px) * 1.5);
     border-radius: var(--radius-lg);
     overflow: hidden;
     display: flex;
@@ -332,8 +332,8 @@
     }
     
     .result-rune-card {
-        width: 90px;
-        height: 135px;
+        width: 80px;
+        height: 120px;
     }
     
     .result-rune-card__symbol {
