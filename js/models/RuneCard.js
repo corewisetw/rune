@@ -12,6 +12,7 @@ class RuneCard {
         this.keywords = data.keywords;
         this.upright = data.upright;
         this.reversed = data.reversed;
+        this.reversible = data.reversible !== false;
         this.isReversed = false;
         this.position = null;
     }
@@ -20,7 +21,7 @@ class RuneCard {
      * 設定符石方向（正位/逆位）
      */
     setOrientation(isReversed) {
-        this.isReversed = isReversed;
+        this.isReversed = this.reversible && Boolean(isReversed);
         return this;
     }
 
@@ -29,6 +30,10 @@ class RuneCard {
      * 使用 CSPRNG（crypto.getRandomValues）確保真隨機
      */
     randomizeOrientation() {
+        if (!this.reversible) {
+            this.isReversed = false;
+            return this;
+        }
         const buf = new Uint32Array(1);
         crypto.getRandomValues(buf);
         this.isReversed = (buf[0] & 1) === 0;

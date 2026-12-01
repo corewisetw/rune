@@ -239,9 +239,9 @@
     }
 
     .selected-runes--four-spread {
-        max-width: 440px;
+        max-width: 400px;
         margin: var(--space-sm) auto;
-        gap: var(--space-md);
+        gap: var(--space-sm);
         overflow: hidden;    /* 防止卡片溢出左欄 */
     }
 
@@ -251,7 +251,7 @@
 
     /* 分層疊圖結構：用 aspect-ratio 自己掗應高度 */
     .selected-runes--four-spread .rune-card-slot {
-        width: clamp(110px, 10vw, 130px);
+        width: clamp(90px, 7vw, 100px);
     }
 
     .interpretation {

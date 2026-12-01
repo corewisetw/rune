@@ -1,12 +1,14 @@
 /**
  * AI 解讀服務
- * 負責調用 AI API 或生成備用解讀
+ * 優先使用靜態查表（rune-readings.json），無需後端 API Key。
+ * 若查表失敗才降級到備用靜態解讀。
  */
 class AIInterpreter {
     constructor(apiUrl = null) {
         this.apiUrl = apiUrl || 'http://localhost:3000';
         this.useBackup = !apiUrl;
-        this.timeout = 30000; // 30秒超時
+        this.timeout = 30000;
+        this._readingsCache = null; // 快取 rune-readings.json
     }
 
     /**
@@ -18,20 +20,87 @@ class AIInterpreter {
     }
 
     /**
-     * 獲取解讀
-     * 自動偵測瀏覽器語系，傳給 prompt；解析 AI 回傳的 JSON，渲染成 HTML
+     * 載入 rune-readings.json（首次才 fetch，之後讀快取）
+     */
+    async _loadReadings() {
+        if (this._readingsCache) return this._readingsCache;
+        try {
+            const res = await fetch('/rune-readings.json');
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            this._readingsCache = await res.json();
+            return this._readingsCache;
+        } catch (e) {
+            console.warn('[AIInterpreter] 無法載入 rune-readings.json，改用備用解讀', e.message);
+            return null;
+        }
+    }
+
+    /**
+     * 查表解讀（主要路徑）
+     * 從 rune-readings.json 取出每顆符石在對應位置的解讀
+     */
+    async getTableInterpretation(session) {
+        const readings = await this._loadReadings();
+        if (!readings) return null;
+
+        const typeConfig = session.getTypeConfig();
+        const posKeys    = typeConfig?.positionKeys || ['guidance'];
+        const labels     = { past:'過去影響', present:'當下狀況', future:'未來趨勢',
+                             overall:'總體建議', guidance:'符文指引' };
+
+        const parts = session.selectedRunes.map((rune, i) => {
+            const runeKey   = rune.name.toLowerCase();
+            const posKey    = posKeys[i] || 'guidance';
+            const runeData  = readings[runeKey];
+            if (!runeData) return null;
+
+            // 無逆位的符文（reversible:false）只有 upright
+            const orient  = (rune.isReversed && runeData.reversed) ? 'reversed' : 'upright';
+            const text    = runeData[orient]?.[posKey];
+            if (!text) return null;
+
+            const posLabel    = labels[posKey] || posKey;
+            const orientLabel = orient === 'reversed' ? '逆位' : '正位';
+            return `<p><strong>${posLabel}</strong>——${rune.name}（${rune.chineseName}）· ${orientLabel}：${text}</p>`;
+        }).filter(Boolean);
+
+        if (parts.length === 0) return null;
+
+        // 整體建議（取所有符石的 overall / guidance 拼出一句）
+        const adviceParts = session.selectedRunes.map(rune => {
+            const runeKey  = rune.name.toLowerCase();
+            const runeData = readings[runeKey];
+            if (!runeData) return null;
+            const orient = (rune.isReversed && runeData.reversed) ? 'reversed' : 'upright';
+            return runeData[orient]?.overall || runeData[orient]?.guidance || null;
+        }).filter(Boolean);
+
+        if (adviceParts.length > 0 && posKeys[0] !== 'overall') {
+            parts.push(`<p><strong>建議與行動</strong><br>${adviceParts[0]}</p>`);
+        }
+
+        return parts.join('\n');
+    }
+
+    /**
+     * 獲取解讀（優先查表，失敗才降級）
      */
     async interpret(session) {
         const lang = (typeof navigator !== 'undefined') ? navigator.language : 'zh-TW';
         try {
-            if (this.useBackup) {
-                return await this.getBackupInterpretation(session);
+            // 1. 優先：靜態查表
+            const tableResult = await this.getTableInterpretation(session);
+            if (tableResult) return tableResult;
+
+            // 2. 次選：後端 API（需要 apiUrl）
+            if (!this.useBackup) {
+                return await this.getAIInterpretation(session, lang);
             }
-            return await this.getAIInterpretation(session, lang);
         } catch (error) {
-            console.error('AI 解讀失敗:', error);
-            return await this.getBackupInterpretation(session);
+            console.error('解讀失敗:', error);
         }
+        // 3. 備用：內建靜態文字
+        return await this.getBackupInterpretation(session);
     }
 
     /**
