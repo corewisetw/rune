@@ -99,9 +99,9 @@ class RuneDivinationApp {
         // 背景 + 點擊特效：依 preset 用素材包 CanvasEffectsManager
         // （浮動符文背景 + 符文升起點擊），取代並行的粒子特效
         if (typeof CanvasEffectsManager !== 'undefined') {
-            this.canvasFx = new CanvasEffectsManager({ clickSpeedScale: 0.7, clickSizeScale: 0.6, clickOpacity: 0.35 });
+            this.canvasFx = new CanvasEffectsManager({ clickSpeedScale: 0.7, clickSizeScale: 0.8, clickOpacity: 0.40 });
             this.canvasFx.setBackground('aurora');
-            this.canvasFx.setClickEffect('rune-ascend');
+            this.canvasFx.setClickEffect('magic-circle');
             this.canvasFx.bindClickSelector(null);
             window.canvasFx = this.canvasFx;
         }
