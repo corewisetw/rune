@@ -808,7 +808,10 @@ class RuneDivinationApp {
                 const isReversed = canvas.dataset.reversed === '1';
 
                 try {
-                    const frontSrc = window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
+                    // 逐位的 frontSrc 就用逆位圖片，讓翻牌動畫揭示時已是逆位狀態
+                    const frontSrc = isReversed
+                        ? this._renderReversedDataURL(runeId, canvas.width, canvas.height)
+                        : window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
 
                     const flipCard = new EffectClass({
                         canvas,
@@ -820,12 +823,15 @@ class RuneDivinationApp {
 
                     const delay = 500 + i * 350;
                     const tid = setTimeout(() => {
-                        // 若 canvas 已從 DOM 移除（使用者提前 reset），直接跳過
                         if (!canvas.isConnected) return;
                         try {
-                            flipCard.flip(() => {
-                                if (isReversed) canvas.style.transform = 'rotate(180deg)';
-                            });
+                            // 逆位卡：翻牌前就旋轉 canvas，讓整個動畫（包含卡背和揭示）在逆位狀態下播放
+                            if (isReversed) {
+                                canvas.style.transform = 'rotate(180deg)';
+                                canvas.style.transformOrigin = 'center';
+                            }
+                            // callback 不再需要旋轉（已在前處理）
+                            flipCard.flip();
                         } catch (e) {
                             console.warn('[翻牌動畫] flip 失敗，直接顯示:', e);
                             window.runeRenderer.renderToCanvas(canvas, runeId);
@@ -835,13 +841,30 @@ class RuneDivinationApp {
                     this._flipTimerIds.push(tid);
 
                 } catch (e) {
-                    // 特效建立失敗 → fallback 直接渲染
                     console.warn('[翻牌動畫] 初始化失敗，直接顯示:', e);
                     window.runeRenderer.renderToCanvas(canvas, runeId);
                     if (isReversed) canvas.style.transform = 'rotate(180deg)';
                 }
             });
         });
+    }
+
+    /**
+     * 渲染逆位符石卡的 DataURL（180° 旋轉，讓翻牌動畫揭示時直接呈現逆位）
+     * 相較於「翻牌後才旋轉」，此法讓旋轉發生在動畫開始前，不會有突然翻轉的視覺跳動
+     */
+    _renderReversedDataURL(runeId, w, h) {
+        const offscreen = document.createElement('canvas');
+        offscreen.width = w;
+        offscreen.height = h;
+        const ctx = offscreen.getContext('2d');
+        // 中心旋轉 180°
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(Math.PI);
+        ctx.translate(-w / 2, -h / 2);
+        // 在旋轉後的 context 上繪製符石卡（所有 drawImage/fillRect 都跟著旋轉）
+        window.runeRenderer.renderToCanvas(offscreen, runeId);
+        return offscreen.toDataURL('image/png');
     }
 
     /**
