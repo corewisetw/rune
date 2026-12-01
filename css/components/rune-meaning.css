@@ -80,7 +80,7 @@
 /* 正位：低透明度藍紫底 */
 .rune-meaning__orient--upright {
     background: rgb(89 99 165 / 27%);
-    color: var(--color-accent-primary);
+    color: #abccf3;
 }
 
 /* 逆位：極低透明白底，傳達「蒙蔽/遮蔽」感 */
