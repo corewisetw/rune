@@ -329,6 +329,37 @@ class UIManager {
     }
 
     /**
+     * 顯示每日次數上限訊息
+     * @param {{ used, limit, resetsIn }} quota
+     * @param {string} [kofiUrl]
+     */
+    showRateLimit({ used, limit, resetsIn }, kofiUrl = '') {
+        this.hideLoading();
+        const kofiBtn = kofiUrl
+            ? `<a class="rate-limit__kofi" href="${kofiUrl}" target="_blank" rel="noopener">☕ 贊助解鎖更多次數</a>`
+            : '';
+        this.elements.interpretationContent.innerHTML = `
+            <div class="rate-limit">
+                <div class="rate-limit__icon">🔮</div>
+                <h3 class="rate-limit__title">今日免費占卜次數已用完</h3>
+                <p class="rate-limit__sub">
+                    每日提供 <strong>${limit}</strong> 次免費 AI 解讀，今天已使用 <strong>${used}</strong> 次。
+                </p>
+                <p class="rate-limit__reset">⏰ 將於 <strong>${resetsIn}</strong> 後重置</p>
+                <div class="rate-limit__actions">
+                    ${kofiBtn}
+                    <button class="rate-limit__tomorrow" onclick="location.reload()">
+                        明天再來
+                    </button>
+                </div>
+                <p class="rate-limit__note">
+                    贊助我們能讓這個服務持續免費運行 ✨
+                </p>
+            </div>
+        `;
+    }
+
+    /**
      * 打字機效果顯示文字
      */
     async typeWriter(element, html, speed = 10) {

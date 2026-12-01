@@ -1,0 +1,85 @@
+/* ── 每日次數上限訊息 ─────────────────────────────────────────────────── */
+.rate-limit {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    animation: fadeIn .4s ease;
+}
+
+.rate-limit__icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    filter: drop-shadow(0 0 16px rgba(212, 175, 55, .3));
+}
+
+.rate-limit__title {
+    font-size: 1.25rem;
+    color: var(--color-accent-primary);
+    margin-bottom: .75rem;
+}
+
+.rate-limit__sub {
+    color: var(--color-text-secondary);
+    margin-bottom: .5rem;
+    font-size: .95rem;
+}
+
+.rate-limit__sub strong,
+.rate-limit__reset strong {
+    color: var(--color-text-primary);
+}
+
+.rate-limit__reset {
+    color: var(--color-text-secondary);
+    font-size: .9rem;
+    margin-bottom: 1.75rem;
+}
+
+.rate-limit__actions {
+    display: flex;
+    gap: .75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+/* Ko-fi 按鈕 */
+.rate-limit__kofi {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .65rem 1.4rem;
+    border-radius: 8px;
+    background: #ff5e5b;
+    color: #fff;
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+    transition: opacity .2s;
+}
+.rate-limit__kofi:hover { opacity: .85; }
+
+/* 明天再來按鈕 */
+.rate-limit__tomorrow {
+    padding: .65rem 1.4rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-border-medium);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: .9rem;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+}
+.rate-limit__tomorrow:hover {
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary);
+}
+
+.rate-limit__note {
+    font-size: .82rem;
+    color: var(--color-text-tertiary);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

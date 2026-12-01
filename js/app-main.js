@@ -43,7 +43,9 @@ class RuneDivinationApp {
         this.cache = new CacheService();
         
         // 服務
-        this.interpreter = new AIInterpreter();
+        this.interpreter  = new AIInterpreter();
+        this.rateLimiter  = new RateLimiter({ dailyLimit: 3 });
+        this.kofiUrl      = '';  // 上線後填入你的 Ko-fi URL，例如 'https://ko-fi.com/yourname'
         
         // 符石庫
         this.runesLibrary = this._initializeRunesLibrary();
@@ -532,6 +534,10 @@ class RuneDivinationApp {
 
         // 優先用 CardShuffleCanvas（preset: orbit 星辰圓陣慢轉）
         if (typeof CardShuffleCanvas !== 'undefined') {
+            // [feat] 洗牌期間拉高 aurora canvas 層級，讓北極星光當背景
+            if (this.canvasFx?.bgCanvas) {
+                this.canvasFx.bgCanvas.style.zIndex = '9998';
+            }
             const shuffleCanvas = this._createFullscreenCanvas();
             // 卡片尺寸：desktop 用 CSS transform 放大，96×144 在螢幕上顯示為 192×288px
             const _vw = window.innerWidth;
@@ -548,6 +554,10 @@ class RuneDivinationApp {
                 speedScale: 1
             });
             shuffler.playAndSpread4('orbit', () => {
+                // [feat] 洗牌結束：還原 aurora 層級
+                if (this.canvasFx?.bgCanvas) {
+                    this.canvasFx.bgCanvas.style.zIndex = '-1';
+                }
                 this._isShuffling = false;
                 shuffleCanvas.remove();
                 this.autoDrawFourRunes();
@@ -592,7 +602,8 @@ class RuneDivinationApp {
 
         canvas.style.cssText =
             'position:fixed;top:0;left:0;width:100%;height:100%;' +
-            'z-index:9999;pointer-events:none;background:#0a0f1e;' +
+            'z-index:9999;pointer-events:none;' + // [feat] 移除背景色，aurora canvas(9998) 透出
+
             (isDesktop ? 'transform:scale(2);transform-origin:center;' : '');
 
         canvas.dataset.role = 'shuffle';
@@ -759,6 +770,15 @@ class RuneDivinationApp {
         this._applyFlipToResultCards();
 
         try {
+            // ── Rate limit 檢查（只在真實 API 模式下計算）────────────────
+            if (!this.interpreter.useBackup) {
+                if (this.rateLimiter.isExceeded()) {
+                    this.ui.showRateLimit(this.rateLimiter.getStatus(), this.kofiUrl);
+                    return;
+                }
+                this.rateLimiter.consume(); // 預扣：呼叫前先扣，防止並發重複
+            }
+
             // 獲取 AI 解讀
             const interpretation = await this.interpreter.interpret(this.currentSession);
             
@@ -817,7 +837,8 @@ class RuneDivinationApp {
                         backSrc: RUNE_CARD_BACK_SRC,
                         frontSrc,
                         speedScale: 1.5,
-                        opacity: 1
+                        opacity: 1,
+                        isReversed // [fix] 傳入逆位旗標，動畫方向修正為視覺一律下到上
                     });
 
                     const delay = 500 + i * 350;
