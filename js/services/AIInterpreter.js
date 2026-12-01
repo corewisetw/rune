@@ -285,14 +285,21 @@ class AIInterpreter {
     /**
      * 生成備用解讀（不需要 AI API，含模擬延遲）
      */
+    /**
+     * 生成備用解讀（不需要 AI API，含模擬延遲 + 建議與行動）
+     * 用於 AI 完全失敗時的結果頁備案顯示
+     */
     async getBackupInterpretation(session) {
         await this._delay(1500);
-        return this.getStaticInterpretation(session);
+        const interp = this.getStaticInterpretation(session);
+        const advice = this._generateAdvice(session);
+        if (advice) return interp + '\n' + `<p><strong>建議與行動</strong><br>${advice}</p>`;
+        return interp;
     }
 
     /**
-     * 同步生成靜態符文解讀（固有含義，不呼叫 AI、無延遲）
-     * 供 rate limit 時直接存入歷史紀錄使用
+     * 同步生成符文固有含義（不呼叫 AI、無延遲、不含建議與行動）
+     * 供 rate limit 時存入歷史紀錄；建議與行動屬於動態結果，不是符文固有資料
      */
     getStaticInterpretation(session) {
         const typeConfig = session.getTypeConfig();
@@ -305,8 +312,7 @@ class AIInterpreter {
         } else {
             parts = this._generateSingleRuneInterpretation(session, categoryInfo);
         }
-        const advice = this._generateAdvice(session);
-        if (advice) parts.push(`<strong>建議與行動</strong><br>${advice}`);
+        // 注意：不加 _generateAdvice()，建議與行動屬於動態解讀，rate limit 時應鎖起
         return parts.map(p => `<p>${p}</p>`).join('\n');
     }
 
