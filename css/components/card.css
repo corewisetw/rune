@@ -186,7 +186,7 @@
  * .rune-card-bg             — 底層：滿版背景（永遠正向）
  * .rune-card-stone          — 上層：去背符石（逆位時加 .is-reversed）
  * .rune-card-slot--revealed — 靜態（圖鑑/Modal）不翻牌，直接顯示正面
- * .rune-card-slot--flipped  — 翻完，讓 __front 顯現
+ * .rune-card-slot--flipped  — 翻完狀態；正常流程保留 Canvas，DOM front 作為降級顯示
  */
 .rune-card-slot {
     position: relative;
