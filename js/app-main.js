@@ -513,11 +513,9 @@ class RuneDivinationApp {
                 .join('');
             const item = document.createElement('div');
             item.className = 'history__item';
-            const badge = record.isStaticInterp
-                ? '<span class="history__static-interp">📖 固有含義</span>'
-                : !record.interpretation
-                    ? '<span class="history__no-ai">🔒 未解義</span>'
-                    : '';
+            const badge = (record.isStaticInterp || !record.interpretation)
+                ? '<span class="history__no-ai">🔒 AI 未解讀</span>'
+                : '';
             item.innerHTML = `
                 <div class="history__runes">${runesHtml}</div>
                 <div class="history__meta">
@@ -588,13 +586,13 @@ class RuneDivinationApp {
             <div class="hd-interp">
                 ${record.interpretation
                     ? `${record.isStaticInterp
-                        ? `<div class="hd-static-notice">📖 符文固有含義 · 非 AI 解讀</div>`
+                        ? `<div class="hd-static-notice">🔒 AI 未解讀</div>`
                         : ''}
                        <div class="interpretation__content">${record.interpretation}</div>`
                     : `<div class="hd-no-ai">
                         <span class="hd-no-ai__icon">🔒</span>
                         <div class="hd-no-ai__body">
-                            <strong class="hd-no-ai__title">AI 解義未提供</strong>
+                            <strong class="hd-no-ai__title">AI 未解讀</strong>
                             <span class="hd-no-ai__hint">占卜當日免費次數已達上限，本次未進行 AI 解讀</span>
                         </div>
                        </div>`
