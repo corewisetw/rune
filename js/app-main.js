@@ -774,12 +774,13 @@ class RuneDivinationApp {
     }
 
     /**
-     * 翻牌動畫：結果頁符石卡從牌背翻出（preset: mist）
-     * 需要 CardMistRevealCanvas 與 RuneCardRenderer 均已載入
+     * 翻牌動畫：結果頁符石卡金光浮現（CardGoldenRiseCanvas，0.8x 速度）
      */
     _applyFlipToResultCards() {
-        if (typeof CardMistRevealCanvas === 'undefined' || !window.runeRenderer) {
-            // CardMistRevealCanvas 不可用時直接渲染符石正面
+        const EffectClass = typeof CardGoldenRiseCanvas !== 'undefined'
+            ? CardGoldenRiseCanvas
+            : (typeof CardMistRevealCanvas !== 'undefined' ? CardMistRevealCanvas : null);
+        if (!EffectClass || !window.runeRenderer) {
             this._renderResultCanvasesDirectly();
             return;
         }
@@ -797,11 +798,11 @@ class RuneDivinationApp {
                 try {
                     const frontSrc = window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
 
-                    const flipCard = new CardMistRevealCanvas({
+                    const flipCard = new EffectClass({
                         canvas,
                         backSrc: RUNE_CARD_BACK_SRC,
                         frontSrc,
-                        speedScale: 1,
+                        speedScale: 0.8,
                         opacity: 1
                     });
 
@@ -822,7 +823,7 @@ class RuneDivinationApp {
                     this._flipTimerIds.push(tid);
 
                 } catch (e) {
-                    // CardMistRevealCanvas 建立失敗 → fallback 直接渲染
+                    // 特效建立失敗 → fallback 直接渲染
                     console.warn('[翻牌動畫] 初始化失敗，直接顯示:', e);
                     window.runeRenderer.renderToCanvas(canvas, runeId);
                     if (isReversed) canvas.style.transform = 'rotate(180deg)';
