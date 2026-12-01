@@ -66,8 +66,8 @@
 }
 
 .history__item:hover {
-    border-color: rgba(212, 175, 55, 0.3);
-    background: rgba(212, 175, 55, 0.04);
+    border-color: #d4af37;
+    /* background: rgba(212, 175, 55, 0.04); */
 }
 
 /* 符文圖示組 */
