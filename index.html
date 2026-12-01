@@ -312,6 +312,8 @@
     <!-- Services -->
     <script src="js/services/CacheService.js" defer></script>
     <!-- [perf] RateLimiter + AIInterpreter 只在 AI 呼叫時需要，改由 app-main 動態載入 -->
+    <!-- 四石陣數學通譯引擎（client-side，無 I/O，依賴 window.RUNES_DATA） -->
+    <script src="js/services/RuneMathEngine.js" defer></script>
 
     <!-- Assets 素材包：Canvas 符石卡渲染器 + 背景/點擊/翻牌/洗牌特效 -->
     <script src="js/effects/canvas/RuneCardRenderer.js" defer></script>

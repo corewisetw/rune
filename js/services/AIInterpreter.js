@@ -1,7 +1,9 @@
 /**
  * AI 解讀服務
- * 優先使用靜態查表（rune-readings.json），無需後端 API Key。
- * 若查表失敗才降級到備用靜態解讀。
+ * 解讀優先順序：
+ *   1. 數學通譯 + AI 潤飾（RuneMathEngine → /api/math-interpret）← 最豐富
+ *   2. 靜態查表（rune-readings.json）← 備用
+ *   3. 內建靜態文字 ← 最後防線
  */
 class AIInterpreter {
     constructor(apiUrl = null) {
@@ -82,17 +84,123 @@ class AIInterpreter {
         return parts.join('\n');
     }
 
+    // ══════════════════════════════════════════════════════════
+    // 數學通譯路徑（RuneMathEngine → 結構化草稿 → AI 潤飾）
+    // ══════════════════════════════════════════════════════════
+
     /**
-     * 獲取解讀（優先查表，失敗才降級）
+     * session.selectedRunes → math engine spread 格式
+     * position mapping: top→overall, left→past, center→present, right→future
+     */
+    _sessionToSpread(session) {
+        const posMap = { top: 'overall', left: 'past', center: 'present', right: 'future' };
+        const spread = {};
+        for (const rune of session.selectedRunes) {
+            const posKey = posMap[rune.position];
+            if (posKey) {
+                spread[posKey] = {
+                    id: rune.id,
+                    orientation: rune.isReversed ? 'reversed' : 'upright'
+                };
+            }
+        }
+        // 四個位置都要有才算完整
+        return (spread.overall && spread.past && spread.present && spread.future) ? spread : null;
+    }
+
+    /**
+     * 數學通譯草稿（純 client-side，不需 AI）
+     * 回傳結構化草稿字串，或 null（engine 未載入）
+     */
+    _buildMathDraft(session) {
+        if (typeof RuneMathEngine === 'undefined') return null;
+        const spread = this._sessionToSpread(session);
+        if (!spread) return null;
+        const spreadId = session.selectedRunes.map(r => `${r.id}-${r.isReversed?'r':'u'}`).join('_');
+        try {
+            return RuneMathEngine.buildMathDraft(spread, spreadId);
+        } catch (e) {
+            console.warn('[RuneMathEngine] buildMathDraft 失敗', e);
+            return null;
+        }
+    }
+
+    /**
+     * 數學草稿 → 後端 AI 潤飾 → 350-480 字散文
+     * 失敗時直接回傳原始草稿（比靜態查表更有脈絡）
+     */
+    async getMathInterpretation(session) {
+        const draft = this._buildMathDraft(session);
+        if (!draft) return null;
+
+        // 若無後端，直接回傳結構化草稿（格式轉 HTML 段落）
+        if (this.useBackup) {
+            return this._mathDraftToHtml(draft);
+        }
+
+        // 有後端：送去 /api/math-interpret 潤飾
+        try {
+            const controller = new AbortController();
+            const tid = setTimeout(() => controller.abort(), this.timeout);
+            const res = await fetch(`${this.apiUrl}/api/math-interpret`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ draft }),
+                signal: controller.signal
+            });
+            clearTimeout(tid);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data.success && data.interpretation) return data.interpretation;
+        } catch (e) {
+            console.warn('[AIInterpreter] math-interpret API 失敗，改用原始草稿', e.message);
+        }
+
+        // API 失敗 fallback：直接顯示結構化草稿
+        return this._mathDraftToHtml(draft);
+    }
+
+    /**
+     * 把結構化草稿轉成可讀 HTML（API 不可用時的 fallback 顯示）
+     */
+    _mathDraftToHtml(draft) {
+        // 草稿分成「結構分析」與「牌面素材」兩個主要區塊，轉為 HTML
+        const lines = draft.split('\n').filter(l => l.trim());
+        const parts = [];
+        let section = '';
+        for (const line of lines) {
+            if (line.startsWith('【')) {
+                // 章節標題
+                if (section) parts.push(`<p><strong>${section}</strong></p>`);
+                section = line.replace(/[【】]/g, '');
+            } else if (line.startsWith('- ')) {
+                parts.push(`<p>${line.substring(2)}</p>`);
+            }
+        }
+        return parts.join('\n');
+    }
+
+    // ══════════════════════════════════════════════════════════
+    // 主入口
+    // ══════════════════════════════════════════════════════════
+
+    /**
+     * 獲取解讀（優先 math 引擎，次選靜態查表，最後備用文字）
      */
     async interpret(session) {
         const lang = (typeof navigator !== 'undefined') ? navigator.language : 'zh-TW';
         try {
-            // 1. 優先：靜態查表
+            // 1. 優先：數學通譯（RuneMathEngine + AI 潤飾）
+            if (session.type === 'four-runes' && typeof RuneMathEngine !== 'undefined') {
+                const mathResult = await this.getMathInterpretation(session);
+                if (mathResult) return mathResult;
+            }
+
+            // 2. 次選：靜態查表
             const tableResult = await this.getTableInterpretation(session);
             if (tableResult) return tableResult;
 
-            // 2. 次選：後端 API（需要 apiUrl）
+            // 3. 有後端：呼叫 AI API
             if (!this.useBackup) {
                 return await this.getAIInterpretation(session, lang);
             }
