@@ -136,7 +136,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(8, 10, 22, 0.90);
+    background: rgb(0 0 0 / 47%);
     border: 1.5px solid rgba(212, 175, 55, 1);
     border-radius: 50%;
     color: var(--color-accent-primary);
