@@ -249,10 +249,10 @@
         gap: var(--space-sm);
     }
 
-    /* Keep the full spread, including labels, above the fixed result actions. */
+    /* 符石圖為圓形透明邊緣，視覺比舊邊框設計小一圈；適度放大補回 */
     .selected-runes--four-spread .result-rune-card {
-        width: clamp(80px, 7.5vw, 100px);
-        height: calc(clamp(80px, 7.5vw, 100px) * 1.5);
+        width: clamp(110px, 10vw, 130px);
+        height: calc(clamp(110px, 10vw, 130px) * 1.5);
     }
 
     .interpretation {
