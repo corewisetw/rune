@@ -27,6 +27,7 @@ async (page) => {
     title: document.title,
     base: document.querySelector('base')?.href,
     canonical: document.querySelector('link[rel="canonical"]')?.href,
+    favicon: document.querySelector('link[rel="icon"]')?.getAttribute('href'),
     startVisible: !!document.querySelector('#startBtn') && getComputedStyle(document.querySelector('#startBtn')).display !== 'none',
   }));
 
@@ -34,34 +35,36 @@ async (page) => {
     const response = await fetch(path);
     return { path, status: response.status };
   })), [
-    '/rune/assets/icons/favicon.svg',
-    '/rune/assets/icons/favicon-16x16.png',
-    '/rune/assets/icons/favicon-32x32.png',
+    '/rune/assets/icons/transparent-symbol/bindrune-gold-512x512.png',
     '/rune/assets/icons/apple-touch-icon.png',
-    '/rune/assets/icons/favicon.ico',
     '/rune/assets/icons/og-image.png',
   ]);
 
   await page.goto(PORT + '/rune/runes/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.rune-card', { timeout: 5000 });
+  const runeIndexFavicon = await page.locator('link[rel="icon"]').getAttribute('href');
   const firstRuneHref = await page.locator('.rune-card').first().getAttribute('href');
   await page.locator('.rune-card').first().click();
   await page.waitForURL('**/rune/runes/fehu.html', { timeout: 5000 });
   const rune = await page.evaluate(() => ({
     title: document.title,
     canonical: document.querySelector('link[rel="canonical"]')?.href,
+    favicon: document.querySelector('link[rel="icon"]')?.getAttribute('href'),
     homeHref: document.querySelector('.nav__logo')?.getAttribute('href'),
   }));
 
   const pass = app.title.includes('盧恩符石占卜')
     && app.base === PORT + '/rune/'
     && app.canonical === 'https://corewise.me/rune/'
+    && app.favicon === 'assets/icons/transparent-symbol/bindrune-gold-512x512.png'
     && app.startVisible
+    && runeIndexFavicon === '/rune/assets/icons/transparent-symbol/bindrune-gold-512x512.png'
     && firstRuneHref === '/rune/runes/fehu.html'
     && rune.canonical === 'https://corewise.me/rune/runes/fehu.html'
+    && rune.favicon === '/rune/assets/icons/transparent-symbol/bindrune-gold-512x512.png'
     && rune.homeHref === '/rune/'
     && assets.every(asset => asset.status === 200)
     && failures.length === 0;
 
-  return { pass, app, assets, firstRuneHref, rune, failures };
+  return { pass, app, assets, runeIndexFavicon, firstRuneHref, rune, failures };
 }
