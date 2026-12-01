@@ -15,6 +15,8 @@ class RuneStoneAssetService {
         // cardBack（全路徑）優先；無則退回 stone back
         this._backUrl = set.cardBack ?? this._joinPath(set.back);
         this._backFit = set.cardBackFit ?? 'contain';
+        // cardBg：翻牌後底層背景圖
+        this._cardBgUrl = set.cardBg ?? this._backUrl;
     }
 
     _joinPath(path) {
@@ -32,9 +34,8 @@ class RuneStoneAssetService {
         ) || null;
     }
 
-    getBackUrl() {
-        return this._backUrl;
-    }
+    getBackUrl() { return this._backUrl; }
+    getCardBgUrl() { return this._cardBgUrl; }
 
     /** 占卜翻牌用（高清，預設 frontPattern） */
     getFrontUrl(runeRef) {

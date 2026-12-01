@@ -176,21 +176,17 @@
     }
 }
 
-/* ==================== Canvas 花邊符石卡 ==================== */
-.rune-library__canvas {
-    display: block;
+/* ==================== 分層疊圖符石卡（圖鑑用） ==================== */
+.rune-library__item .rune-card-slot {
     width: 100%;
     max-width: 120px;
-    height: auto;
     margin: 0 auto;
-    border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
+    cursor: pointer;
 }
 
-.rune-detail__canvas {
-    width: 120px;
-    height: auto;
-    flex-shrink: 0;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
+.rune-library__item .rune-card-slot:hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: var(--shadow-md), 0 0 10px rgba(212, 175, 55, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }

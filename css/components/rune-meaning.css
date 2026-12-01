@@ -116,12 +116,9 @@
 
 /* 左右切換鈕已移至 modal.css 的 .modal__nav（共用），此處不再重複定義 */
 
-/* Canvas 花邊符石卡（取代大符號） */
-.rune-meaning__canvas {
+/* 含義 modal 分層疊圖符石卡 */
+.rune-meaning__body .rune-card-slot {
     display: block;
-    width: 130px;
-    height: auto;
     margin: 0 auto var(--space-sm);
-    border-radius: var(--radius-md);
     box-shadow: var(--shadow-md);
 }

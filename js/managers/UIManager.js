@@ -244,44 +244,46 @@ class UIManager {
             ? positionMeanings[rune.position] || rune.position
             : rune.position || '';
         
-        // RuneCardRenderer 畫花邊符石卡（canvas）
-        const card = document.createElement('div');
-        card.className = 'result-rune-card';
-        // 逆位加橘紅光環，與正位金色光環區分
-        if (rune.isReversed) card.classList.add('result-rune-card--reversed');
-        const canvas = document.createElement('canvas');
-        // canvas 解析度依螢幕縮放（配合 CSS clamp(90px,15vw,200px)×1.5）
-        const _cw = Math.round(Math.min(Math.max(90, window.innerWidth * 0.15), 200));
-        canvas.width = _cw * 2;   // ×2 高解析
-        canvas.height = _cw * 3;
-        canvas.className = 'result-rune-card__canvas';
+        // ── 分層疊圖卡片結構 ──
+        const assets = window.runeStoneAssets;
         const runeId = (rune.name || '').toLowerCase();
-        canvas.dataset.runeId = runeId;
-        if (rune.isReversed) {
-            canvas.dataset.reversed = '1';
-            // [fix] 建立時就立即旋轉，卡背第一幀就是逆位，不等 setTimeout 再轉就沒有閃變
-            canvas.style.transform = 'rotate(180deg)';
-            canvas.style.transformOrigin = 'center';
-        }
-        card.appendChild(canvas);
-        // 有翻牌特效時不預畫正面：翻牌動畫會先顯示背面石頭、再渰變為正面，自己負責繪製
-        const hasFlipEffect = typeof CardGoldenRiseCanvas !== 'undefined'
-            || typeof CardMistRevealCanvas !== 'undefined';
-        if (window.runeStoneAssets && !hasFlipEffect) {
-            // 無翻牌機制：直接畫出符石正面
-            window.runeStoneAssets.drawRuneToCanvas(canvas, runeId);
-        } else if (!window.runeStoneAssets && window.runeRenderer && !hasFlipEffect) {
-            // 回退：舊版 Canvas 符石渲染器（同樣不預畫）
-            window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
-        } else if (!window.runeStoneAssets && !window.runeRenderer) {
-            // 回退：無渲染器時用符號文字
-            canvas.replaceWith(Object.assign(document.createElement('div'), {
-                className: 'result-rune-card__symbol', textContent: rune.symbol
-            }));
-        }
-        // hasFlipEffect=true 且有 runeStoneAssets 時：留白等翻牌動畫載入背面石頭
 
-        runeDiv.appendChild(card);
+        const slot = document.createElement('div');
+        slot.className = 'rune-card-slot';
+        slot.dataset.runeId = runeId;
+        if (rune.isReversed) slot.dataset.reversed = '1';
+
+        const inner = document.createElement('div');
+        inner.className = 'rune-card-slot__inner';
+
+        // 卡背面
+        const backFace = document.createElement('div');
+        backFace.className = 'rune-card-slot__face rune-card-slot__face--back';
+        const backImg = new Image();
+        backImg.src = assets?.getBackUrl() || 'assets/card-back/card-back-norse-prosperity.webp';
+        backImg.alt = '';
+        backFace.appendChild(backImg);
+
+        // 正面：底層背景 + 上層去背符石
+        const frontFace = document.createElement('div');
+        frontFace.className = 'rune-card-slot__face rune-card-slot__face--front';
+
+        const bgImg = new Image();
+        bgImg.src = assets?.getCardBgUrl() || 'assets/card-bg/card-front-bg-prosperity-soft.webp';
+        bgImg.alt = '';
+        bgImg.className = 'rune-card-bg';
+
+        const stoneImg = new Image();
+        stoneImg.src = assets?.getFrontUrl(runeId) || '';
+        stoneImg.alt = rune.name || '';
+        stoneImg.className = 'rune-card-stone' + (rune.isReversed ? ' is-reversed' : '');
+
+        frontFace.appendChild(bgImg);
+        frontFace.appendChild(stoneImg);
+        inner.appendChild(backFace);
+        inner.appendChild(frontFace);
+        slot.appendChild(inner);
+        runeDiv.appendChild(slot);
         const info = document.createElement('div');
         info.innerHTML = `
             ${positionLabel ? `<div class="result-rune__position">${positionLabel}</div>` : ''}

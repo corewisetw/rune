@@ -177,7 +177,103 @@
     50%       { transform: translateY(-14px); } /* 減少浮動幅度，不吃掉 padding */
 }
 
-/* ==================== 結果頁面符石卡片 ==================== */
+/* ==================== 分層疊圖卡片（結果頁 / 圖鑑） ==================== */
+
+/**
+ * .rune-card-slot           — 外層容器，含透視與圓角
+ * .rune-card-slot__inner    — 3-D 翻轉層（翻牌用）
+ * .rune-card-slot__face     — 正背兩面（backface-visibility)
+ * .rune-card-bg             — 底層：滿版背景（永遠正向）
+ * .rune-card-stone          — 上層：去背符石（逆位時加 .is-reversed）
+ * .rune-card-slot--revealed — 靜態模式（圖鑑/Modal，不翻牌）
+ * .rune-card-slot--flipped  — 翻至正面（JS add class 觸發）
+ */
+.rune-card-slot {
+    position: relative;
+    aspect-ratio: 800 / 1192;
+    padding: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(232, 196, 104, 0.48);
+    background: #0c1428;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    perspective: 900px;
+    cursor: pointer;
+}
+
+.rune-card-slot__inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.rune-card-slot--flipped .rune-card-slot__inner {
+    transform: rotateY(180deg);
+}
+
+.rune-card-slot__face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rune-card-slot__face--back img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.rune-card-slot__face--front {
+    transform: rotateY(180deg);
+    background: #0c1428;
+}
+
+/* 靜態（圖鑑/Modal）：不要翻轉機制，直接顯示正面 */
+.rune-card-slot--revealed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 底層背景圖（滿版，永遠不旋轉） */
+.rune-card-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+    display: block;
+}
+
+/* 上層去背符石 */
+.rune-card-stone {
+    position: relative;
+    z-index: 2;
+    width: 82%;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.72));
+    transition: transform 0.35s ease;
+    pointer-events: none;
+    user-select: none;
+    display: block;
+}
+
+.rune-card-stone.is-reversed {
+    transform: rotate(180deg);
+}
+
+/* ==================== 舊結果頁面符石卡片（相容保留）==================== */
 
 .result-rune-card {
     width: clamp(90px, 15vw, 200px);
