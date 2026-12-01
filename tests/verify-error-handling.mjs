@@ -1,4 +1,6 @@
 async (page) => {
+    const PORT = 'http://localhost:8002'; // ← 改成你的 worktree port
+    const SHOT = 'D:/HAN/web/rune-divination.wt/fix-error-handling/tests/'; // ← 改成你的截圖目錄
     const results = [];
     const errors = [];
 
@@ -6,7 +8,7 @@ async (page) => {
     await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
     page.on('pageerror', e => errors.push(e.message));
 
-    await page.goto('http://localhost:8002/', { waitUntil: 'networkidle' });
+    await page.goto(PORT + '/', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1500);
     results.push({ test: '1. 頁面載入無 JS 錯誤', pass: errors.length === 0, detail: errors[0] });
 
@@ -94,7 +96,7 @@ async (page) => {
     // ── 9. 無新 JS 錯誤 ───────────────────────────────────────────────
     results.push({ test: '9. 整個流程無 JS 錯誤', pass: errors.length === 0, detail: errors.slice(0,2).join('; ') });
 
-    await page.screenshot({ path: 'D:/HAN/web/rune-divination.wt/fix-error-handling/tests/screenshot-error-handling.png' });
+    await page.screenshot({ path: SHOT + 'screenshot-error-handling.png' });
 
     const allPass = results.every(r => r.pass);
     return { pass: allPass, summary: `${results.filter(r=>r.pass).length}/${results.length} passed`, results };

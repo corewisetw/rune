@@ -1,7 +1,8 @@
 async (page) => {
+    const PORT = 'http://localhost:8004'; // ← 歷史腳本（fix-anim-scale worktree），改成你的 port
+    const SHOT = 'D:/HAN/web/rune-divination.wt/fix-anim-scale/tests/shots/'; // ← 改成你的截圖目錄
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
-    const BASE = 'D:/HAN/web/rune-divination.wt/fix-anim-scale/tests/shots/';
     const click = () => page.evaluate(() => document.getElementById('startBtn')?.click());
 
     // ── Desktop 1280×800 ────────────────────────────────────────────

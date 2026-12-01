@@ -84,52 +84,42 @@ class AIInterpreter {
         const typeConfig = session.getTypeConfig();
         const categoryInfo = session.getCategoryConfig();
         
-        let interpretation = `<h4>🔮 整體解讀</h4>\n<p>`;
-        
+        let parts = [];
         if (typeConfig.runeCount === 4) {
-            interpretation += this._generateFourRunesInterpretation(session, categoryInfo);
+            parts = this._generateFourRunesInterpretation(session);
         } else if (typeConfig.runeCount === 3) {
-            interpretation += this._generateThreeRunesInterpretation(session, categoryInfo);
+            parts = this._generateThreeRunesInterpretation(session);
         } else {
-            interpretation += this._generateSingleRuneInterpretation(session, categoryInfo);
+            parts = this._generateSingleRuneInterpretation(session, categoryInfo);
         }
-        
-        interpretation += `</p>\n<h4>💡 建議與行動</h4>\n<p>`;
-        interpretation += this._generateAdvice(session);
-        interpretation += `</p>`;
-        
-        return interpretation;
+        const advice = this._generateAdvice(session);
+        if (advice) parts.push(`<strong>建議與行動</strong><br>${advice}`);
+        return parts.map(p => `<p>${p}</p>`).join('\n');
     }
 
     /**
      * 生成三石陣解讀
      */
-    _generateThreeRunesInterpretation(session, categoryInfo) {
-        const past = session.selectedRunes[0];
-        const present = session.selectedRunes[1];
-        const future = session.selectedRunes[2];
-        
-        let text = `在${categoryInfo.name}方面，`;
-        text += `${past.getFullDescription()}揭示了過去的影響：${past.getDetailedInterpretation()}`;
-        text += `</p><p>`;
-        text += `目前的狀況由${present.getFullDescription()}所代表：${present.getDetailedInterpretation()}`;
-        text += `</p><p>`;
-        text += `展望未來，${future.getFullDescription()}指引著方向：${future.getDetailedInterpretation()}`;
-        
-        return text;
+    _generateThreeRunesInterpretation(session) {
+        const [past, present, future] = session.selectedRunes;
+        return [
+            `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
+            `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
+            `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+        ];
     }
 
     /**
      * 生成四石陣解讀
      */
-    _generateFourRunesInterpretation(session, categoryInfo) {
+    _generateFourRunesInterpretation(session) {
         const [overall, past, present, future] = session.selectedRunes;
-        let text = `在${categoryInfo.name}方面，這組四石陣為你揭示：`;
-        text += `</p><p><strong>總體建議</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`;
-        text += `</p><p><strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`;
-        text += `</p><p><strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`;
-        text += `</p><p><strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`;
-        return text;
+        return [
+            `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
+            `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
+            `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+            `<strong>總體建議</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`,
+        ];
     }
 
     /**
@@ -137,11 +127,10 @@ class AIInterpreter {
      */
     _generateSingleRuneInterpretation(session, categoryInfo) {
         const rune = session.selectedRunes[0];
-        
-        let text = `針對你在${categoryInfo.name}方面的疑問，`;
-        text += `${rune.getFullDescription()}給予了明確的指引：${rune.getDetailedInterpretation()}`;
-        
-        return text;
+        const context = categoryInfo?.name ? `針對${categoryInfo.name}方面，` : '';
+        return [
+            `${context}${rune.getFullDescription()} 給予的指引：${rune.getDetailedInterpretation()}`
+        ];
     }
 
     /**

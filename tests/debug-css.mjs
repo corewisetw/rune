@@ -1,7 +1,8 @@
 async (page) => {
+    const PORT = 'http://localhost:8000'; // ← 改成你的 worktree port
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
-    await page.goto('http://localhost:8003/', { waitUntil: 'networkidle' });
+    await page.goto(PORT + '/', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1000);
     return await page.evaluate(() => {
         const root = document.documentElement;

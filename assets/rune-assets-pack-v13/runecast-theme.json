@@ -1,0 +1,70 @@
+{
+  "dark": {
+    "css": {
+      "--color-bg-primary": "#0a0a0a",
+      "--color-bg-secondary": "#1a1a1a",
+      "--color-bg-tertiary": "#1e1e1e",
+      "--color-bg-hover": "#2a2a2a",
+      "--color-text-primary": "#ffffff",
+      "--color-text-secondary": "#bababa",
+      "--color-text-tertiary": "#a1a1a1",
+      "--color-accent-primary": "#ffe07a",
+      "--color-accent-secondary": "#d4bc5e",
+      "--color-accent-dark": "#f2e9ca",
+      "--color-border-light": "#333333",
+      "--color-border-medium": "#444444",
+      "--color-overlay": "rgba(0,0,0,0.80)",
+      "--color-glow-gold": "rgba(212,175,55,0.30)"
+    },
+    "canvas": {
+      "bgGradient": [
+        "#14172b",
+        "#090b18",
+        "#020205"
+      ],
+      "dustColor": "#ffd76e",
+      "runeColor1": "#d4af37",
+      "runeColor2": "#93c5fd"
+    },
+    "runeCard": {
+      "bgColor": "#142537",
+      "borderColor": "#e2be68",
+      "symbolColor": "#ebd080",
+      "glowOpacity": 0.3
+    }
+  },
+  "light": {
+    "css": {
+      "--color-bg-primary": "#f0f0f0",
+      "--color-bg-secondary": "#fdfdfc",
+      "--color-bg-tertiary": "#f2ece0",
+      "--color-bg-hover": "#e5ded1",
+      "--color-text-primary": "#7d7368",
+      "--color-text-secondary": "#4f4a45",
+      "--color-text-tertiary": "#7a6f65",
+      "--color-accent-primary": "#d3c097",
+      "--color-accent-secondary": "#d0be8a",
+      "--color-accent-dark": "#bbb6aa",
+      "--color-border-light": "#e5decd",
+      "--color-border-medium": "#bfb59b",
+      "--color-overlay": "rgba(0,0,0,0.50)",
+      "--color-glow-gold": "rgba(154,116,32,0.20)"
+    },
+    "canvas": {
+      "bgGradient": [
+        "#f7f3ec",
+        "#ffffff",
+        "#eae1d2"
+      ],
+      "dustColor": "#9a7420",
+      "runeColor1": "#8b6914",
+      "runeColor2": "#5a6e8a"
+    },
+    "runeCard": {
+      "bgColor": "#fff8ee",
+      "borderColor": "#d9c9a6",
+      "symbolColor": "#a49060",
+      "glowOpacity": 0
+    }
+  }
+}

@@ -1,4 +1,6 @@
 async (page) => {
+    const PORT = 'http://localhost:8001'; // ← 改成你的 worktree port
+    const SHOT = 'D:/HAN/web/rune-divination.wt/feat-flip-shuffle/tests/'; // ← 改成你的截圖目錄
     const results = [];
 
     // 關閉快取
@@ -8,7 +10,7 @@ async (page) => {
     // ---- 1. 載入頁面 ----
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto('http://localhost:8001/', { waitUntil: 'networkidle' });
+    await page.goto(PORT + '/', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1500);
 
     results.push({ test: 'page load', pass: errors.length === 0, detail: errors.slice(0, 2).join('; ') });
@@ -74,9 +76,7 @@ async (page) => {
         });
         results.push({ test: 'flip animation rendered content', pass: hasContent });
 
-        await page.screenshot({
-            path: 'D:/HAN/web/rune-divination.wt/feat-flip-shuffle/tests/screenshot-flip-result.png'
-        });
+        await page.screenshot({ path: SHOT + 'screenshot-flip-result.png' });
         results.push({ test: 'screenshot saved', pass: true });
     }
 

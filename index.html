@@ -13,12 +13,20 @@
         <!-- 導航欄 -->
         <nav class="navbar">
             <div class="navbar__content">
-                <button class="btn-back" id="backBtn" style="display: none;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                <button class="btn-back" id="backBtn" style="display: none;" title="回首頁">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
                     </svg>
                 </button>
                 <div class="navbar__logo">Rune</div>
+
+                <!-- 桌面版導航連結（手機版由漢堡控制） -->
+                <nav class="navbar__nav" id="navbarNav">
+                    <button class="navbar__nav-btn navbar__nav-btn--feature" id="navHistoryBtn">占卜紀錄</button>
+                    <button class="navbar__nav-btn navbar__nav-btn--feature" id="navIntroBtn">盧恩符石圖鑑</button>
+                </nav>
+
                 <div class="navbar__icons">
                     <button class="btn-icon" id="menuBtn">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -34,7 +42,7 @@
             <div class="content-wrapper">
                 <div class="hero">
                     <h1 class="hero__title">盧恩符石占卜</h1>
-                    <p class="hero__subtitle">古老北歐智慧的指引 | 25個神聖符文</p>
+                    <p class="hero__subtitle">靜心一念，讓直覺引導</p>
                     
                     <div class="hero__card-container">
                         <div class="rune-card-large">
@@ -45,7 +53,6 @@
 
                     <button class="btn-start" id="startBtn">
                         <span>開始占卜</span>
-                        <span class="btn-start__subtitle">靜心一念，讓直覺引導你的選擇</span>
                     </button>
                 </div>
             </div>
@@ -198,29 +205,35 @@
                     <p class="result-page__question" id="resultQuestion"></p>
                 </div>
 
-            <div class="selected-runes" id="selectedRunes">
-                <!-- 選中的符石 -->
-            </div>
+            <!-- Desktop: 左牌陣右解讀双欄； Mobile: 垂直堆疊 -->
+            <div class="result-page__body">
 
-                <div class="interpretation">
-                    <div class="interpretation__header">
-                        <h3 class="interpretation__title">AI 智慧解讀</h3>
-                        <div class="interpretation__loading" id="loadingIndicator">
-                            <div class="spinner"></div>
-                            <span>AI 正在為你解讀...</span>
+                <div class="selected-runes" id="selectedRunes">
+                    <!-- 選中的符石 -->
+                </div>
+
+                <div class="result-page__right">
+                    <div class="interpretation">
+                        <div class="interpretation__header">
+                            <h3 class="interpretation__title">AI 智慧解讀</h3>
+                            <div class="interpretation__loading" id="loadingIndicator">
+                                <div class="spinner"></div>
+                                <span>AI 正在為你解讀...</span>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="interpretation__content" id="interpretationContent">
-                        <!-- AI 解讀內容 -->
+                        <div class="interpretation__content" id="interpretationContent"></div>
                     </div>
                 </div>
 
-                <div class="result-actions">
-                    <button class="btn btn--ghost" id="shareBtn">分享結果</button>
-                    <button class="btn btn--primary" id="newDivinationBtn">再次占卜</button>
-                </div>
+            </div><!-- /result-page__body -->
+
+            <!-- 行動按鈕居中於兩欄下方 -->
+            <div class="result-actions">
+                <button class="btn btn--ghost" id="shareBtn">分享結果</button>
+                <button class="btn btn--primary" id="newDivinationBtn">再次占卜</button>
             </div>
+
+            </div><!-- /content-wrapper -->
         </div>
     </div>
 
@@ -271,6 +284,9 @@
     <script src="assets/rune-assets-pack-v13/canvas/card-effects/CardHoverAuraCanvas.js"></script>
     <script src="assets/rune-assets-pack-v13/canvas/card-effects/CardMistRevealCanvas.js"></script>
     <script src="assets/rune-assets-pack-v13/canvas/shuffle-effects/CardShuffleCanvas.js"></script>
+
+    <!-- html2canvas 截圖用 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <!-- Main App -->
     <script src="js/app-main.js"></script>

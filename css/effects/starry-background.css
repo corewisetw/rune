@@ -1,150 +1,13 @@
 /**
- * 星空背景效果
- * 包含：深邃漸層背景 + CSS 星空動畫
+ * starry-background.css
+ * ⚠️ 此檔案已停用 — 背景動畫由 FloatingRunesCanvas（canvas 背景）接管
+ *
+ * 原本的 body { background: linear-gradient(...) } 與 body::before / body::after 星星
+ * 因為 z-index 蓋住了 FloatingRunesCanvas（z-index:-1），所以全部停用。
+ * 若未來需要純 CSS 星空備案，可從 git history 復原此檔。
  */
 
-/* ===== 1. 深邃漸層背景 ===== */
-body {
-    background: linear-gradient(
-        135deg,
-        #0a0e27 0%,      /* 深藍 */
-        #1a1a2e 25%,     /* 深紫藍 */
-        #16213e 50%,     /* 中間色調 */
-        #0f3460 75%,     /* 深藍 */
-        #000000 100%     /* 純黑 */
-    );
-    background-attachment: fixed;
-    min-height: 100vh;
-    position: relative;
-}
-
-/* ===== 2. 星星圖層 1（大星星，遠景）===== */
-body::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image:
-        /* 50 個星星分布 */
-        radial-gradient(2px 2px at 20% 30%, white, transparent),
-        radial-gradient(2px 2px at 60% 70%, white, transparent),
-        radial-gradient(2px 2px at 50% 50%, white, transparent),
-        radial-gradient(1px 1px at 80% 10%, white, transparent),
-        radial-gradient(2px 2px at 90% 60%, white, transparent),
-        radial-gradient(1px 1px at 33% 90%, white, transparent),
-        radial-gradient(2px 2px at 15% 80%, white, transparent),
-        radial-gradient(1px 1px at 40% 20%, white, transparent),
-        radial-gradient(2px 2px at 70% 40%, white, transparent),
-        radial-gradient(1px 1px at 25% 60%, white, transparent),
-        radial-gradient(2px 2px at 85% 85%, white, transparent),
-        radial-gradient(1px 1px at 10% 50%, white, transparent),
-        radial-gradient(2px 2px at 95% 25%, white, transparent),
-        radial-gradient(1px 1px at 45% 85%, white, transparent),
-        radial-gradient(2px 2px at 65% 15%, white, transparent),
-        radial-gradient(1px 1px at 30% 35%, white, transparent),
-        radial-gradient(2px 2px at 75% 65%, white, transparent),
-        radial-gradient(1px 1px at 55% 75%, white, transparent),
-        radial-gradient(2px 2px at 12% 25%, white, transparent),
-        radial-gradient(1px 1px at 88% 45%, white, transparent),
-        radial-gradient(2px 2px at 42% 55%, white, transparent),
-        radial-gradient(1px 1px at 68% 32%, white, transparent),
-        radial-gradient(2px 2px at 22% 78%, white, transparent),
-        radial-gradient(1px 1px at 92% 88%, white, transparent),
-        radial-gradient(2px 2px at 8% 42%, white, transparent),
-        radial-gradient(1px 1px at 58% 12%, white, transparent),
-        radial-gradient(2px 2px at 35% 65%, white, transparent),
-        radial-gradient(1px 1px at 78% 58%, white, transparent),
-        radial-gradient(2px 2px at 48% 92%, white, transparent),
-        radial-gradient(1px 1px at 18% 18%, white, transparent),
-        radial-gradient(2px 2px at 82% 72%, white, transparent),
-        radial-gradient(1px 1px at 52% 38%, white, transparent),
-        radial-gradient(2px 2px at 28% 48%, white, transparent),
-        radial-gradient(1px 1px at 72% 82%, white, transparent),
-        radial-gradient(2px 2px at 38% 28%, white, transparent),
-        radial-gradient(1px 1px at 62% 62%, white, transparent),
-        radial-gradient(2px 2px at 5% 68%, white, transparent),
-        radial-gradient(1px 1px at 95% 15%, white, transparent),
-        radial-gradient(2px 2px at 32% 95%, white, transparent),
-        radial-gradient(1px 1px at 85% 35%, white, transparent),
-        radial-gradient(2px 2px at 15% 55%, white, transparent),
-        radial-gradient(1px 1px at 65% 8%, white, transparent),
-        radial-gradient(2px 2px at 45% 72%, white, transparent),
-        radial-gradient(1px 1px at 25% 42%, white, transparent),
-        radial-gradient(2px 2px at 75% 28%, white, transparent),
-        radial-gradient(1px 1px at 55% 88%, white, transparent),
-        radial-gradient(2px 2px at 8% 78%, white, transparent),
-        radial-gradient(1px 1px at 98% 52%, white, transparent),
-        radial-gradient(2px 2px at 38% 8%, white, transparent),
-        radial-gradient(1px 1px at 88% 92%, white, transparent);
-    background-size: 200% 200%;
-    background-position: 0% 0%;
-    animation: stars-move 120s linear infinite;
-    opacity: 0.6;
-    z-index: -2;
-    pointer-events: none;
-}
-
-/* ===== 3. 星星圖層 2（小星星，近景）===== */
-body::after {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image:
-        /* 30 個小星星 */
-        radial-gradient(1px 1px at 25% 45%, rgba(255,255,255,0.8), transparent),
-        radial-gradient(1px 1px at 75% 25%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 85% 85%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1px 1px at 10% 65%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 55% 95%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 95% 55%, rgba(255,255,255,0.4), transparent),
-        radial-gradient(1px 1px at 35% 15%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1px 1px at 65% 75%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 15% 35%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 45% 55%, rgba(255,255,255,0.4), transparent),
-        radial-gradient(1px 1px at 92% 12%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1px 1px at 22% 82%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 68% 38%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 38% 68%, rgba(255,255,255,0.4), transparent),
-        radial-gradient(1px 1px at 82% 92%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 48% 22%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 72% 48%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,0.4), transparent),
-        radial-gradient(1px 1px at 58% 8%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 8% 58%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 88% 28%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1px 1px at 42% 88%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 62% 42%, rgba(255,255,255,0.4), transparent),
-        radial-gradient(1px 1px at 18% 62%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 78% 18%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1px 1px at 32% 52%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 52% 32%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 12% 92%, rgba(255,255,255,0.4), transparent),
-        radial-gradient(1px 1px at 92% 72%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1px 1px at 5% 5%, rgba(255,255,255,0.7), transparent);
-    background-size: 220% 220%;
-    background-position: 50% 50%;
-    animation: stars-move 180s linear infinite reverse;
-    opacity: 0.5;
-    z-index: -1;
-    pointer-events: none;
-}
-
-/* ===== 4. 星星移動動畫 ===== */
-@keyframes stars-move {
-    0% { 
-        background-position: 0% 0%; 
-    }
-    100% { 
-        background-position: 100% 100%; 
-    }
-}
-
-/* ===== 5. 閃爍星星（JavaScript 動態添加）===== */
+/* .twinkle-star 保留（由 JS 動態加入，z-index:-1 不影響 canvas 蓋層） */
 .twinkle-star {
     position: fixed;
     width: 3px;
@@ -153,38 +16,11 @@ body::after {
     border-radius: 50%;
     box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
     animation: twinkle 3s ease-in-out infinite;
-    z-index: -1;
+    z-index: -2;
     pointer-events: none;
 }
 
 @keyframes twinkle {
-    0%, 100% { 
-        opacity: 0.3; 
-        transform: scale(1); 
-    }
-    50% { 
-        opacity: 1; 
-        transform: scale(1.5); 
-    }
-}
-
-/* ===== 6. 響應式調整 ===== */
-@media (max-width: 768px) {
-    body::before,
-    body::after {
-        animation-duration: 240s, 360s; /* 移動更慢，節省性能 */
-    }
-}
-
-/* ===== 7. 減少動畫（可訪問性）===== */
-@media (prefers-reduced-motion: reduce) {
-    body::before,
-    body::after {
-        animation: none;
-    }
-    
-    .twinkle-star {
-        animation: none;
-        opacity: 0.5;
-    }
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.5); }
 }

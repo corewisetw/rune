@@ -389,7 +389,7 @@ const RUNES_DATA = [
         id: 25,
         symbol: '◯',
         name: 'Wyrd',
-        chineseName: '空白符石/命運',
+        chineseName: '空白',
         meaning: '未知、命運、全然的可能性',
         keywords: ['未知', '命運', '可能性', '信任', '宇宙意志'],
         upright: {

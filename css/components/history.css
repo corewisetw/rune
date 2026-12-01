@@ -6,7 +6,7 @@
 .history__list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    gap: var(--space-sm);
     margin-top: var(--space-sm);
 }
 
@@ -15,94 +15,89 @@
 .history__actions {
     display: flex;
     justify-content: flex-end;
-    margin-bottom: var(--space-md); /* 與第一筆紀錄保持間距 */
+    margin-bottom: var(--space-md);
 }
 
+/* navbar feature 按鈕風格 */
 .history__clear {
-    background: transparent;
-    border: 1px solid var(--color-border-light);
-    color: var(--color-text-secondary);
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    color: var(--color-accent-secondary);
     border-radius: var(--radius-full);
-    padding: var(--space-xs) var(--space-md);
+    padding: 0.3rem var(--space-md);
     font-size: var(--font-size-sm);
+    font-family: var(--font-family-base);
     cursor: pointer;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: all 0.2s ease;
+    letter-spacing: 0.02em;
 }
 
 .history__clear:hover {
-    border-color: var(--color-error);
-    color: var(--color-error);
+    background: rgba(212, 175, 55, 0.18);
+    border-color: rgba(255, 255, 255, 0.85);
+}
+
+/* 第二次確認狀態 */
+.history__clear--pending {
+    border-color: rgba(255, 180, 100, 0.8);
+    color: #f4a040;
+    background: rgba(244, 160, 64, 0.1);
 }
 
 /* ==================== 列表項 ==================== */
 
 .history__item {
-    padding: var(--space-lg);
-    background: var(--color-bg-tertiary);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: 8px var(--space-md);
+    background: rgba(16, 16, 28, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: var(--radius-md);
     cursor: pointer;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .history__item:hover {
-    border-color: var(--color-accent-primary);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-glow-gold);
+    border-color: rgba(212, 175, 55, 0.3);
+    background: rgba(212, 175, 55, 0.04);
 }
 
-.history__item-head {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-sm);
-}
-
-.history__badge {
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-accent-primary);
-    background: rgba(212, 175, 55, 0.12);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-full);
-    padding: 2px var(--space-sm);
-}
-
-.history__cat {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-}
-
-.history__time {
-    margin-left: auto;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary, var(--color-text-secondary));
-}
-
-.history__question {
-    font-size: var(--font-size-base);
-    color: var(--color-text-primary);
-    margin-bottom: var(--space-sm);
-}
-
+/* 符文圖示組 */
 .history__runes {
     display: flex;
-    gap: var(--space-sm);
-    flex-wrap: wrap;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+/* 時間標籤 */
+.history__time {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary, #666);
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
 }
 
 .history-rune {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    font-size: 1.4rem;
+    width: 34px;
+    height: 34px;
+    font-size: 1.25rem;
     color: var(--color-accent-primary);
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-md);
+    background: rgba(10, 10, 20, 0.5);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 5px;
+}
+
+/* 逆位符文：藍灰色，加高權重確保覆蓋金色 */
+.history-rune.history-rune--rev {
+    color: #7aade8;
+    border-color: rgba(122, 173, 232, 0.25);
+    transform: rotate(180deg);
 }
 
 /* ==================== 空狀態 ==================== */
@@ -116,126 +111,159 @@
 .history__empty-icon {
     font-size: 3rem;
     margin-bottom: var(--space-md);
+    opacity: 0.4;
 }
 
 .history__empty-hint {
     font-size: var(--font-size-sm);
-    color: var(--color-text-tertiary, var(--color-text-secondary));
+    color: var(--color-text-tertiary, #555);
     margin-top: var(--space-xs);
 }
 
-/* ==================== 詳情 ==================== */
+/* ==================== 詳情視圖 ==================== */
 
-.history-detail__meta {
+.hd-meta {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: var(--space-sm);
     margin-bottom: var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.history-detail__question {
-    font-size: var(--font-size-lg);
+.hd-question {
+    font-size: var(--font-size-base);
     color: var(--color-text-primary);
     font-weight: var(--font-weight-medium);
+    padding: var(--space-sm) var(--space-md);
+    background: rgba(212, 175, 55, 0.07);
+    border-left: 2px solid var(--color-accent-primary);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
     margin-bottom: var(--space-lg);
 }
 
-.history-detail__runes {
+/* 牌陣符文區 */
+.hd-runes {
     display: flex;
+    gap: var(--space-sm);
+    justify-content: center;
     flex-wrap: wrap;
-    gap: var(--space-md);
     margin-bottom: var(--space-lg);
+    padding: var(--space-lg) 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.history-detail-rune {
+/* 四石陣方位布局 */
+.hd-runes--four {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    grid-template-rows: auto auto;
+    gap: var(--space-md) var(--space-sm);
+    justify-content: center;
+}
+
+.hd-rune--top    { grid-column: 2; grid-row: 1; }
+.hd-rune--left   { grid-column: 1; grid-row: 2; }
+.hd-rune--center { grid-column: 2; grid-row: 2; }
+.hd-rune--right  { grid-column: 3; grid-row: 2; }
+
+.hd-rune {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-xs);
-    min-width: 96px;
-    padding: var(--space-md);
-    background: var(--color-bg-tertiary);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-lg);
+    gap: 5px;
 }
 
-.history-detail-rune__symbol {
-    font-size: 2.2rem;
+/* 符文卡 */
+.hd-rune__card {
+    width: 64px;
+    height: 64px;
+    background: rgba(10, 12, 24, 0.9);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.hd-rune__card::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.hd-rune__sym {
+    font-size: 2rem;
     color: var(--color-accent-primary);
     line-height: 1;
+    display: block;
 }
 
-.history-detail-rune__pos {
-    font-size: var(--font-size-sm);
+.hd-rune__sym--rev {
+    transform: rotate(180deg);
+    color: #7aade8;
+}
+
+.hd-rune__pos {
+    font-size: 10px;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-accent-primary);
-    font-weight: var(--font-weight-bold);
+    text-align: center;
+    opacity: 0.85;
 }
 
-.history-detail-rune__name {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-primary);
-}
-
-.history-detail-rune__ori {
-    font-size: var(--font-size-xs);
+.hd-rune__name {
+    font-size: 11px;
     color: var(--color-text-secondary);
+    text-align: center;
 }
 
-.history-detail__interpretation {
-    padding: var(--space-lg);
-    background: var(--color-bg-tertiary);
+/* 解讀區塊 */
+.hd-interp {
+    background: #1e1e1ecc;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    max-height: 45vh;
+    overflow-y: auto;
 }
 
-/* 可收合區塊（問題為標題，點擊收合牌陣與解讀） */
-.history-detail__section {
-    margin-top: var(--space-md);
-}
-
-.history-detail__summary {
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
-    padding: var(--space-sm) 0;
-    margin-bottom: var(--space-md);
-    transition: color var(--duration-fast) var(--easing-ease);
-}
-
-.history-detail__summary::-webkit-details-marker { display: none; }
-
-.history-detail__summary::before {
-    content: '▾ ';
-    color: var(--color-accent-primary);
-}
-
-.history-detail__section:not([open]) .history-detail__summary::before {
-    content: '▸ ';
-}
-
-.history-detail__summary:hover {
-    color: var(--color-accent-primary);
-}
-
-.history-detail__empty-runes {
+.hd-empty {
     text-align: center;
     color: var(--color-text-secondary);
-    padding: var(--space-2xl) var(--space-lg);
+    padding: var(--space-lg);
     font-size: var(--font-size-sm);
 }
 
 /* ==================== 響應式 ==================== */
 
 @media (max-width: 768px) {
-    .history-detail__runes {
-        gap: var(--space-sm);
+    .history__item {
+        gap: var(--space-md);
+        padding: var(--space-sm) var(--space-md);
     }
 
-    .history-detail-rune {
-        min-width: 80px;
-        padding: var(--space-sm);
+    .history-rune {
+        width: 32px;
+        height: 32px;
+        font-size: 1.1rem;
+    }
+
+    .hd-runes--four {
+        grid-template-columns: repeat(3, 60px);
+    }
+
+    .hd-rune__card {
+        width: 56px;
+        height: 56px;
+    }
+
+    .hd-interp {
+        max-height: 40vh;
     }
 }

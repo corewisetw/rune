@@ -170,12 +170,22 @@ class DivinationSession {
             prompt += `含義：${rune.getShortInterpretation()}\n\n`;
         });
         
-        prompt += `請根據以上資訊，提供一個整體的、有洞察力的解讀。解讀應該：\n`;
-        prompt += `1. 連貫地解釋各個符石之間的關係\n`;
-        prompt += `2. 針對問題類別提供具體建議\n`;
-        prompt += `3. 語氣溫暖、鼓勵，同時保持專業\n`;
-        prompt += `4. 長度約300-500字\n`;
-        
+        prompt += `請依以下格式輸出解讀，調子溫暖、有洞察力，總長 300-500 字：
+`;
+        prompt += `每段用 HTML <p> 包裹，不要額外標題。
+`;
+        prompt += `順序：
+`;
+        prompt += `1. <p><strong>過去影響</strong>——[符石名] - [正/逆位]：[解讀]</p>
+`;
+        prompt += `2. <p><strong>當下狀況</strong>——[符石名] - [正/逆位]：[解讀]</p>
+`;
+        prompt += `3. <p><strong>未來趨勢</strong>——[符石名] - [正/逆位]：[解讀]</p>
+`;
+        prompt += `4. <p><strong>總體建議</strong>——[符石名] - [正/逆位]：[綜合建議]</p>
+`;
+        prompt += `5. <p><strong>建議與行動</strong><br>[具體可操作的建議]</p>
+`;
         return prompt;
     }
 

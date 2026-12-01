@@ -1,7 +1,8 @@
 async (page) => {
+    const PORT = 'http://localhost:8000'; // ← 改成你的 worktree port
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
-    await page.goto('http://localhost:8000/', { waitUntil: 'networkidle' });
+    await page.goto(PORT + '/', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1500);
 
     const info = await page.evaluate(() => {
@@ -26,8 +27,7 @@ async (page) => {
             };
         });
     });
-    
-    // Also check theme
+
     const theme = await page.evaluate(() => ({
         bodyClass: document.body.className,
         storedTheme: localStorage.getItem('rune_theme'),

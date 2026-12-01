@@ -1,7 +1,8 @@
 async (page) => {
+    const PORT = 'http://localhost:8003'; // ← 歷史腳本（fix-ui-polish worktree），改成你的 port
+    const SHOT = 'D:/HAN/web/rune-divination.wt/fix-ui-polish/tests/shots/'; // ← 改成你的截圖目錄
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
-    const BASE = 'D:/HAN/web/rune-divination.wt/fix-ui-polish/tests/shots/';
     const results = [];
 
     await page.goto('http://localhost:8003/', { waitUntil: 'networkidle' });

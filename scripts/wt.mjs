@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const MAIN = process.cwd();
-const WT_ROOT = path.resolve(MAIN, '..', 'rune-divination.wt');
+const WT_ROOT = path.join(MAIN, '.wt');
 const REG = path.join(MAIN, '.worktrees.json');
 const BASE_PORT = 8001;
 const TYPES = ['feat', 'fix', 'refactor', 'docs', 'chore', 'test'];

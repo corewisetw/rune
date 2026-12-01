@@ -10,12 +10,12 @@
     top: 0;
     left: 0;
     right: 0;
-    background: var(--color-bg-secondary);
-    border-bottom: 1px solid var(--color-border-light);
+    background: rgba(5, 2, 15, 0.35);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     padding: var(--space-md) 0;
     z-index: var(--z-index-fixed);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
 }
 
 .navbar__content {
@@ -23,19 +23,24 @@
     margin: 0 auto;
     padding: 0 var(--space-lg);
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
+    position: relative;        /* btn-back 絕對定位的參考元 */
+}
+
+/* Desktop：home 固定左側，feature 按鈕居中，左右平衡 */
+@media (min-width: 769px) {
+    .btn-back[style*="block"] {
+        display: flex !important;
+        position: absolute;
+        left: var(--space-lg);
+    }
 }
 
 /* ==================== Logo ==================== */
 
 .navbar__logo {
-    font-size: var(--font-size-2xl);
-    font-weight: var(--font-weight-bold);
-    background: linear-gradient(135deg, var(--color-accent-primary), var(--color-accent-secondary));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    display: none;
 }
 
 /* ==================== 導航圖標組 ==================== */
@@ -150,9 +155,78 @@
     color: var(--color-accent-primary);
 }
 
+/* ==================== 桌面版導航連結 ==================== */
+
+.navbar__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.navbar__nav-btn {
+    padding: 0.3rem var(--space-md);
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    font-family: var(--font-family-base);
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--easing-ease);
+    white-space: nowrap;
+    line-height: 1.5;
+}
+
+.navbar__nav-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-text-primary);
+}
+
+/* 「開始占卜」 — 外框色獨立於文字強調色 */
+.navbar__nav-btn--start {
+    border-color: var(--color-border-accent);
+    color: var(--color-accent-primary);
+}
+
+.navbar__nav-btn--start:hover {
+    background: var(--color-accent-primary);
+    border-color: var(--color-accent-primary);
+    color: #000;
+}
+
+/* 「占卜紀錄」「盧恩符石圖鑑」— 有色 + 白邊 */
+.navbar__nav-btn--feature {
+    border-color: rgba(255, 255, 255, 0.55);
+    color: var(--color-accent-secondary);
+    background: rgba(212, 175, 55, 0.08);
+}
+
+.navbar__nav-btn--feature:hover {
+    background: rgba(212, 175, 55, 0.18);
+    border-color: rgba(255, 255, 255, 0.85);
+    color: var(--color-accent-light);
+}
+
+/* 首頁時隱藏（由 JS 切換） */
+.navbar__nav-btn--hidden {
+    display: none !important;
+}
+
 /* ==================== 響應式 ==================== */
 
+/* 桌面：顯示 nav buttons，隱藏漢堡 */
+@media (min-width: 769px) {
+    #menuBtn {
+        display: none;
+    }
+}
+
+/* 手機：隱藏 nav buttons，顯示漢堡 */
 @media (max-width: 768px) {
+    .navbar__nav {
+        display: none;
+    }
     .navbar__logo {
         font-size: var(--font-size-xl);
     }

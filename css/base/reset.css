@@ -20,6 +20,8 @@ html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* canvas 起動前的很暗預設底 */
+    background-color: #0a0f1e;
 }
 
 body {
@@ -28,11 +30,10 @@ body {
     font-weight: var(--font-weight-normal);
     line-height: var(--line-height-normal);
     color: var(--color-text-primary);
-    background-color: #0a0f1e; /* 強制深色：CSS 變數有時不解析 */
-    background: var(--color-bg-primary, #0a0f1e);
+    /* 透明：讓 z-index:-1 的 FloatingRunesCanvas 顯示出來 */
+    background: transparent;
     overflow-x: hidden;
-    transition: background var(--duration-normal) var(--easing-ease),
-                color var(--duration-normal) var(--easing-ease);
+    transition: color var(--duration-normal) var(--easing-ease);
 }
 
 /* ==================== 標題 ==================== */

@@ -224,6 +224,10 @@ class RuneDivinationApp {
             });
         });
 
+        // 桌面版 navbar 導航按鈕（navStartBtn 已移除）
+        document.getElementById('navHistoryBtn')?.addEventListener('click', () => this.openHistory());
+        document.getElementById('navIntroBtn')?.addEventListener('click', () => this.openRuneLibrary());
+
         // 符石含義 modal 的左右輪詢切換鈕
         document.getElementById('runeMeaningPrev')?.addEventListener('click', () => this.navigateRuneMeaning(-1));
         document.getElementById('runeMeaningNext')?.addEventListener('click', () => this.navigateRuneMeaning(1));
@@ -339,7 +343,7 @@ class RuneDivinationApp {
         `;
 
         this.libraryDrawer.showDetail(html, {
-            backLabel: '← 返回圖鑑',
+            backLabel: '← 返回',
             subtitle: `${rune.name}（${rune.chineseName}） · ${this.currentRuneIndex + 1}/${total}`,
             counter: `${this.currentRuneIndex + 1} / ${total}`
         });
@@ -398,81 +402,86 @@ class RuneDivinationApp {
         // 清除按鈕
         const actions = document.createElement('div');
         actions.className = 'history__actions';
-        actions.innerHTML = `<button class="history__clear" id="historyClear">🗑️ 清除全部紀錄</button>`;
+        actions.innerHTML = `<button class="history__clear" id="historyClear">清除紀錄</button>`;
         list.appendChild(actions);
 
         records.forEach(record => {
-            const typeName = DIVINATION_TYPES[record.type]?.name || record.type;
-            const cat = CATEGORIES[record.category];
             const runesHtml = (record.selectedRunes || [])
-                .map(r => `<span class="history-rune" title="${r.name} · ${r.isReversed ? '逆位' : '正位'}" style="${r.isReversed ? 'transform:rotate(180deg)' : ''}">${r.symbol}</span>`)
+                .map(r => `<span class="history-rune${r.isReversed ? ' history-rune--rev' : ''}" title="${r.name} · ${r.isReversed ? '逆位' : '正位'}">${r.symbol}</span>`)
                 .join('');
             const item = document.createElement('div');
             item.className = 'history__item';
             item.innerHTML = `
-                <div class="history__item-head">
-                    <span class="history__badge">${typeName}</span>
-                    ${cat ? `<span class="history__cat">${cat.icon} ${cat.name}</span>` : ''}
-                    <span class="history__time">${this._formatTime(record.timestamp)}</span>
-                </div>
-                <div class="history__question">${record.question ? record.question : '未提出問題，直接占卜'}</div>
                 <div class="history__runes">${runesHtml}</div>
+                <span class="history__time">${this._formatTime(record.timestamp)}</span>
             `;
             item.addEventListener('click', () => this.showHistoryDetail(record));
             list.appendChild(item);
         });
 
-        document.getElementById('historyClear')?.addEventListener('click', () => this.clearHistory());
+        const clearBtn = document.getElementById('historyClear');
+        if (clearBtn) {
+            let pending = false, timer = null;
+            clearBtn.addEventListener('click', () => {
+                if (!pending) {
+                    pending = true;
+                    clearBtn.textContent = '確定清除？';
+                    clearBtn.classList.add('history__clear--pending');
+                    timer = setTimeout(() => {
+                        pending = false;
+                        clearBtn.textContent = '清除紀錄';
+                        clearBtn.classList.remove('history__clear--pending');
+                    }, 3000);
+                } else {
+                    clearTimeout(timer);
+                    this.clearHistory();
+                }
+            });
+        }
     }
 
     /**
      * 顯示單筆紀錄詳情
      */
     showHistoryDetail(record) {
-        const typeName = DIVINATION_TYPES[record.type]?.name || record.type;
-        const cat = CATEGORIES[record.category];
-        const isFour = record.type === 'four-runes';
         const posMeanings = POSITION_MEANINGS;
-        const runesHtml = isFour
-            ? (record.selectedRunes || []).map(r => `
-            <div class="result-rune result-rune--position-${r.position}">
-                <div class="result-rune-card">
-                    <div class="result-rune-card__symbol" style="transform: rotate(${r.isReversed ? 180 : 0}deg)">${r.symbol}</div>
-                    <div class="result-rune-card__name">${r.name}</div>
-                </div>
-                <div class="result-rune__position">${posMeanings[r.position] || r.position || ''}</div>
-                <div class="result-rune__meaning">${r.chineseName} - ${r.isReversed ? '逆位' : '正位'}</div>
-            </div>
-        `).join('')
-            : (record.selectedRunes || []).map(r => `
-            <div class="history-detail-rune">
-                <div class="history-detail-rune__symbol" style="${r.isReversed ? 'transform:rotate(180deg)' : ''}">${r.symbol}</div>
-                <div class="history-detail-rune__pos">${r.position || ''}</div>
-                <div class="history-detail-rune__name">${r.name}（${r.chineseName}）</div>
-                <div class="history-detail-rune__ori">${r.isReversed ? '逆位' : '正位'}</div>
-            </div>
-        `).join('');
+
+        const isFour = record.type === 'four-runes';
+
+        const runesHtml = (record.selectedRunes || []).map(r => {
+            const posLabel = posMeanings[r.position] || r.position || '';
+            const posClass = isFour && r.position ? ` hd-rune--${r.position}` : '';
+            // Wyrd 空白符石只顯示「空白」
+            const displayName = r.name === 'Wyrd' ? '空白' : r.chineseName;
+            return `
+                <div class="hd-rune${posClass}">
+                    <div class="hd-rune__card">
+                        <span class="hd-rune__sym${r.isReversed ? ' hd-rune__sym--rev' : ''}">${r.symbol}</span>
+                    </div>
+                    ${posLabel ? `<div class="hd-rune__pos">${posLabel}</div>` : ''}
+                    <div class="hd-rune__name">${displayName}</div>
+                </div>`;
+        }).join('');
 
         const hasRunes = (record.selectedRunes || []).length > 0;
-        const runesBlock = hasRunes
-            ? `<div class="history-detail__runes${isFour ? ' selected-runes--four-spread' : ''}">${runesHtml}</div>`
-            : `<div class="history-detail__empty-runes">（此筆為舊紀錄，無牌陣資料）</div>`;
+        const runesClass = isFour ? 'hd-runes hd-runes--four' : 'hd-runes';
 
         const html = `
-            <div class="history-detail__meta">
-                <span class="history__badge">${typeName}</span>
-                ${cat ? `<span class="history__cat">${cat.icon} ${cat.name}</span>` : ''}
+            <div class="hd-meta">
                 <span class="history__time">${this._formatTime(record.timestamp)}</span>
             </div>
-            <details class="history-detail__section" open>
-                <summary class="history-detail__summary">問題：${record.question ? record.question : '未提出問題，直接占卜'}</summary>
-                ${runesBlock}
-                <div class="interpretation__content history-detail__interpretation">${record.interpretation || '（無解讀內容）'}</div>
-            </details>
+            ${record.question ? `<div class="hd-question">${record.question}</div>` : ''}
+            ${hasRunes
+                ? `<div class="${runesClass}">${runesHtml}</div>`
+                : `<div class="hd-empty">（此筆為舊紀錄，無牌陣資料）</div>`
+            }
+            <div class="hd-interp">
+                <div class="interpretation__content">${record.interpretation || '（無解讀內容）'}</div>
+            </div>
         `;
 
         this.historyDrawer.showDetail(html, {
-            backLabel: '← 返回紀錄',
+            backLabel: '← 返回',
             subtitle: '單筆紀錄詳情'
         });
     }
@@ -481,7 +490,6 @@ class RuneDivinationApp {
      * 清除所有紀錄
      */
     clearHistory() {
-        if (!confirm('確定要清除所有占卜紀錄嗎？此操作無法復原。')) return;
         this.cache.clear();
         this.renderHistoryList();
         this.historyDrawer.showList();
@@ -900,74 +908,40 @@ class RuneDivinationApp {
     /**
      * 分享結果
      */
-    shareResult() {
-        if (!this.currentSession) return; // 防禦：currentSession 不存在
-        const question = this.currentSession.question || '直接占卜';
-        const shareText = `我在盧恩符石占卜網站進行了占卜！\n問題：${question}\n結果非常準確，你也來試試吧！`;
-        
-        if (navigator.share) {
-            navigator.share({
-                title: '盧恩符石占卜結果',
-                text: shareText,
-                url: window.location.href
-            }).catch(err => console.log('分享取消', err));
-        } else {
-            // 備用：複製到剪貼簿
-            navigator.clipboard.writeText(shareText + '\n' + window.location.href)
-                .then(() => this.ui.showToast('結果已複製到剪貼簿！'))
-                .catch(() => this.ui.showToast('複製失敗，請手動複製網址'));
+    async shareResult() {
+        if (!this.currentSession) return;
+
+        const shareBtn = document.getElementById('shareBtn');
+        const orig = shareBtn?.textContent;
+        if (shareBtn) { shareBtn.textContent = '截圖中...'; shareBtn.disabled = true; }
+
+        try {
+            const target = document.getElementById('resultPage');
+            const canvas = await html2canvas(target, {
+                backgroundColor: '#0a0a0f',
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                ignoreElements: el => el.id === 'shareBtn' || el.id === 'newDivinationBtn'
+            });
+            canvas.toBlob(async (blob) => {
+                const file = new File([blob], 'rune-divination.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: '盧恩符石占卜結果' });
+                } else {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = 'rune-divination.png'; a.click();
+                    URL.revokeObjectURL(url);
+                    this.ui.showToast('占卜結果圖片已下載！');
+                }
+            }, 'image/png');
+        } catch (err) {
+            console.error('截圖失敗', err);
+            this.ui.showToast('截圖失敗，請手動截圖');
+        } finally {
+            if (shareBtn) { shareBtn.textContent = orig; shareBtn.disabled = false; }
         }
-    }
-
-    /**
-     * 開啟側邊選單
-     */
-    openSideMenu() {
-        document.getElementById('sideMenu')?.classList.add('side-menu--active');
-    }
-
-    /**
-     * 關閉側邊選單
-     */
-    closeSideMenu() {
-        document.getElementById('sideMenu')?.classList.remove('side-menu--active');
-    }
-
-    /**
-     * 重置應用
-     */
-    reset() {
-        // 清除進行中的翻牌計時器（防止翻牌動畫污染新頁面）
-        this._flipTimerIds.forEach(id => clearTimeout(id));
-        this._flipTimerIds = [];
-        this._isShuffling = false;
-        this._isInterpreting = false;
-
-        this.currentSession = null;
-        sessionStorage.removeItem('rune_last_result');
-        this.ui.showPage('homepage');
-
-        // 重置表單（帶 null 保護）
-        const questionInput = document.getElementById('questionInput');
-        const skipQuestion = document.getElementById('skipQuestion');
-        if (questionInput) { questionInput.value = ''; questionInput.disabled = false; }
-        if (skipQuestion) skipQuestion.checked = false;
-        
-        // 重置類別為第一個
-        document.querySelectorAll('[data-category]').forEach((btn, index) => {
-            if (index === 0) {
-                btn.classList.add('form-tab--active');
-            } else {
-                btn.classList.remove('form-tab--active');
-            }
-        });
-    }
-
-    /**
-     * 獲取快取統計
-     */
-    getCacheStats() {
-        return this.cache.getStats();
     }
 }
 
@@ -975,10 +949,9 @@ class RuneDivinationApp {
 let app;
 document.addEventListener('DOMContentLoaded', () => {
     app = new RuneDivinationApp();
-    
+
     // 將 app 暴露到全局（方便調試）
     window.RuneApp = app;
-    
+
     console.log('💡 提示：你可以在控制台使用 window.RuneApp 訪問應用實例');
-    console.log('例如：RuneApp.getCacheStats() 查看快取統計');
 });

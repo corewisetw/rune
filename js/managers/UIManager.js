@@ -55,7 +55,8 @@ class UIManager {
             
             // 按鈕
             newDivinationBtn: document.getElementById('newDivinationBtn'),
-            shareBtn: document.getElementById('shareBtn')
+            shareBtn: document.getElementById('shareBtn'),
+            navStartBtn: null  // 已移除「開始占卜」navbar 按鈕
         };
     }
 
@@ -68,10 +69,21 @@ class UIManager {
         this.elements.drawPage.style.display = 'none';
         this.elements.resultPage.style.display = 'none';
         
-        // 顯示指定頁面
+        // 顯示指定頁面（結果頁加淡入動畫）
         const pageElement = this.elements[pageName];
         if (pageElement) {
-            pageElement.style.display = 'block';
+            if (pageName === 'resultPage') {
+                pageElement.style.opacity = '0';
+                pageElement.style.display = 'block';
+                pageElement.style.transition = 'opacity 0.6s ease';
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    pageElement.style.opacity = '1';
+                }));
+            } else {
+                pageElement.style.transition = '';
+                pageElement.style.opacity = '';
+                pageElement.style.display = 'block';
+            }
             this.currentPage = pageName;
         }
         
@@ -83,8 +95,12 @@ class UIManager {
      * 更新返回按鈕顯示
      */
     updateBackButton() {
-        const shouldShow = this.currentPage !== 'homepage';
-        this.elements.backBtn.style.display = shouldShow ? 'block' : 'none';
+        const isHome = this.currentPage === 'homepage';
+        if (this.elements.backBtn) {
+            this.elements.backBtn.style.display = isHome ? 'none' : 'block';
+        }
+        // 桌面 navbar「開始占卜」首頁時隱藏
+        // navStartBtn 已移除，不需更新
     }
 
     /**
@@ -106,9 +122,13 @@ class UIManager {
     showResultPage(session) {
         this.showPage('resultPage');
         
-        // 顯示問題
-        const questionText = session.question || '未提出問題，直接占卜';
-        this.elements.resultQuestion.textContent = `問題：${questionText}`;
+        // 顯示問題（空白則隱藏）
+        if (session.question && session.question.trim()) {
+            this.elements.resultQuestion.textContent = `問題：${session.question}`;
+            this.elements.resultQuestion.style.display = '';
+        } else {
+            this.elements.resultQuestion.style.display = 'none';
+        }
         
         // 判斷是否為 4 張卡片佈局
         const isFourSpread = session.type === 'four-runes';
@@ -227,6 +247,8 @@ class UIManager {
         // RuneCardRenderer 畫花邊符石卡（canvas）
         const card = document.createElement('div');
         card.className = 'result-rune-card';
+        // 逆位加橘紅光環，與正位金色光環區分
+        if (rune.isReversed) card.classList.add('result-rune-card--reversed');
         const canvas = document.createElement('canvas');
         // canvas 解析度依螢幕縮放（配合 CSS clamp(90px,15vw,200px)×1.5）
         const _cw = Math.round(Math.min(Math.max(90, window.innerWidth * 0.15), 200));
@@ -257,6 +279,14 @@ class UIManager {
             <div class="result-rune__meaning">${rune.chineseName} - ${rune.getOrientationText()}</div>
         `;
         while (info.firstChild) runeDiv.appendChild(info.firstChild);
+
+        // 頂部符石加連接小點，視覺連結下方三張
+        if (isFourSpread && rune.position === 'top') {
+            const dot = document.createElement('div');
+            dot.className = 'result-spread__connector-dot';
+            dot.textContent = '✦ ✦ ✦';
+            runeDiv.appendChild(dot);
+        }
 
         return runeDiv;
     }

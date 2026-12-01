@@ -35,3 +35,6 @@ Thumbs.db
 
 # worktree 本地登記（各機器不同）
 .worktrees.json
+
+# worktree 工作目錄（收在專案內，不追蹤內容）
+.wt/

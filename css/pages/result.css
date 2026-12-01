@@ -6,7 +6,7 @@
 
 .result-page {
     min-height: calc(100vh - 70px);
-    padding: var(--space-xl) var(--space-lg);
+    padding: 0;              /* padding 由內層 content-wrapper 統一控制，避免雙重縮排 */
     max-width: 900px;
     margin: 0 auto;
 }
@@ -29,11 +29,15 @@
 
 /* ==================== 選中的符石展示 ==================== */
 
+.result-page__body {
+    width: 100%;
+}
+
 .selected-runes {
     display: flex;
     justify-content: center;
     gap: var(--space-xl);
-    margin: var(--space-3xl) 0;
+    margin: var(--space-xl) 0;
     flex-wrap: wrap;
 }
 
@@ -93,19 +97,40 @@
 }
 
 .result-rune__meaning {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    max-width: 150px;
+    color: rgba(212, 175, 55, 0.78);  /* 枔金色，較位置標簽稍淡 */
+    font-size: var(--font-size-base); /* sm 升到 base */
+    font-weight: var(--font-weight-medium);
+    max-width: 160px;
+}
+
+/* 頂部符石连接小點 */
+.result-spread__connector-dot {
+    color: var(--color-accent-primary);
+    opacity: 0.45;
+    font-size: 0.6rem;
+    text-align: center;
+    padding-top: 4px;
+    letter-spacing: 0.4em;
+    pointer-events: none;
 }
 
 /* ==================== AI 解讀區塊 ==================== */
 
 .interpretation {
-    background: var(--color-bg-tertiary);
-    border: 1px solid var(--color-border-light);
+    background: #1e1e1ecc;
+    border: 1px solid #fffff770;
     border-radius: var(--radius-xl);
     padding: var(--space-xl);
     margin: var(--space-xl) 0;
+    min-height: 160px;
+}
+
+/* Mobile/Tablet: AI 區塊有最大高度，內容可滾動 */
+@media (max-width: 1023px) {
+    .interpretation {
+        max-height: 55vh;
+        overflow-y: auto;
+    }
 }
 
 .interpretation__header {
@@ -172,21 +197,52 @@
     display: flex;
     gap: var(--space-md);
     justify-content: center;
-    margin-top: var(--space-xl);
+    margin: var(--space-lg) auto 0;
     flex-wrap: wrap;
+    padding-bottom: var(--space-lg);
+}
+
+/* 行動按鈕縮小 */
+.result-actions .btn {
+    padding: 0.45rem var(--space-lg);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
 }
 
 /* ==================== 響應式 ==================== */
 
-/* Desktop: 卡片放大、版型展開 */
+/* Desktop: 左牌陣右解讀双欄版，讓解讀在首屏可見 */
 @media (min-width: 1024px) {
-    .selected-runes--four-spread {
-        max-width: 980px;
-        gap: var(--space-2xl);
+    .result-page {
+        max-width: 1200px;
     }
 
-    .result-page {
-        max-width: 1100px;
+    .result-page__body {
+        display: grid;
+        grid-template-columns: minmax(300px, 440px) 1fr;
+        gap: var(--space-2xl);
+        align-items: start;
+    }
+
+    .selected-runes--four-spread {
+        max-width: 440px;
+        margin: var(--space-lg) auto;
+        gap: var(--space-md);
+        overflow: hidden;    /* 防止卡片溢出左欄 */
+    }
+
+    /* desktop 四宮格：卡片寬度依欄寬計算 (440px - 2×16px) / 3 ≈ 136px 每格 */
+    .selected-runes--four-spread .result-rune-card {
+        width: clamp(80px, 9.5vw, 125px);
+        height: calc(clamp(80px, 9.5vw, 125px) * 1.5);
+    }
+
+    .interpretation {
+        margin: var(--space-lg) 0 0 0;
+        position: sticky;
+        top: 80px;   /* 紺 navbar 高度 */
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
     }
 }
 

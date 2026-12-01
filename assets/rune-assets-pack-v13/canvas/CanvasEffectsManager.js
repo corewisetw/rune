@@ -96,6 +96,8 @@ class CanvasEffectsManager {
     if (this._clickHandler) document.removeEventListener('click', this._clickHandler);
     this._clickHandler = (e) => {
       if (!this.clickEnabled) return;
+      // Modal 開著時不觸發 click 特效，避免漸入 drawer/modal 上方
+      if (document.querySelector('.modal--active, .side-menu--active')) return;
       if (!selector || e.target.closest(selector)) this.triggerClick(e.clientX, e.clientY);
     };
     document.addEventListener('click', this._clickHandler);
