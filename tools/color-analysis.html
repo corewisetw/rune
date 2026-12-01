@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RuneCast 配色分析 × 編輯器</title>
+<style>
+/* ═══════ RESET ═══════ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#d4af37;--gold2:#f4d03f;--font:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft JhengHei',sans-serif}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);display:flex;flex-direction:column;background:#0d0d0d;color:#ddd}
+
+/* ═══════ HEADER ═══════ */
+.hd{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 18px;background:#111;border-bottom:1px solid #232323;flex-shrink:0;gap:12px
+}
+.hd__title{font-size:14px;font-weight:700;color:var(--gold);white-space:nowrap}
+.hd__sub{font-size:11px;color:#444;margin-left:8px}
+.hd__right{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+
+.th-pill{display:flex;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;overflow:hidden;flex-shrink:0}
+.th-btn{
+  padding:5px 13px;border:none;background:transparent;color:#555;
+  font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer;transition:.15s;white-space:nowrap
+}
+.th-btn.on{background:var(--gold);color:#000}
+
+.hbtn{
+  padding:5px 13px;border-radius:6px;border:none;cursor:pointer;
+  font-size:11px;font-weight:700;font-family:var(--font);transition:.15s;white-space:nowrap
+}
+.hbtn--ghost{background:transparent;border:1px solid #333;color:#888}
+.hbtn--ghost:hover{background:#222;color:#eee}
+.hbtn--gold{background:var(--gold);color:#000}
+.hbtn--gold:hover{background:var(--gold2)}
+.hbtn--ai{background:#1e1535;border:1px solid #5a3fc0;color:#9a80f0}
+.hbtn--ai:hover{background:#2a1f45;color:#bbaaf8}
+
+/* ═══════ LAYOUT ═══════ */
+.layout{display:grid;grid-template-columns:390px 1fr;flex:1;min-height:0;overflow:hidden}
+
+/* ═══════ EDITOR (LEFT, DARK) ═══════ */
+.ed{background:#0d0d0d;border-right:1px solid #1c1c1c;overflow-y:auto;flex-shrink:0}
+.ed::-webkit-scrollbar{width:4px}.ed::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:2px}
+
+.grp{padding:11px 13px;border-bottom:1px solid #161616}
+.grp__ttl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#484848;margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid #1e1e1e}
+.row{display:flex;align-items:center;gap:7px;padding:4px 0}
+.row__swatch{width:32px;height:32px;border-radius:6px;border:1.5px solid rgba(255,255,255,.1);flex-shrink:0;cursor:pointer;transition:transform .1s}
+.row__swatch:hover{transform:scale(1.1);border-color:rgba(255,255,255,.3)}
+.row__cp{display:none}
+.row__info{flex:1;min-width:0}
+.row__label{font-size:10px;color:var(--gold);font-family:monospace;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row__desc{font-size:9.5px;color:#484848;margin-top:1px}
+.row__hex{width:70px;padding:4px 6px;background:#181818;border:1px solid #2a2a2a;border-radius:5px;color:#bbb;font-size:10px;font-family:monospace;text-align:center;transition:.15s}
+.row__hex:focus{outline:none;border-color:var(--gold);color:#fff}
+.row__hex.ok{border-color:#4caf50}.row__hex.err{border-color:#e53935}
+.row__al{font-size:9px;color:#484848;flex-shrink:0}
+.row__alpha{width:42px;padding:4px 5px;background:#181818;border:1px solid #2a2a2a;border-radius:5px;color:#bbb;font-size:10px;text-align:center;font-family:monospace}
+.row__alpha:focus{outline:none;border-color:var(--gold)}
+
+/* ═══════ ANALYSIS (RIGHT, WHITE BG) ═══════ */
+.an{background:#fff;color:#1a1a1a;overflow-y:auto;display:flex;flex-direction:column}
+.an::-webkit-scrollbar{width:6px}.an::-webkit-scrollbar-thumb{background:#d8d8d8;border-radius:3px}
+
+/* tabs */
+.an-tabs{display:flex;border-bottom:2px solid #ebebeb;background:#fff;flex-shrink:0;position:sticky;top:0;z-index:10;padding:0 20px;gap:1px;overflow-x:auto}
+.an-tab{padding:11px 15px;border:none;background:transparent;color:#aaa;font-size:11.5px;font-weight:700;font-family:var(--font);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:.15s}
+.an-tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.an-tab:hover:not(.on){color:#666}
+
+.an-panel{display:none;padding:22px 22px 48px;flex-direction:column;gap:26px}
+.an-panel.on{display:flex}
+
+/* section heading */
+.sec-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#aaa;border-bottom:1.5px solid #ebebeb;padding-bottom:8px;margin-bottom:14px;display:flex;align-items:center;gap:5px}
+.sec-title em{color:var(--gold);font-style:normal;font-size:14px}
+
+/* ── COLOR CARDS ── */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.cc{border:1.5px solid #ebebeb;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.cc:hover{border-color:var(--gold);box-shadow:0 2px 10px rgba(212,175,55,.18);transform:translateY(-1px)}
+.cc__swatch{height:60px;position:relative}
+.cc__badge{position:absolute;bottom:5px;left:7px;font-size:9.5px;padding:2px 7px;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font-family:monospace;backdrop-filter:blur(4px)}
+.cc__body{padding:8px 10px;background:#fff}
+.cc__var{font-size:9.5px;color:#888;font-family:monospace;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:1px}
+.cc__desc{font-size:11px;color:#333;line-height:1.4}
+.cc__meta{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+.cb{display:inline-flex;align-items:center;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:700}
+.cb--aaa{background:#e8f5e9;color:#2e7d32}.cb--aa{background:#e3f2fd;color:#1565c0}.cb--fail{background:#ffebee;color:#c62828}
+
+/* ── BUTTON CARDS ── */
+.btn-card{background:#fff;border:1.5px solid #ebebeb;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.btn-card__hd{padding:11px 15px;border-bottom:1px solid #f0f0f0;display:flex;align-items:baseline;gap:8px}
+.btn-card__title{font-size:12px;font-weight:700;color:#222}
+.btn-card__cls{font-size:10px;color:#aaa;font-family:monospace}
+/* dark strip for realistic preview */
+.btn-card__preview{
+  padding:18px 16px;
+  background:linear-gradient(135deg, var(--pv-bg2,#1a1a1a) 0%, var(--pv-bg1,#0a0a0a) 100%);
+  display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap
+}
+.btn-state{display:flex;flex-direction:column;align-items:center;gap:5px}
+.btn-state__label{font-size:9px;color:#888;font-family:monospace}
+.btn-card__vals{padding:10px 15px;font-size:10.5px;font-family:monospace;color:#666;line-height:1.8;border-top:1px solid #f5f5f5;background:#fafafa}
+.btn-card__vals b{color:#333;font-weight:700}
+.btn-card__vals .chip{display:inline-block;padding:0 5px;border-radius:3px;font-size:10px}
+
+/* preview buttons — use --pv-* vars set on .an */
+.pv{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 18px;font-size:12.5px;font-weight:600;border-radius:9999px;border:none;cursor:default;font-family:var(--font);white-space:nowrap;transition:all .3s ease}
+.pv--start{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:11px 24px;font-size:14px;font-weight:600;border-radius:9999px;border:none;cursor:default;font-family:var(--font)}
+.pv--start .sub{font-size:10.5px;font-weight:400;opacity:.88}
+
+/* normal states */
+.pv--primary{background:linear-gradient(135deg,var(--pv-acc,#d4af37),var(--pv-acc2,#f4d03f));color:var(--pv-bg1,#0a0a0a);box-shadow:0 4px 16px rgba(0,0,0,.4),0 0 18px var(--pv-glow,rgba(212,175,55,.3))}
+.pv--ghost{background:transparent;border:2px solid var(--pv-acc,#d4af37);color:var(--pv-acc,#d4af37)}
+.pv--secondary{background:var(--pv-bg3,#1e1e1e);color:var(--pv-t1,#fff);border:2px solid var(--pv-bord1,#333)}
+.pv--text{background:transparent;color:var(--pv-t2,#b0b0b0);padding:8px 12px}
+.pv--danger{background:var(--pv-err,#d0021b);color:#fff}
+.pv--icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;background:transparent;border:none;border-radius:7px;color:var(--pv-t2,#b0b0b0);cursor:default;font-size:17px}
+
+/* hover simulated */
+.pv--primary-hov{background:linear-gradient(135deg,var(--pv-acc,#d4af37),var(--pv-acc2,#f4d03f));color:var(--pv-bg1,#0a0a0a);box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 28px var(--pv-glow,rgba(212,175,55,.4))}
+.pv--ghost-hov{background:var(--pv-acc,#d4af37);border:2px solid var(--pv-acc,#d4af37);color:var(--pv-bg1,#0a0a0a)}
+.pv--secondary-hov{background:var(--pv-hover,#2a2a2a);color:var(--pv-t1,#fff);border:2px solid var(--pv-acc,#d4af37)}
+.pv--text-hov{background:var(--pv-hover,#2a2a2a);color:var(--pv-t1,#fff);padding:8px 12px}
+.pv--danger-hov{background:#c0011a;color:#fff}
+.pv--icon-hov{background:var(--pv-hover,#2a2a2a);color:var(--pv-t1,#fff)}
+.pv--start-normal{background:linear-gradient(135deg,var(--pv-acc,#d4af37),var(--pv-acc2,#f4d03f));color:var(--pv-bg1,#0a0a0a);box-shadow:0 4px 16px rgba(0,0,0,.4),0 0 18px var(--pv-glow)}
+.pv--start-hov{background:linear-gradient(135deg,var(--pv-acc,#d4af37),var(--pv-acc2,#f4d03f));color:var(--pv-bg1,#0a0a0a);box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 28px var(--pv-glow);transform:translateY(-2px)}
+.pv--disabled{opacity:.42}
+
+/* ── CONTRAST TABLE ── */
+.ct{width:100%;border-collapse:collapse;font-size:11.5px}
+.ct th{text-align:left;padding:8px 10px;font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:#aaa;border-bottom:2px solid #ebebeb}
+.ct td{padding:8px 10px;border-bottom:1px solid #f2f2f2;color:#333;vertical-align:middle}
+.ct tr:hover td{background:#fafafa}
+.csw{width:18px;height:18px;border-radius:3px;border:1px solid #ddd;display:inline-block;vertical-align:middle;margin-right:4px;flex-shrink:0}
+.mono{font-family:monospace;font-size:10.5px;color:#666}
+
+/* ── ISSUES ── */
+.issue-list{display:flex;flex-direction:column;gap:9px}
+.iss{display:flex;gap:11px;padding:13px 15px;background:#fff;border:1.5px solid #ebebeb;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.iss__icon{font-size:17px;flex-shrink:0;margin-top:1px}
+.iss__title{font-size:12.5px;font-weight:700;color:#1a1a1a;margin-bottom:3px}
+.iss__desc{font-size:11.5px;color:#555;line-height:1.65}
+.tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{padding:1px 7px;border-radius:4px;font-size:9.5px;font-weight:700}
+.tag--warn{background:#fff8e1;color:#e65100}.tag--ok{background:#e8f5e9;color:#2e7d32}.tag--info{background:#e3f2fd;color:#1565c0}.tag--err{background:#ffebee;color:#c62828}
+
+/* ── SHOTS ── */
+.shots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.shot-card{background:#fff;border:1.5px solid #ebebeb;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.shot-card img{width:100%;display:block;border-bottom:1px solid #f0f0f0}
+.shot-card__cap{padding:8px 11px}
+.shot-card__title{font-size:11.5px;font-weight:700;color:#333;margin-bottom:1px}
+.shot-card__desc{font-size:10.5px;color:#888}
+.shots-empty{font-size:12px;color:#aaa;padding:16px;background:#fafafa;border:1px dashed #ddd;border-radius:8px;text-align:center}
+
+/* ── AI BOX ── */
+.ai-box{background:#fff;border:1.5px solid #ebebeb;border-radius:12px;overflow:hidden}
+.ai-box__hd{padding:13px 16px;background:#f8f6ff;border-bottom:1px solid #ebebeb;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ai-box__ttl{font-size:13px;font-weight:700;color:#4a3f8a}
+.ai-box__sub{font-size:10.5px;color:#888;margin-top:2px}
+.ai-box__copy{padding:7px 16px;background:#5c3fc0;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer;transition:.15s;white-space:nowrap}
+.ai-box__copy:hover{background:#6a4fd0}
+.ai-box__copy.copied{background:#43a047}
+.ai-textarea{width:100%;height:360px;padding:16px;font-family:monospace;font-size:10.5px;color:#333;background:#fff;border:none;resize:vertical;line-height:1.65;outline:none}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(8px);background:#111;border:1px solid var(--gold);color:var(--gold);padding:7px 16px;border-radius:20px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9999}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+code{font-family:monospace;font-size:.95em;background:#f0f0f0;padding:0 4px;border-radius:3px;color:#555}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="hd">
+  <div style="display:flex;align-items:baseline;gap:4px;min-width:0">
+    <span class="hd__title">🎨 RuneCast 配色分析 × 編輯器</span>
+    <span class="hd__sub">點色塊換色 · 即時預覽 · 分析報告</span>
+  </div>
+  <div class="hd__right">
+    <div class="th-pill">
+      <button class="th-btn on" id="btnDark"  onclick="switchTheme('dark')">🌑 暗色</button>
+      <button class="th-btn"    id="btnLight" onclick="switchTheme('light')">☀️ 亮色</button>
+    </div>
+    <button class="hbtn hbtn--ghost" onclick="resetDefaults()">↺ 重設</button>
+    <button class="hbtn hbtn--ghost" onclick="importJSON()">📂 匯入</button>
+    <button class="hbtn hbtn--gold"  onclick="exportJSON()">📦 匯出</button>
+    <button class="hbtn hbtn--ai"    onclick="copyForAI()">🤖 複製給 AI</button>
+  </div>
+</div>
+
+<!-- ══ BODY ══ -->
+<div class="layout">
+
+  <!-- ── LEFT: EDITOR (dark) ── -->
+  <div class="ed" id="edPanel"></div>
+
+  <!-- ── RIGHT: ANALYSIS (white) ── -->
+  <div class="an" id="anPanel">
+
+    <div class="an-tabs">
+      <button class="an-tab on" onclick="switchTab('palette')">🎨 色彩系統</button>
+      <button class="an-tab" onclick="switchTab('buttons')">🔘 按鈕狀態</button>
+      <button class="an-tab" onclick="switchTab('contrast')">📐 對比度</button>
+      <button class="an-tab" onclick="switchTab('issues')">📋 問題清單</button>
+      <button class="an-tab" onclick="switchTab('shots')">📸 截圖</button>
+      <button class="an-tab" onclick="switchTab('ai')">🤖 複製給 AI</button>
+    </div>
+
+    <!-- 色彩系統 -->
+    <div class="an-panel on" id="panel-palette">
+      <div><div class="sec-title"><em>◼</em> 背景色層</div><div class="cg" id="cg-bg"></div></div>
+      <div><div class="sec-title"><em>Aa</em> 文字色</div><div class="cg" id="cg-text"></div></div>
+      <div><div class="sec-title"><em>✦</em> 強調色（CTA 金色系）</div><div class="cg" id="cg-accent"></div></div>
+      <div><div class="sec-title"><em>─</em> 邊框 / 分隔線</div><div class="cg" id="cg-border"></div></div>
+      <div><div class="sec-title"><em>🌫</em> 特效色（RGBA）</div><div class="cg" id="cg-effect"></div></div>
+      <div><div class="sec-title"><em>🚦</em> 狀態色</div><div class="cg" id="cg-state"></div></div>
+    </div>
+
+    <!-- 按鈕狀態 -->
+    <div class="an-panel" id="panel-buttons" style="gap:12px"></div>
+
+    <!-- 對比度 -->
+    <div class="an-panel" id="panel-contrast">
+      <div>
+        <div class="sec-title"><em>🔢</em> WCAG 對比度速查</div>
+        <table class="ct"><thead><tr><th>前景色</th><th>背景色</th><th>使用場景</th><th>比值</th><th>WCAG</th></tr></thead>
+        <tbody id="ct-body"></tbody></table>
+      </div>
+    </div>
+
+    <!-- 問題清單 -->
+    <div class="an-panel" id="panel-issues">
+      <div>
+        <div class="sec-title"><em>🔍</em> 配色觀察與建議</div>
+        <div class="issue-list" id="iss-list"></div>
+      </div>
+    </div>
+
+    <!-- 截圖 -->
+    <div class="an-panel" id="panel-shots">
+      <div>
+        <div class="sec-title"><em>📸</em> 實機截圖（port 8000）</div>
+        <div class="shots-grid" id="shots-grid"></div>
+      </div>
+    </div>
+
+    <!-- AI Copy -->
+    <div class="an-panel" id="panel-ai">
+      <div>
+        <div class="sec-title"><em>🤖</em> 一鍵複製給 AI</div>
+        <div class="ai-box">
+          <div class="ai-box__hd">
+            <div>
+              <div class="ai-box__ttl">🤖 RuneCast 配色系統快照</div>
+              <div class="ai-box__sub">包含所有色彩變數、按鈕配置、對比度、問題清單，直接貼給 AI 分析</div>
+            </div>
+            <button class="ai-box__copy" id="aiCopyBtn" onclick="doCopyAI()">複製全部</button>
+          </div>
+          <textarea class="ai-textarea" id="aiTA" readonly></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /an -->
+</div><!-- /layout -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════════
+const SCHEMA = [
+  { title:'背景色', id:'bg', rows:[
+    { key:'bg1',   var:'--color-bg-primary',    desc:'頁面最底層背景' },
+    { key:'bg2',   var:'--color-bg-secondary',   desc:'Navbar · Modal · 卡片底層' },
+    { key:'bg3',   var:'--color-bg-tertiary',    desc:'解讀框 · 次要卡片' },
+    { key:'bghov', var:'--color-bg-hover',       desc:'Hover 狀態背景' },
+    { key:'bgel',  var:'--color-bg-elevated',    desc:'浮層 · Elevated 元件' },
+  ]},
+  { title:'文字色', id:'text', rows:[
+    { key:'t1', var:'--color-text-primary',    desc:'標題 · 主要內文',          onBg:'bg1' },
+    { key:'t2', var:'--color-text-secondary',   desc:'次要說明文字',             onBg:'bg1' },
+    { key:'t3', var:'--color-text-tertiary',    desc:'輔助 · 佔位文字',          onBg:'bg1' },
+    { key:'td', var:'--color-text-disabled',   desc:'禁用狀態文字',             onBg:'bg1' },
+  ]},
+  { title:'強調色（金色系）', id:'accent', rows:[
+    { key:'acc',  var:'--color-accent-primary',    desc:'CTA 按鈕 · Logo · 強調' },
+    { key:'acc2', var:'--color-accent-secondary',   desc:'Gradient 終點 · Hover 高光' },
+    { key:'accd', var:'--color-accent-dark',        desc:'強調色暗版 · Active' },
+    { key:'accl', var:'--color-accent-light',       desc:'最亮金色 · 特殊高光' },
+  ]},
+  { title:'邊框色', id:'border', rows:[
+    { key:'bord1', var:'--color-border-light',  desc:'卡片 · 區塊輕邊框' },
+    { key:'bord2', var:'--color-border-medium', desc:'輸入框 · 分隔線' },
+    { key:'bord3', var:'--color-border-dark',   desc:'強調邊框' },
+  ]},
+  { title:'狀態色', id:'state', rows:[
+    { key:'succ', var:'--color-success', desc:'成功狀態' },
+    { key:'warn', var:'--color-warning', desc:'警告狀態' },
+    { key:'err',  var:'--color-error',   desc:'錯誤狀態 · .btn--danger' },
+    { key:'info', var:'--color-info',    desc:'資訊狀態' },
+  ]},
+  { title:'特效色（RGBA）', id:'effect', rows:[
+    { key:'overlay', var:'--color-overlay',   desc:'Modal 遮罩背景',      rgba:true, opKey:'overlayOp' },
+    { key:'glow',    var:'--color-glow-gold', desc:'符石卡 · CTA 發光暈', rgba:true, opKey:'glowOp'    },
+  ]},
+];
+
+const DEFAULTS = {
+  dark:{
+    bg1:'#0a0a0a', bg2:'#1a1a1a', bg3:'#1e1e1e', bghov:'#2a2a2a', bgel:'#2e2e2e',
+    t1:'#ffffff',  t2:'#b0b0b0', t3:'#808080', td:'#666666',
+    acc:'#d4af37', acc2:'#f4d03f', accd:'#b8941f', accl:'#ffd700',
+    bord1:'#333333', bord2:'#444444', bord3:'#555555',
+    succ:'#7ed321', warn:'#f5a623', err:'#d0021b', info:'#4a90e2',
+    overlay:'#000000', overlayOp:.80, glow:'#d4af37', glowOp:.30,
+  },
+  light:{
+    bg1:'#f5f5f5', bg2:'#ffffff', bg3:'#fafafa', bghov:'#e8e8e8', bgel:'#ffffff',
+    t1:'#1a1a1a',  t2:'#4a4a4a', t3:'#808080', td:'#cccccc',
+    acc:'#9a7420', acc2:'#c49a2a', accd:'#7a5a10', accl:'#b8860b',
+    bord1:'#e0e0e0', bord2:'#d0d0d0', bord3:'#c0c0c0',
+    succ:'#4caf50', warn:'#ff9800', err:'#f44336', info:'#2196f3',
+    overlay:'#000000', overlayOp:.50, glow:'#9a7420', glowOp:.20,
+  }
+};
+
+const GRID_MAP = { bg:'cg-bg', text:'cg-text', accent:'cg-accent', border:'cg-border', state:'cg-state', effect:'cg-effect' };
+
+const state  = { dark:{...DEFAULTS.dark}, light:{...DEFAULTS.light} };
+let curTheme = 'dark';
+
+// ════════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════════
+const hex2rgb = h => `${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)}`;
+const luminance = hex => {
+  const c = v => { v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); };
+  return .2126*c(parseInt(hex.slice(1,3),16)) + .7152*c(parseInt(hex.slice(3,5),16)) + .0722*c(parseInt(hex.slice(5,7),16));
+};
+const contrast = (fg,bg) => { const L1=luminance(fg),L2=luminance(bg); return (Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05); };
+const isLight  = hex => luminance(hex) > .35;
+const validHex = h => /^#[0-9a-fA-F]{6}$/.test(h);
+const rgbaStr  = key => { const T=state[curTheme]; return `rgba(${hex2rgb(T[key])},${T[key+'Op']})`; };
+const wcagBadge = r => r>=7 ? `<span class="cb cb--aaa">AAA ${r.toFixed(1)}:1</span>` : r>=4.5 ? `<span class="cb cb--aa">AA ${r.toFixed(1)}:1</span>` : `<span class="cb cb--fail">✗ ${r.toFixed(1)}:1</span>`;
+
+// ════════════════════════════════════════════════════════
+//  EDITOR
+// ════════════════════════════════════════════════════════
+function renderEditor() {
+  const container = document.getElementById('edPanel');
+  container.innerHTML = '';
+  const T = state[curTheme];
+
+  SCHEMA.forEach(grp => {
+    const gEl = document.createElement('div');
+    gEl.className = 'grp';
+    gEl.innerHTML = `<div class="grp__ttl">${grp.title}</div>`;
+
+    grp.rows.forEach(row => {
+      const rEl = document.createElement('div');
+      rEl.className = 'row';
+      const hex = T[row.key];
+
+      if (row.rgba) {
+        const op = T[row.opKey];
+        rEl.innerHTML = `
+          <div class="row__swatch" id="sw-${row.key}" style="background:${hex}"
+               onclick="document.getElementById('cp-${row.key}').click()"></div>
+          <input type="color" class="row__cp" id="cp-${row.key}" value="${hex}"
+                 oninput="onPick('${row.key}',this.value)">
+          <div class="row__info">
+            <div class="row__label" title="${row.var}">${row.var}</div>
+            <div class="row__desc">${row.desc}</div>
+          </div>
+          <input class="row__hex" id="hx-${row.key}" value="${hex}" maxlength="7"
+                 oninput="onHex('${row.key}',this.value)" onblur="onHexBlur('${row.key}',this.value)">
+          <span class="row__al">α</span>
+          <input type="number" class="row__alpha" id="op-${row.key}" value="${op}" min="0" max="1" step="0.05"
+                 oninput="onOp('${row.opKey}',this.value)">`;
+      } else {
+        rEl.innerHTML = `
+          <div class="row__swatch" id="sw-${row.key}" style="background:${hex}"
+               onclick="document.getElementById('cp-${row.key}').click()"></div>
+          <input type="color" class="row__cp" id="cp-${row.key}" value="${hex}"
+                 oninput="onPick('${row.key}',this.value)">
+          <div class="row__info">
+            <div class="row__label" title="${row.var}">${row.var}</div>
+            <div class="row__desc">${row.desc}</div>
+          </div>
+          <input class="row__hex" id="hx-${row.key}" value="${hex}" maxlength="7"
+                 oninput="onHex('${row.key}',this.value)" onblur="onHexBlur('${row.key}',this.value)">`;
+      }
+      gEl.appendChild(rEl);
+    });
+    container.appendChild(gEl);
+  });
+}
+
+function onPick(key, hex) {
+  state[curTheme][key] = hex;
+  const sw=document.getElementById(`sw-${key}`); if(sw) sw.style.background=hex;
+  const hx=document.getElementById(`hx-${key}`); if(hx){hx.value=hex;hx.classList.remove('err','ok');}
+  refresh();
+}
+function onHex(key, val) {
+  const el = document.getElementById(`hx-${key}`);
+  if (validHex(val)) {
+    el.classList.remove('err'); el.classList.add('ok');
+    state[curTheme][key] = val;
+    const sw=document.getElementById(`sw-${key}`); if(sw) sw.style.background=val;
+    const cp=document.getElementById(`cp-${key}`); if(cp) cp.value=val;
+    refresh();
+  } else { el.classList.remove('ok'); el.classList.add('err'); }
+}
+function onHexBlur(key, val) {
+  const el = document.getElementById(`hx-${key}`);
+  if (!validHex(val)) { el.value=state[curTheme][key]; el.classList.remove('err','ok'); }
+}
+function onOp(opKey, val) {
+  state[curTheme][opKey] = Math.min(1,Math.max(0,parseFloat(val)||0));
+  refresh();
+}
+
+// ════════════════════════════════════════════════════════
+//  REFRESH ANALYSIS
+// ════════════════════════════════════════════════════════
+function refresh() {
+  applyVars();
+  renderColorCards();
+  renderButtons();
+  renderContrast();
+  renderIssues();
+  refreshAI();
+}
+
+function applyVars() {
+  const T = state[curTheme];
+  const root = document.getElementById('anPanel');
+  const v = {
+    '--pv-bg1':T.bg1,'--pv-bg2':T.bg2,'--pv-bg3':T.bg3,'--pv-hover':T.bghov,
+    '--pv-t1':T.t1,'--pv-t2':T.t2,'--pv-t3':T.t3,
+    '--pv-acc':T.acc,'--pv-acc2':T.acc2,'--pv-accd':T.accd,
+    '--pv-bord1':T.bord1,'--pv-bord2':T.bord2,
+    '--pv-glow':rgbaStr('glow'),'--pv-overlay':rgbaStr('overlay'),
+    '--pv-err':T.err,
+  };
+  for (const [k,val] of Object.entries(v)) root.style.setProperty(k,val);
+}
+
+// ── COLOR CARDS ──────────────────────────────────────────
+function renderColorCards() {
+  SCHEMA.forEach(grp => {
+    const el = document.getElementById(GRID_MAP[grp.id]);
+    if (!el) return;
+    el.innerHTML = '';
+    const T = state[curTheme];
+    grp.rows.forEach(row => {
+      const hex = T[row.key];
+      const disp = row.rgba ? `rgba(${hex2rgb(hex)},${T[row.opKey]})` : hex;
+      const swatchBg = row.rgba ? `rgba(${hex2rgb(hex)},${T[row.opKey]})` : hex;
+      const textCol  = isLight(hex) ? '#000' : '#fff';
+      let badge = '';
+      if (row.onBg) {
+        const r = contrast(hex, T[row.onBg]);
+        badge = wcagBadge(r);
+      }
+      const card = document.createElement('div');
+      card.className = 'cc';
+      card.title = `點擊複製 ${disp}`;
+      card.onclick = () => copyText(disp, `已複製 ${disp}`);
+      card.innerHTML = `
+        <div class="cc__swatch" style="background:${swatchBg}">
+          <div class="cc__badge" style="color:${textCol}">${disp}</div>
+        </div>
+        <div class="cc__body">
+          <div class="cc__var" title="${row.var}">${row.var}</div>
+          <div class="cc__desc">${row.desc}</div>
+          <div class="cc__meta">${badge}</div>
+        </div>`;
+      el.appendChild(card);
+    });
+  });
+}
+
+// ── BUTTONS ──────────────────────────────────────────────
+function getT(key){ return state[curTheme][key]; }
+
+const BTN_DEFS = [
+  { title:'CTA — 開始占卜', cls:'.btn-start',
+    states:[
+      { lbl:'Normal',    h:`<div class="pv pv--start pv--start-normal">開始占卜<span class="sub">靜心一念，讓直覺引導你</span></div>` },
+      { lbl:':hover',    h:`<div class="pv pv--start pv--start-hov">開始占卜<span class="sub">靜心一念，讓直覺引導你</span></div>` },
+      { lbl:':disabled', h:`<div class="pv pv--start pv--start-normal pv--disabled">開始占卜</div>` },
+    ],
+    vals: () => `bg: gradient <b>${getT('acc')}</b> → <b>${getT('acc2')}</b>　text: <b>${getT('bg1')}</b>　hover: glow 加強 + translateY(-2px)`
+  },
+  { title:'Primary — 主要動作', cls:'.btn--primary',
+    states:[
+      { lbl:'Normal',    h:`<button class="pv pv--primary">開始占卜</button>` },
+      { lbl:':hover',    h:`<button class="pv pv--primary-hov">開始占卜</button>` },
+      { lbl:':disabled', h:`<button class="pv pv--primary pv--disabled">開始占卜</button>` },
+    ],
+    vals: () => `bg: gradient <b>${getT('acc')}</b> → <b>${getT('acc2')}</b>　text: <b>${getT('bg1')}</b>　hover: shadow 加強`
+  },
+  { title:'Ghost — 幽靈按鈕（Navbar 導覽）', cls:'.btn--ghost',
+    states:[
+      { lbl:'Normal',    h:`<button class="pv pv--ghost">占卜紀錄</button>` },
+      { lbl:':hover',    h:`<button class="pv pv--ghost-hov">占卜紀錄</button>` },
+      { lbl:':disabled', h:`<button class="pv pv--ghost pv--disabled">占卜紀錄</button>` },
+    ],
+    vals: () => `border+text: <b>${getT('acc')}</b>　hover bg: <b>${getT('acc')}</b>　hover text: <b>${getT('bg1')}</b>`
+  },
+  { title:'Secondary — 次要動作（再次占卜）', cls:'.btn--secondary',
+    states:[
+      { lbl:'Normal',    h:`<button class="pv pv--secondary">再次占卜</button>` },
+      { lbl:':hover',    h:`<button class="pv pv--secondary-hov">再次占卜</button>` },
+      { lbl:':disabled', h:`<button class="pv pv--secondary pv--disabled">再次占卜</button>` },
+    ],
+    vals: () => `bg: <b>${getT('bg3')}</b>　border: <b>${getT('bord1')}</b>　text: <b>${getT('t1')}</b>　hover-border: <b>${getT('acc')}</b>`
+  },
+  { title:'Text — 文字按鈕（分享結果）', cls:'.btn--text',
+    states:[
+      { lbl:'Normal', h:`<button class="pv pv--text">分享結果</button>` },
+      { lbl:':hover', h:`<button class="pv pv--text-hov">分享結果</button>` },
+    ],
+    vals: () => `text: <b>${getT('t2')}</b>　hover-text: <b>${getT('t1')}</b>　hover-bg: <b>${getT('bghov')}</b>`
+  },
+  { title:'Danger — 危險動作（刪除）', cls:'.btn--danger',
+    states:[
+      { lbl:'Normal', h:`<button class="pv pv--danger">刪除紀錄</button>` },
+      { lbl:':hover', h:`<button class="pv pv--danger-hov">刪除紀錄</button>` },
+    ],
+    vals: () => `bg: <b>${getT('err')}</b>　text: <b>#ffffff</b>`
+  },
+  { title:'Icon — 圖示按鈕（關閉 × 等）', cls:'.btn-icon',
+    states:[
+      { lbl:'Normal', h:`<button class="pv pv--icon">☰</button>` },
+      { lbl:':hover', h:`<button class="pv pv--icon pv--icon-hov">☰</button>` },
+      { lbl:'close',  h:`<button class="pv pv--icon">✕</button>` },
+      { lbl:'c:hover',h:`<button class="pv pv--icon pv--icon-hov">✕</button>` },
+    ],
+    vals: () => `size: 38×38px　bg: transparent　text: <b>${getT('t2')}</b>　hover-bg: <b>${getT('bghov')}</b>`
+  },
+];
+
+function renderButtons() {
+  const panel = document.getElementById('panel-buttons');
+  panel.innerHTML = '';
+  BTN_DEFS.forEach(def => {
+    const card = document.createElement('div');
+    card.className = 'btn-card';
+    card.innerHTML = `
+      <div class="btn-card__hd">
+        <div class="btn-card__title">${def.title}</div>
+        <div class="btn-card__cls">${def.cls}</div>
+      </div>
+      <div class="btn-card__preview">
+        ${def.states.map(s=>`<div class="btn-state">${s.h}<div class="btn-state__label">${s.lbl}</div></div>`).join('')}
+      </div>
+      <div class="btn-card__vals">${def.vals()}</div>`;
+    panel.appendChild(card);
+  });
+}
+
+// ── CONTRAST TABLE ────────────────────────────────────────
+function renderContrast() {
+  const T = state[curTheme];
+  const pairs = [
+    [T.t1,  T.bg1, '主文字 on 主背景'],
+    [T.t2,  T.bg1, '次要文字 on 主背景'],
+    [T.t3,  T.bg1, '輔助文字 on 主背景'],
+    [T.t3,  T.bg2, '輔助文字 on 次要背景（⚠ 注意）'],
+    [T.acc, T.bg1, '金色強調 on 主背景（Logo / Navbar）'],
+    [T.bg1, T.acc, '深色文字 on CTA 按鈕'],
+    [T.acc, T.bg2, '金色邊框 on 次要背景（Ghost Normal）'],
+    [T.bg1, T.acc, '深色 on Ghost Hover（金底）'],
+    [T.t1,  T.bg2, '白字 on Modal / Navbar 背景'],
+    [T.t2,  T.bg3, '次要文字 on 卡片背景'],
+    ['#ffffff', T.err, '白字 on 錯誤紅（Danger btn）'],
+    [T.t1,  T.bghov, '文字 on Hover 背景'],
+  ];
+  const tbody = document.getElementById('ct-body');
+  tbody.innerHTML = '';
+  pairs.forEach(([fg,bg,use]) => {
+    const r = contrast(fg, bg);
+    const cls = r>=7?'cb--aaa':r>=4.5?'cb--aa':'cb--fail';
+    const lv  = r>=7?'AAA':r>=4.5?'AA':r>=3?'AA(大)':'✗';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="csw" style="background:${fg}"></span><span class="mono">${fg}</span></td>
+      <td><span class="csw" style="background:${bg};border:1px solid #ccc"></span><span class="mono">${bg}</span></td>
+      <td style="font-size:11px;color:#555">${use}</td>
+      <td><span class="cb ${cls}">${r.toFixed(1)}:1</span></td>
+      <td style="font-size:10.5px;font-family:monospace;color:#888">${lv}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── ISSUES ────────────────────────────────────────────────
+function buildIssues() {
+  const T = state[curTheme];
+  return [
+    {
+      icon: contrast(T.t1,T.bg1)>=7?'✅':'⚠️',
+      title:`主文字對比度 — ${T.t1} on ${T.bg1}`,
+      desc:`對比度 ${contrast(T.t1,T.bg1).toFixed(1)}:1。${contrast(T.t1,T.bg1)>=7?'🟢 達 WCAG AAA，優秀。':'⚠️ 建議提升至 7:1 以上。'}`,
+      tags:[[contrast(T.t1,T.bg1)>=7?'ok':'warn', contrast(T.t1,T.bg1)>=7?'AAA ✓':'AAA 未達']]
+    },
+    {
+      icon: contrast(T.t3,T.bg2)>=4.5?'✅':'⚠️',
+      title:`輔助文字對比度偏低 — ${T.t3} on ${T.bg2}`,
+      desc:`對比度 ${contrast(T.t3,T.bg2).toFixed(1)}:1（WCAG AA 小文字需 ≥4.5:1）。${contrast(T.t3,T.bg2)>=4.5?'已通過。':'<b>未達標</b>，出現在 Modal 說明文字場景需注意。可嘗試提升至 <code>#909090</code> 以上。'}`,
+      tags:[[contrast(T.t3,T.bg2)>=4.5?'ok':'err', contrast(T.t3,T.bg2)>=4.5?'AA ✓':'AA 未達'],['info','小文字場景']]
+    },
+    {
+      icon: contrast(T.acc,T.bg1)>=4.5?'✅':'⚠️',
+      title:`金色強調 on 主背景 — ${T.acc} on ${T.bg1}`,
+      desc:`Navbar Logo、Ghost 按鈕文字顏色。對比度 ${contrast(T.acc,T.bg1).toFixed(1)}:1。${contrast(T.acc,T.bg1)>=7?'🟢 AAA。':contrast(T.acc,T.bg1)>=4.5?'🟡 AA。':'🔴 未達 AA，請考慮加深金色。'}`,
+      tags:[[contrast(T.acc,T.bg1)>=4.5?'ok':'err', contrast(T.acc,T.bg1)>=7?'AAA ✓':'AA ✓']]
+    },
+    {
+      icon:'⚠️',
+      title:'Ghost 按鈕 Hover：色彩風格反轉',
+      desc:`.btn--ghost hover → 整個填滿 <code>${T.acc}</code>（金底黑字），與品牌「金字深底」風格相反，視覺跳躍感強。建議改為：<code>background: rgba(${hex2rgb(T.acc)}, 0.15)</code> 保留透明感，或加深邊框。`,
+      tags:[['warn','視覺一致性'],['info','建議改善']]
+    },
+    {
+      icon:'⚠️',
+      title:'CTA Hover 缺乏顏色回饋',
+      desc:`.btn-start :hover 只加強 box-shadow（glow 增強）並 translateY(-2px)，沒有顏色 / 漸層變化。建議加 <code>filter: brightness(1.08)</code> 讓使用者更明確感知「可點擊」。`,
+      tags:[['warn','互動回饋'],['info','低優先']]
+    },
+    {
+      icon:'🔵',
+      title:'Navbar 半透明背景未用 CSS 變數管理',
+      desc:`Navbar 背景 <code>rgba(5,2,15,0.35)</code> 寫死在 CSS 中，與 <code>--color-bg-*</code> 體系脫節，主題切換時無法統一控制。建議新增 <code>--color-bg-navbar</code> 變數。`,
+      tags:[['info','可維護性']]
+    },
+    {
+      icon:'🔵',
+      title:'Canvas 背景色與 CSS bg-primary 不一致',
+      desc:`CSS <code>--color-bg-primary: ${T.bg1}</code>，但 FloatingRunesCanvas 渲染中心色為 <code>rgb(10,15,30)</code>（帶藍紫調）。Canvas 卸載前後短暫出現色差，建議讓 HTML 底色與 Canvas 中心色對齊。`,
+      tags:[['info','色彩一致性']]
+    },
+  ];
+}
+
+function renderIssues() {
+  const list = document.getElementById('iss-list');
+  list.innerHTML = '';
+  buildIssues().forEach(iss => {
+    const div = document.createElement('div');
+    div.className = 'iss';
+    div.innerHTML = `
+      <div class="iss__icon">${iss.icon}</div>
+      <div>
+        <div class="iss__title">${iss.title}</div>
+        <div class="iss__desc">${iss.desc}</div>
+        <div class="tags">${iss.tags.map(([t,l])=>`<span class="tag tag--${t}">${l}</span>`).join('')}</div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+// ── SHOTS ─────────────────────────────────────────────────
+const SHOTS_LIST = [
+  ['01-home-desktop.png',          '首頁 Desktop 1280×800',          'Canvas 背景、Navbar、CTA 按鈕'],
+  ['02-home-cta-hover.png',        'CTA 開始占卜 :hover',            'Glow 增強效果'],
+  ['03-home-nav-history-hover.png','Navbar 占卜紀錄 :hover',         'Ghost 按鈕 hover 狀態'],
+  ['04-home-nav-intro-hover.png',  'Navbar 盧恩圖鑑 :hover',         'Ghost 按鈕 hover 狀態'],
+  ['05-home-mobile.png',           '首頁 Mobile 390×844',            '行動版按鈕大小、副標題'],
+  ['06-modal-history-empty.png',   '占卜紀錄 Modal（空）',           'Modal 樣式、Empty State'],
+  ['07-modal-history-mobile.png',  '占卜紀錄 Mobile',                ''],
+  ['08-modal-library-grid.png',    '盧恩圖鑑 — 網格',               '符石卡片 Canvas 渲染'],
+  ['09-modal-library-grid-mobile.png','圖鑑 Mobile',                 ''],
+  ['10-modal-library-detail.png',  '圖鑑 — 符石詳情',               '正位/逆位說明、標籤'],
+  ['11-modal-library-detail-next.png','圖鑑 — 下一張符石',           '翻頁效果'],
+  ['12-modal-library-detail-mobile.png','圖鑑詳情 Mobile',           ''],
+  ['13-modal-type-select.png',     '占卜類型選擇 Modal',             '三石陣 / 單石陣'],
+  ['14-modal-type-card-hover.png', '類型卡 :hover',                  ''],
+  ['15-modal-type-select-mobile.png','類型選擇 Mobile',              ''],
+  ['16-modal-question-empty.png',  '問題輸入 Modal（空）',           'Form 樣式、標籤、按鈕'],
+  ['17-modal-question-filled.png', '問題已填寫',                     ''],
+  ['18-modal-question-tab-career.png','事業標籤 active',             'Form Tab 切換樣式'],
+  ['19-modal-question-submit-hover.png','送出按鈕 :hover',           'Primary btn hover'],
+  ['20-modal-question-mobile.png', '問題輸入 Mobile',                ''],
+  ['21-shuffle-animation.png',     '洗牌動畫（開始）',               'CardShuffleCanvas 卡牌'],
+  ['22-shuffle-animation-spread.png','洗牌動畫（展牌）',             ''],
+  ['23-result-flipping.png',       '結果頁 — 翻牌進行中',            'CardGoldenRiseCanvas'],
+  ['24-result-cards-revealed.png', '結果頁 — 翻牌完成',              '四張符石正面'],
+  ['25-result-full-desktop.png',   '結果頁 完整（Desktop）',         'AI 解讀文字'],
+  ['26-result-bottom-buttons.png', '結果頁底部按鈕',                 '分享結果 / 再次占卜'],
+  ['27-result-mobile-top.png',     '結果頁 Mobile（上）',            ''],
+  ['28-result-mobile-bottom.png',  '結果頁 Mobile（下）',            ''],
+  ['29-result-share-hover.png',    '分享按鈕 :hover',                'Secondary btn hover'],
+  ['30-result-newdiv-hover.png',   '再次占卜 :hover',                'Primary btn hover'],
+  ['31-modal-rune-meaning.png',    '符石含義 Modal',                 '正/逆位解讀'],
+  ['32-modal-rune-meaning-nav-hover.png','符石含義 Nav :hover',      '左右切換按鈕'],
+  ['33-modal-rune-meaning-next.png','符石含義 — 下一張',             ''],
+  ['34-modal-rune-meaning-mobile.png','符石含義 Mobile',             ''],
+  ['35-modal-history-with-data.png','占卜紀錄（有資料）',            ''],
+  ['36-modal-history-item-hover.png','紀錄項目 :hover',              ''],
+  ['37-modal-history-detail.png',  '紀錄詳情',                       ''],
+  ['38-modal-history-detail-mobile.png','紀錄詳情 Mobile',           ''],
+  ['39-home-after-reset.png',      '再次占卜 → 返回首頁',            ''],
+];
+
+function renderShots() {
+  const grid = document.getElementById('shots-grid');
+  grid.innerHTML = '';
+  let anyLoaded = false;
+  SHOTS_LIST.forEach(([file, title, desc]) => {
+    const card = document.createElement('div');
+    card.className = 'shot-card';
+    card.innerHTML = `
+      <img src="shots/${file}" alt="${title}"
+           onload="this.closest('.shot-card').style.display=''"
+           onerror="this.closest('.shot-card').style.display='none'">
+      <div class="shot-card__cap">
+        <div class="shot-card__title">${title}</div>
+        ${desc?`<div class="shot-card__desc">${desc}</div>`:''}
+      </div>`;
+    card.style.display = '';
+    grid.appendChild(card);
+  });
+
+  // hint 提示
+  const hint = document.createElement('div');
+  hint.className = 'shots-empty';
+  hint.id = 'shots-hint';
+  hint.innerHTML = `📸 截圖由 <code>node pool-run.mjs tests/full-color-shots.mjs</code> 生成，存放於 <code>tools/shots/</code>`;
+  grid.after(hint);
+}
+
+// ── AI TEXT ───────────────────────────────────────────────
+function buildAIText() {
+  const T = state[curTheme];
+  const th = curTheme === 'dark' ? '暗色主題' : '亮色主題';
+  const C  = (fg,bg) => { try { return contrast(fg,bg).toFixed(1)+':1'; } catch { return 'N/A'; }};
+  const L  = (fg,bg) => { const r=contrast(fg,bg); return r>=7?'AAA✓':r>=4.5?'AA✓':r>=3?'AA(大文字)':'✗FAIL'; };
+
+  const lines = [`=== RuneCast 配色系統快照（${th}）===\n`];
+
+  SCHEMA.forEach(grp => {
+    lines.push(`\n【${grp.title}】`);
+    grp.rows.forEach(row => {
+      const val = row.rgba ? `rgba(${hex2rgb(T[row.key])},${T[row.opKey]})` : T[row.key];
+      let extra = '';
+      if (row.onBg) extra = `  ← 對比度 ${C(T[row.key],T[row.onBg])} on ${T[row.onBg]}（${L(T[row.key],T[row.onBg])}）`;
+      lines.push(`${row.var}: ${val}  (${row.desc})${extra}`);
+    });
+  });
+
+  lines.push(`\n【按鈕配色摘要】`);
+  lines.push(`CTA .btn-start:      bg gradient ${T.acc}→${T.acc2}, color ${T.bg1}, hover: glow+translateY(-2px)`);
+  lines.push(`Primary .btn--primary: bg gradient ${T.acc}→${T.acc2}, color ${T.bg1}`);
+  lines.push(`Ghost .btn--ghost:   border+text ${T.acc}, hover→填滿${T.acc} 文字${T.bg1}`);
+  lines.push(`Secondary:           bg ${T.bg3}, border ${T.bord1}, hover-border ${T.acc}`);
+  lines.push(`Text:                color ${T.t2}, hover→${T.t1} on ${T.bghov}`);
+  lines.push(`Danger:              bg ${T.err}, text #ffffff`);
+
+  lines.push(`\n【對比度速查】`);
+  [
+    [T.t1,T.bg1,'主文字/主背景'],[T.t2,T.bg1,'次要文字/主背景'],
+    [T.t3,T.bg1,'輔助文字/主背景'],[T.t3,T.bg2,'輔助文字/次要背景'],
+    [T.acc,T.bg1,'金色/主背景'],[T.bg1,T.acc,'深色/CTA按鈕'],
+    ['#ffffff',T.err,'白字/錯誤紅'],
+  ].forEach(([fg,bg,use]) => lines.push(`${use}: ${fg} on ${bg} = ${C(fg,bg)} [${L(fg,bg)}]`));
+
+  lines.push(`\n【已知問題清單】`);
+  buildIssues().forEach(iss => lines.push(`${iss.icon} ${iss.title}`));
+
+  lines.push(`\n────────────────────────────────────────`);
+  lines.push(`以上是 RuneCast ${th}完整配色快照。`);
+  lines.push(`請協助分析此配色系統，提出：`);
+  lines.push(`1. 整體氛圍與品牌一致性評估`);
+  lines.push(`2. 無障礙（WCAG）問題與修正建議（含具體 hex 色值）`);
+  lines.push(`3. 按鈕 hover 體驗改善方向`);
+  lines.push(`4. Ghost 按鈕 hover 色彩反轉問題的具體解決方案`);
+  lines.push(`5. 有沒有更適合「神秘北歐占卜」氛圍的配色方向建議`);
+
+  return lines.join('\n');
+}
+
+function refreshAI() {
+  const ta = document.getElementById('aiTA');
+  if (ta) ta.value = buildAIText();
+}
+
+async function doCopyAI() {
+  await navigator.clipboard.writeText(buildAIText()).catch(()=>{});
+  const btn = document.getElementById('aiCopyBtn');
+  btn.textContent = '✅ 已複製！'; btn.classList.add('copied');
+  showToast('🤖 配色快照已複製到剪貼簿！');
+  setTimeout(()=>{ btn.textContent='複製全部'; btn.classList.remove('copied'); }, 2500);
+}
+
+// ════════════════════════════════════════════════════════
+//  TABS
+// ════════════════════════════════════════════════════════
+function switchTab(id) {
+  const IDS = ['palette','buttons','contrast','issues','shots','ai'];
+  document.querySelectorAll('.an-tab').forEach((t,i) => t.classList.toggle('on', IDS[i]===id));
+  document.querySelectorAll('.an-panel').forEach(p => p.classList.remove('on'));
+  document.getElementById('panel-'+id)?.classList.add('on');
+}
+
+// ════════════════════════════════════════════════════════
+//  THEME SWITCH (edit dark / light theme)
+// ════════════════════════════════════════════════════════
+function switchTheme(theme) {
+  curTheme = theme;
+  document.getElementById('btnDark').classList.toggle('on', theme==='dark');
+  document.getElementById('btnLight').classList.toggle('on', theme==='light');
+  renderEditor();
+  refresh();
+}
+
+// ════════════════════════════════════════════════════════
+//  EXPORT / IMPORT / RESET
+// ════════════════════════════════════════════════════════
+function exportJSON() {
+  const build = T => ({
+    css:{
+      '--color-bg-primary':T.bg1,'--color-bg-secondary':T.bg2,'--color-bg-tertiary':T.bg3,
+      '--color-bg-hover':T.bghov,'--color-bg-elevated':T.bgel,
+      '--color-text-primary':T.t1,'--color-text-secondary':T.t2,
+      '--color-text-tertiary':T.t3,'--color-text-disabled':T.td,
+      '--color-accent-primary':T.acc,'--color-accent-secondary':T.acc2,
+      '--color-accent-dark':T.accd,'--color-accent-light':T.accl,
+      '--color-border-light':T.bord1,'--color-border-medium':T.bord2,'--color-border-dark':T.bord3,
+      '--color-success':T.succ,'--color-warning':T.warn,'--color-error':T.err,'--color-info':T.info,
+      '--color-overlay':`rgba(${hex2rgb(T.overlay)},${T.overlayOp.toFixed(2)})`,
+      '--color-glow-gold':`rgba(${hex2rgb(T.glow)},${T.glowOp.toFixed(2)})`,
+    }
+  });
+  const json = JSON.stringify({ dark:build(state.dark), light:build(state.light) }, null, 2);
+  const a = Object.assign(document.createElement('a'),{
+    href: URL.createObjectURL(new Blob([json],{type:'application/json'})),
+    download: 'runecast-theme.json'
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+  showToast('📦 已匯出 runecast-theme.json');
+}
+
+function importJSON() {
+  const inp2 = document.createElement('input');
+  inp2.type = 'file'; inp2.accept = '.json';
+  inp2.onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const j = JSON.parse(ev.target.result);
+        const K = {
+          '--color-bg-primary':'bg1','--color-bg-secondary':'bg2','--color-bg-tertiary':'bg3',
+          '--color-bg-hover':'bghov','--color-bg-elevated':'bgel',
+          '--color-text-primary':'t1','--color-text-secondary':'t2','--color-text-tertiary':'t3','--color-text-disabled':'td',
+          '--color-accent-primary':'acc','--color-accent-secondary':'acc2','--color-accent-dark':'accd','--color-accent-light':'accl',
+          '--color-border-light':'bord1','--color-border-medium':'bord2','--color-border-dark':'bord3',
+          '--color-success':'succ','--color-warning':'warn','--color-error':'err','--color-info':'info',
+        };
+        const pRgba = s => {
+          const m=s?.match(/rgba?\((\d+),\s*(\d+),\s*(\d+),?\s*([\d.]+)?\)/);
+          return m ? { hex:'#'+[m[1],m[2],m[3]].map(n=>parseInt(n).toString(16).padStart(2,'0')).join(''), op:parseFloat(m[4]||1) } : null;
+        };
+        const apply = (src, t) => {
+          if (!src?.css) return;
+          for (const [k,v] of Object.entries(K)) if (src.css[k]) state[t][v]=src.css[k];
+          const ov=pRgba(src.css['--color-overlay']); if(ov){state[t].overlay=ov.hex;state[t].overlayOp=ov.op;}
+          const gv=pRgba(src.css['--color-glow-gold']); if(gv){state[t].glow=gv.hex;state[t].glowOp=gv.op;}
+        };
+        apply(j.dark,'dark'); apply(j.light,'light');
+        renderEditor(); refresh();
+        showToast('✅ 匯入成功');
+      } catch { showToast('❌ JSON 格式有誤'); }
+    };
+    reader.readAsText(file);
+  };
+  inp2.click();
+}
+
+function resetDefaults() {
+  Object.assign(state[curTheme], DEFAULTS[curTheme]);
+  renderEditor(); refresh();
+  showToast(`↺ 已重設${curTheme==='dark'?'暗色':'亮色'}預設值`);
+}
+
+function copyForAI() { switchTab('ai'); doCopyAI(); }
+
+// ════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════
+function copyText(text, msg) {
+  navigator.clipboard.writeText(text).catch(()=>{});
+  showToast('📋 ' + (msg||text));
+}
+let _tt;
+function showToast(msg) {
+  clearTimeout(_tt);
+  const el = document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  _tt = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+renderEditor();
+renderShots();
+refresh();
+</script>
+</body>
+</html>
