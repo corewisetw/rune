@@ -78,10 +78,11 @@
 .drawer__pager--next { right: max(8px, calc((100vw - min(960px, 92vw)) / 2 - 64px)); }
 
 .drawer__pager:hover {
-    background: var(--color-accent-primary);
-    color: var(--color-bg-primary);
-    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.25), var(--shadow-glow-gold);
-    transform: translateY(-50%) scale(1.1);
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--color-accent-primary);   /* 箭頭保持金色，不翻成深色 */
+    border-color: var(--color-accent-primary);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12), 0 0 20px rgba(212, 175, 55, 0.22);
+    transform: translateY(-50%) scale(1.08);
 }
 
 .drawer__pager:active {
