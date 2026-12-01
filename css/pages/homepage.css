@@ -28,7 +28,7 @@
 .hero__card-container {
     display: flex;
     justify-content: center;
-    margin: var(--space-lg) 0 var(--space-sm); /* 上方留更大空間 */
+    margin: var(--space-lg) 0 var(--space-lg); /* 上下各 24px，距按鈕足夠且不擠住 info section */
     perspective: 1000px;
 }
 
