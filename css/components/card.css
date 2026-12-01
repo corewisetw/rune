@@ -175,12 +175,23 @@
     width: clamp(90px, 15vw, 200px);
     height: calc(clamp(90px, 15vw, 200px) * 1.5);
     border-radius: var(--radius-lg);
-    border: 1px solid rgba(212, 175, 55, 0.35);  /* 淡金邀，讓牌跟背景區隔 */
     overflow: hidden;
+    position: relative;   /* 給 ::after 定位用 */
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-md), 0 0 8px rgba(212, 175, 55, 0.1); /* 經微金光暈 */
+    box-shadow: var(--shadow-md), 0 0 12px rgba(212, 175, 55, 0.18);
+}
+
+/* 金邀覆層：用 ::after 疊在 canvas 上方，不被 overflow:hidden 蓋住 */
+.result-rune-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
 }
 
 .result-rune-card__canvas {
