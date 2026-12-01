@@ -7,21 +7,37 @@
     max-width: 440px;
     width: 100%;
     text-align: center;
+    /* 固定高度：讓不同符石的內容量不影響 modal 大小 */
+    display: flex;
+    flex-direction: column;
+    height: clamp(480px, 80vh, 680px);
+    max-height: 80vh;
 }
 
 .rune-meaning__body {
-    padding: var(--space-sm) 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-sm) var(--space-xs) 0;
+    /* 細滾動條，金色系 */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.3) transparent;
+}
+.rune-meaning__body::-webkit-scrollbar { width: 4px; }
+.rune-meaning__body::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.3);
+    border-radius: 2px;
 }
 
+/* 位置 · 1/4：是導航資訊，不是標籤，不應有 pill 樣式 */
 .rune-meaning__pos {
-    display: inline-block;
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: 0.5px;
-    color: var(--color-accent-primary);
-    background: rgba(212, 175, 55, 0.12);
-    border-radius: var(--radius-full);
-    padding: var(--space-xs) var(--space-lg);
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 1px;
+    color: rgba(212, 175, 55, 0.6);
+    background: none;
+    border-radius: 0;
+    padding: 0;
     margin-bottom: var(--space-lg);
 }
 
@@ -39,7 +55,7 @@
     color: var(--color-text-primary);
 }
 
-/* 正/逆位：實心色塊，與關鍵詞（描邊藥丸）明顯區別 */
+/* 正/逆位：描邊藥丸，與 keyword tag 同語彙但視覺強度更高 */
 .rune-meaning__orient {
     display: inline-block;
     margin: var(--space-sm) 0 var(--space-md);
@@ -47,15 +63,20 @@
     border-radius: var(--radius-full);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-bold);
-    color: #1a1a1a;
 }
 
+/* 正位：金色描邊，低透明金底 */
 .rune-meaning__orient--upright {
-    background: var(--color-success, #4caf50);
+    background: rgba(212, 175, 55, 0.12);
+    border: 1.5px solid var(--color-accent-primary);
+    color: var(--color-accent-primary);
 }
 
+/* 逆位：暗白色描邊，極低透明白底，傳達「蒙蔽/遮蔽」感 */
 .rune-meaning__orient--reversed {
-    background: var(--color-warning, #e8903a);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: rgba(255, 255, 255, 0.55);
 }
 
 .rune-meaning__keywords {
