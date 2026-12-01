@@ -36,8 +36,8 @@ class CardHoverAuraCanvas {
       }, 150);
     };
     this._onScroll = () => this._invalidateCache();
+    // [fix] scroll listener 移到 attach()，不在 constructor 全局加載
     window.addEventListener('resize', this._onResize);
-    window.addEventListener('scroll', this._onScroll, { passive: true });
     this.resize();
   }
 
@@ -104,13 +104,15 @@ class CardHoverAuraCanvas {
     };
     document.addEventListener('pointerover', this._boundEnter);
     document.addEventListener('pointerout', this._boundLeave);
+    // [fix] scroll listener 在 attach 時才加，跟生命週期對齊
+    window.addEventListener('scroll', this._onScroll, { passive: true });
   }
 
   detach() {
     if (this._boundEnter) document.removeEventListener('pointerover', this._boundEnter);
     if (this._boundLeave) document.removeEventListener('pointerout', this._boundLeave);
     window.removeEventListener('resize', this._onResize);
-    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('scroll', this._onScroll); // [fix] attach 加的，跟著移除
     clearTimeout(this._resizeTimer);
     this.activeEl = null;
     this._cachedCanvasRect = null;

@@ -48,6 +48,8 @@ class FloatingRunesCanvas {
     this._bgGradient = this._buildBgGradient();
 
     this.runes = Array.from({ length: this.runeCount }, () => this._makeRune(true));
+    // [fix] sort 移到 resize()，不在每幀 _loop() 排序（原本每秒 60 次 sort，比多切 font 更貴）
+    this.runes.sort((a, b) => a.size - b.size);
     this.dust = Array.from({ length: this.dustCount }, () => ({
       x: Math.random() * this._lw,
       y: Math.random() * this._lh,
@@ -89,8 +91,8 @@ class FloatingRunesCanvas {
     const { ctx } = this;
     const lw = this._lw, lh = this._lh;
 
-    // [perf] 直接使用快取的 gradient，不再每幀 new
-    ctx.fillStyle = this._bgGradient;
+    // [perf] 直接使用快取的 gradient，不再每幀 new；[fix] null guard 以防 canvas context 重建
+    ctx.fillStyle = this._bgGradient || (this._bgGradient = this._buildBgGradient());
     ctx.fillRect(0, 0, lw, lh);
 
     for (const d of this.dust) {
@@ -103,14 +105,11 @@ class FloatingRunesCanvas {
       ctx.fill();
     }
 
-    // [perf] 按 fontSize 排序分組，減少 ctx.font 切換次數
+    // [fix] sort 已移到 resize()，此處不再 sort
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowBlur = 14;
-
     let lastFont = '';
-    // 先對 runes 做一次 sort by size（in-place，不影響視覺）
-    this.runes.sort((a, b) => a.size - b.size);
 
     for (let i = 0; i < this.runes.length; i++) {
       const r = this.runes[i];
@@ -118,7 +117,13 @@ class FloatingRunesCanvas {
       r.drift += 0.01;
       const x = r.x + Math.sin(r.drift) * 14;
       if (r.y < -50) {
-        this.runes[i] = this._makeRune(false);
+        const newRune = this._makeRune(false);
+        // [fix] 新符文插入正確位置以維持排序（避免每幀全量 sort）
+        let j = i;
+        while (j > 0 && this.runes[j - 1].size > newRune.size) {
+          this.runes[j] = this.runes[j - 1]; j--;
+        }
+        this.runes[j] = newRune;
         continue;
       }
       // [perf] 只有 font 變化時才設定（同 size 的批次共用）
