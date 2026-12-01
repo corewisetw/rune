@@ -257,7 +257,12 @@ class UIManager {
         canvas.className = 'result-rune-card__canvas';
         const runeId = (rune.name || '').toLowerCase();
         canvas.dataset.runeId = runeId;
-        if (rune.isReversed) canvas.dataset.reversed = '1';
+        if (rune.isReversed) {
+            canvas.dataset.reversed = '1';
+            // [fix] 建立時就立即旋轉，卡背第一幀就是逆位，不等 setTimeout 再轉就沒有閃變
+            canvas.style.transform = 'rotate(180deg)';
+            canvas.style.transformOrigin = 'center';
+        }
         card.appendChild(canvas);
         if (window.runeRenderer) {
             // 有 CardMistRevealCanvas 時不直接畫，由 app-main 的翻牌動畫接手

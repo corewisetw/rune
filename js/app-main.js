@@ -824,13 +824,9 @@ class RuneDivinationApp {
                     const tid = setTimeout(() => {
                         if (!canvas.isConnected) return;
                         try {
-                            // 逆位卡：翻牌前先旋轉 canvas，卡背 + 揭示全程在逆位狀態下播放
-                            // frontSrc 是正常圖，透過 CSS rotate(180deg) 讓使用者看到逆位
-                            if (isReversed) {
-                                canvas.style.transform = 'rotate(180deg)';
-                                canvas.style.transformOrigin = 'center';
-                            }
-                            flipCard.flip(); // callback 不需要再旋轉
+                            // [fix] 旋轉已在 UIManager.showResultPage() 建立 canvas 時就套好
+                            // 此處不需要再設，直接翻牌即可
+                            flipCard.flip();
                         } catch (e) {
                             console.warn('[翻牌動畫] flip 失敗，直接顯示:', e);
                             window.runeRenderer.renderToCanvas(canvas, runeId);
