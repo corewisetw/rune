@@ -964,6 +964,8 @@ class RuneDivinationApp {
                     speedScale: 1.2,
                     opacity: 1
                 });
+                // 存實例到 canvas 元素，供 ResizeObserver callback 重新渲染用
+                canvas._flipCard = flipCard;
                 const tid = setTimeout(() => {
                     if (!canvas.isConnected) return;
                     flipCard.flip(() => {
