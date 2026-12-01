@@ -11,6 +11,7 @@ class RuneStoneAssetService {
         this.basePath = set.basePath.replace(/\/$/, '');
         this.surfaceColor = set.surfaceColor || '#101a29';
         this.imageScale = set.imageScale || 1;
+        this.cardBackgroundBrightness = set.cardBackgroundBrightness ?? 1;
         this._imagePromises = new Map();
         // cardBack（全路徑）優先；無則退回 stone back
         this._backUrl = set.cardBack ?? this._joinPath(set.back);
@@ -60,6 +61,7 @@ class RuneStoneAssetService {
         const backImageUrl = new URL(this._backUrl, document.baseURI).href;
         document.documentElement.style.setProperty('--rune-stone-back-image', `url("${backImageUrl}")`);
         document.documentElement.style.setProperty('--rune-stone-surface-color', this.surfaceColor);
+        document.documentElement.style.setProperty('--rune-card-background-brightness', this.cardBackgroundBrightness);
         // cover 模式（卡腕图）用 CSS cover；contain 模式（石頭图）保持比例
         const bgSize = this._backFit === 'cover' ? 'cover' : `${this.imageScale * 100}% auto`;
         document.documentElement.style.setProperty('--rune-stone-image-scale', bgSize);
@@ -94,7 +96,10 @@ class RuneStoneAssetService {
         const drawW = imgW * scale, drawH = imgH * scale;
         ctx.fillStyle = this.surfaceColor;
         ctx.fillRect(0, 0, width, height);
+        ctx.save();
+        ctx.filter = `brightness(${this.cardBackgroundBrightness})`;
         ctx.drawImage(image, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+        ctx.restore();
     }
 
     _drawToFit(ctx, image, width, height, fit) {
