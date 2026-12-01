@@ -124,7 +124,7 @@
     justify-content: center;
     box-shadow: var(--shadow-lg), var(--shadow-glow-gold);
     overflow: hidden;
-    animation: float 3s ease-in-out infinite;
+    animation: float 5s ease-in-out infinite; /* 慢一倍：5s，更舒緩 */
 }
 
 /* 首頁卡片改用華麗卡背，隱藏原符號/光暈 */
@@ -166,7 +166,7 @@
 
 @keyframes float {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-20px); }
+    50%       { transform: translateY(-14px); } /* 減少浮動幅度，不吃掉 padding */
 }
 
 /* ==================== 結果頁面符石卡片 ==================== */

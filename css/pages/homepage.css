@@ -22,13 +22,13 @@
 .hero__subtitle {
     color: var(--color-text-secondary);
     font-size: clamp(0.9rem, 2vw, 1.1rem);
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--space-xl); /* 剪大：給浮動留足夠緩衝區 */
 }
 
 .hero__card-container {
     display: flex;
     justify-content: center;
-    margin: var(--space-xs) 0 var(--space-sm);
+    margin: var(--space-lg) 0 var(--space-sm); /* 上方留更大空間 */
     perspective: 1000px;
 }
 
