@@ -50,7 +50,7 @@ test('PWA manifest is scoped to /rune and references deployed icons', () => {
 test('sitemap contains only existing URLs under /rune and robots points to it', () => {
     const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
     const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url));
-    assert.equal(locations.length, 26);
+    assert.equal(locations.length, 27);
 
     for (const url of locations) {
         assert.equal(url.origin, 'https://corewise.me');
@@ -85,7 +85,7 @@ test('rune directory and generated rune pages use working subpath links and cano
         .filter(name => name.endsWith('.html') && name !== 'index.html')
         .map(name => path.join(root, 'runes', name))];
 
-    assert.equal(pages.length, 25);
+    assert.equal(pages.length, 26);
     for (const file of pages) {
         const html = fs.readFileSync(file, 'utf8');
         assert.doesNotMatch(html, /yourdomain\.com|href="\/(?:runes|)\//);

@@ -1,5 +1,5 @@
 /**
- * 生成 24 個盧恩符石 SEO 內容頁（多語言版）
+ * 生成 24 個 Elder Futhark + Wyrd 空白符石 SEO 內容頁（多語言版）
  * 用法：node scripts/generate-rune-pages.mjs
  *
  * 設計原則：
@@ -22,15 +22,21 @@ const req   = createRequire(root + '/package.json');
 
 const { RUNES_DATA }     = req(root + '/runes-data.js');
 const { RUNES_EXTENDED } = req(root + '/js/data/runes-extended.js');
+const RUNES_ORIENTATION_EN = req(root + '/js/data/runes-orientation-en.js');
 
 mkdirSync(path.join(root, 'runes'), { recursive: true });
 
 // ── 合併基本資料 + 擴充資料 ────────────────────────────────────────────────
 const merged = RUNES_DATA
-    .filter(r => r.name !== 'Wyrd')
     .map(r => {
-        const ext = RUNES_EXTENDED.find(e => e.slug === r.name.toLowerCase());
-        return { ...r, ...(ext || {}) };
+        const slug = r.name.toLowerCase();
+        const ext = RUNES_EXTENDED.find(e => e.slug === slug);
+        const orientationEn = RUNES_ORIENTATION_EN[slug];
+        if (!orientationEn?.upright?.short || !orientationEn?.upright?.detailed
+            || !orientationEn?.reversed?.short || !orientationEn?.reversed?.detailed) {
+            throw new Error(`Missing English orientation copy for rune: ${slug}`);
+        }
+        return { ...r, ...(ext || {}), orientationEn };
     });
 
 // ── UI 標籤 i18n ───────────────────────────────────────────────────────────
@@ -50,7 +56,7 @@ const UI = {
         ctaBtn:     '立即免費占卜',
         prevLabel:  '上一個符石',
         nextLabel:  '下一個符石',
-        allTitle:   'Elder Futhark 24 個符石',
+        allTitle:   '24 個 Elder Futhark 符石 + Wyrd 空白符石',
         breadcrumb: '盧恩符石圖鑑',
         aettLabel:  (a) => a,
         elemLabel:  (e) => `元素：${e}`,
@@ -71,7 +77,7 @@ const UI = {
         ctaBtn:     'Free Divination',
         prevLabel:  'Previous Rune',
         nextLabel:  'Next Rune',
-        allTitle:   'All 24 Elder Futhark Runes',
+        allTitle:   '24 Elder Futhark Runes + Wyrd Blank Rune',
         breadcrumb: 'Rune Library',
         aettLabel:  (a) => a,
         elemLabel:  (e) => `Element: ${e}`,
@@ -105,14 +111,13 @@ function buildPage(rune, allRunes) {
         'en': {
             metaTitle:       rune.metaTitle?.en   || `${rune.name} Rune Meaning`,
             metaDesc:        rune.metaDesc?.en    || '',
-            // upright/reversed 英文：目前使用 aspect 內容的前兩句作為暫代，日後可補全
-            uptShort:        rune.upright.short,     // 待翻譯，暫用中文
-            uptDetail:       rune.upright.detailed,  // 待翻譯，暫用中文
-            revShort:        rune.reversed.short,
-            revDetail:       rune.reversed.detailed,
+            uptShort:        rune.orientationEn.upright.short,
+            uptDetail:       rune.orientationEn.upright.detailed,
+            revShort:        rune.orientationEn.reversed.short,
+            revDetail:       rune.orientationEn.reversed.detailed,
             etymology:       rune.etymology?.en   || '',
             mythology:       rune.mythology?.en   || '',
-            poem:            rune.poem?.zh        || '',   // 詩句統一用中文意譯
+            poem:            rune.poem?.en || rune.poem?.zh || '',
             love:            rune.aspects?.love?.en    || '',
             career:          rune.aspects?.career?.en  || '',
             wealth:          rune.aspects?.wealth?.en  || '',
@@ -130,9 +135,9 @@ function buildPage(rune, allRunes) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title id="page-title">${esc(langs['zh-TW'].metaTitle)}</title>
   <meta name="description"  id="page-desc"    content="${esc(langs['zh-TW'].metaDesc)}">
-  <link rel="canonical"     href="${SITE_URL}/runes/${rune.slug}">
+  <link rel="canonical"     href="${SITE_URL}/runes/${rune.slug}.html">
   <link rel="icon" type="image/svg+xml" href="${SITE_PATH}/assets/icons/favicon.svg">
-  <meta property="og:url"   content="${SITE_URL}/runes/${rune.slug}">
+  <meta property="og:url"   content="${SITE_URL}/runes/${rune.slug}.html">
   <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
   <meta property="og:title" id="og-title"     content="${esc(langs['zh-TW'].metaTitle)}">
   <meta property="og:type"  content="article">
@@ -386,14 +391,14 @@ function buildPage(rune, allRunes) {
 
   <!-- 相鄰符石 -->
   <div class="rune-nav">
-    <a href="${SITE_PATH}/runes/${prev.slug}">
+    <a href="./${prev.slug}.html">
       <div class="rune-nav__sym">${prev.symbol}</div>
       <div>
         <span class="rune-nav__sub i18n" data-key="prevLabel"></span>
         <span class="rune-nav__name">${prev.name}（${prev.chineseName}）</span>
       </div>
     </a>
-    <a class="--next" href="${SITE_PATH}/runes/${next.slug}">
+    <a class="--next" href="./${next.slug}.html">
       <div>
         <span class="rune-nav__sub i18n" data-key="nextLabel"></span>
         <span class="rune-nav__name">${next.name}（${next.chineseName}）</span>
@@ -407,7 +412,7 @@ function buildPage(rune, allRunes) {
     <div class="card-title i18n" data-key="allTitle"></div>
     <div class="rune-grid">
       ${allRunes.map(r =>
-        `<a class="rune-chip${r.slug === rune.slug ? ' --current' : ''}" href="${SITE_PATH}/runes/${r.slug}">` +
+        `<a class="rune-chip${r.slug === rune.slug ? ' --current' : ''}" href="./${r.slug}.html">` +
         `<span class="rune-chip__sym">${r.symbol}</span><span>${r.name}</span></a>`
       ).join('\n      ')}
     </div>
@@ -431,13 +436,13 @@ const UI = {
     etymology:  '📜 詞源與歷史',
     mythology:  '⚡ 北歐神話連結',
     poem:       '📖 古代盧恩詩',
-    poemNote:   '※ 盧恩詩為公共領域歷史文獻（Anglo-Saxon / Norwegian / Icelandic Rune Poems）',
+    poemNote:   ${JSON.stringify(rune.name === 'Wyrd' ? '※ 空白符石沒有古代盧恩詩，是現代增補。' : '※ 盧恩詩為公共領域歷史文獻（Anglo-Saxon / Norwegian / Icelandic Rune Poems）')},
     ctaTitle:   '🔮 親身體驗 ${rune.name} 的指引',
     ctaDesc:    '透過 AI 輔助解讀，探索盧恩符石為你帶來的個人洞見',
     ctaBtn:     '立即免費占卜',
     prevLabel:  '上一個符石',
     nextLabel:  '下一個符石',
-    allTitle:   'Elder Futhark 24 個符石',
+    allTitle:   '24 個 Elder Futhark 符石 + Wyrd 空白符石',
   },
   'en': {
     breadcrumb: 'Rune Library',
@@ -449,13 +454,13 @@ const UI = {
     etymology:  '📜 Etymology & History',
     mythology:  '⚡ Norse Mythology',
     poem:       '📖 Ancient Rune Poem',
-    poemNote:   '※ Rune poems are public domain historical texts.',
+    poemNote:   ${JSON.stringify(rune.name === 'Wyrd' ? '※ The blank rune has no historical rune poem; it is a modern addition.' : '※ Rune poems are public domain historical texts.')},
     ctaTitle:   '🔮 Experience ${rune.name}\\'s Guidance',
     ctaDesc:    'Receive AI-guided personal insights through rune divination',
     ctaBtn:     'Free Divination',
     prevLabel:  'Previous Rune',
     nextLabel:  'Next Rune',
-    allTitle:   'All 24 Elder Futhark Runes',
+    allTitle:   '24 Elder Futhark Runes + Wyrd Blank Rune',
   },
 };
 
@@ -552,12 +557,12 @@ const indexHtml = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Elder Futhark 24 個盧恩符石完整圖鑑 | Rune</title>
-  <meta name="description" content="完整的 Elder Futhark 老弗薩克盧恩符石圖鑑，涵蓋 24 個古老北歐符石的詞源、神話、感情事業財富解讀。">
+  <title>24 Elder Futhark Runes + Wyrd Blank Rune Guide | Rune</title>
+  <meta name="description" content="探索 24 個 Elder Futhark 盧恩符石與現代增補的 Wyrd 空白符石，了解其詞源、神話、感情、事業與財富解讀。">
   <link rel="canonical" href="${SITE_URL}/runes/">
   <link rel="icon" type="image/svg+xml" href="${SITE_PATH}/assets/icons/favicon.svg">
   <meta property="og:url" content="${SITE_URL}/runes/">
-  <meta property="og:title" content="Elder Futhark 24 個盧恩符石完整圖鑑 | Rune">
+  <meta property="og:title" content="Elder Futhark 24 Runes + Wyrd Blank Rune Guide | Rune">
   <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
   <style>
     :root { --bg:#0a0a0a; --bg2:#131620; --text:#e8e6df; --text2:#b0aaa0;
@@ -587,11 +592,11 @@ const indexHtml = `<!DOCTYPE html>
 <body>
 <nav class="nav"><a href="${SITE_PATH}/">🔮 Rune</a></nav>
 <div class="container">
-  <h1>🔮 Elder Futhark 盧恩符石圖鑑</h1>
-  <p class="sub">24 個古老北歐符石的完整解析——詞源、神話、感情 · 事業 · 財富</p>
+  <h1>🔮 Elder Futhark 24 個符石 + Wyrd 空白符石圖鑑</h1>
+  <p class="sub">24 個古老北歐符石與現代 Wyrd 空白符石的完整解析——詞源、神話、感情 · 事業 · 財富</p>
   <div class="grid">
     ${merged.map(r =>
-      `<a class="rune-card" href="${SITE_PATH}/runes/${r.slug}">` +
+      `<a class="rune-card" href="./${r.slug}.html">` +
       `<div class="sym">${r.symbol}</div>` +
       `<div><div class="name">${r.name}</div>` +
       `<div class="zh">${r.chineseName}</div>` +

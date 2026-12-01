@@ -720,6 +720,45 @@ const RUNES_EXTENDED = [
         metaTitle: { zh: '歐斯拉茲（Othala）符石意義｜家園與傳承的盧恩', en: 'Othala Rune Meaning | Home, Heritage & Ancestral Legacy' },
         metaDesc:  { zh: '深入了解歐斯拉茲（Othala）盧恩符石，探索家園與祖先遺產的象徵，以及在感情、事業、財富方面的完整占卜解析。', en: 'Othala rune guide: home, ancestral heritage, and interpretations for love, career, and wealth in Elder Futhark.' },
     },
+    {
+        slug: 'wyrd',
+        aett: 'Beyond the Aetts', aettZh: '阿特之外',
+        element: 'Unknown', elementZh: '未知',
+
+        etymology: {
+            en: 'Wyrd comes from Old English wyrd, meaning fate or what has come to pass. The blank rune is a modern addition to some rune sets, not one of the historical 24 Elder Futhark characters.',
+            zh: 'Wyrd 一詞源自古英語 wyrd，意為命運或已然發生之事。空白符石是部分現代符石系統的增補，並非歷史上的 24 個 Elder Futhark 字符之一。',
+        },
+
+        poem: {
+            source: 'No historical rune poem',
+            en: 'The blank rune is a modern addition and has no historical rune poem.',
+            zh: '空白符石是現代增補，沒有對應的古代盧恩詩。',
+        },
+
+        mythology: {
+            en: 'The idea of wyrd as fate resonates with the Norns—Urðr, Verðandi, and Skuld—who shape what was, what is, and what may come. The blank stone itself, however, is a modern divination convention rather than an ancient rune.',
+            zh: 'Wyrd 作為命運的概念與諾倫三女神（Urðr、Verðandi、Skuld）相呼應，她們象徵過去、現在與未來的流轉。然而，空白符石本身是現代占卜慣例，並非古代盧恩符文。',
+        },
+
+        aspects: {
+            love: {
+                en: 'The outcome of a relationship is not fully known. Release the need to force an answer, stay present with one another, and allow the next chapter to unfold.',
+                zh: '感情的走向尚未明朗。放下急於得到答案的執著，珍惜當下的相處，讓關係的下一章自然展開。',
+            },
+            career: {
+                en: 'A career path may be opening in an unexpected direction. Accept that not every detail can be planned; stay attentive and make the best choice with the information you have.',
+                zh: '職涯可能正朝意想不到的方向開展。接受並非每件事都能預先規劃，保持覺察，並依目前掌握的資訊做出最好的選擇。',
+            },
+            wealth: {
+                en: 'Financial outcomes remain uncertain. Avoid risky decisions based on guesses, protect what you can, and give events time to reveal their direction.',
+                zh: '財務結果仍有不確定性。避免依猜測做出高風險決定，妥善守住現有資源，讓局勢逐漸明朗。',
+            },
+        },
+
+        metaTitle: { zh: 'Wyrd 空白符石意義｜未知、命運與可能性', en: 'Wyrd Blank Rune Meaning | Fate, the Unknown & Possibility' },
+        metaDesc: { zh: '了解 Wyrd 空白符石所代表的未知、命運與可能性，並認識它作為現代占卜增補、並非歷史 Elder Futhark 符文的背景。', en: 'Explore the Wyrd blank rune’s themes of fate and possibility, with historical context on its status as a modern addition rather than an Elder Futhark rune.' },
+    },
 ];
 
 if (typeof window !== 'undefined') {

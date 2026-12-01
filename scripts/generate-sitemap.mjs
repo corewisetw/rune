@@ -24,11 +24,10 @@ const pages = [
     { loc: '/',             priority: '1.0', changefreq: 'weekly'  },
     // 符石圖鑑目錄頁
     { loc: '/runes/',       priority: '0.8', changefreq: 'monthly' },
-    // 24 個符石頁：SEO 核心
+    // 24 個 Elder Futhark 符石與 Wyrd 空白符石頁：SEO 核心
     ...RUNES_DATA
-        .filter(r => r.name !== 'Wyrd')
         .map(r => ({
-            loc:        `/runes/${r.name.toLowerCase()}`,
+            loc:        `/runes/${r.name.toLowerCase()}.html`,
             priority:   '0.7',
             changefreq: 'monthly',
         })),
@@ -50,7 +49,7 @@ ${urls}
 </urlset>`;
 
 const out = path.join(root, 'sitemap.xml');
-writeFileSync(out, xml.trim() + '\n', 'utf8');
+writeFileSync(out, xml.trim().replace(/\r?\n/g, '\r\n') + '\r\n', 'utf8');
 console.log(`✅ sitemap.xml 生成完成（${pages.length} 個 URL）`);
 console.log(`   網域：${DOMAIN}`);
 console.log(`   輸出：${out}`);

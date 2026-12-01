@@ -34,6 +34,9 @@ node pool-run.mjs tests/ux-review.mjs
 | `verify-flip-shuffle.mjs` | 完整占卜流程：頁面載入 → 洗牌 Canvas → 結果頁 → 翻牌渲染 | PORT |
 | `verify-error-handling.mjs` | AI API 失敗後 UI 是否正確顯示錯誤狀態（不卡死） | PORT |
 | `quota-limit-verify.mjs` | 驗證第 4 次鎖定、不呼叫 AI、秒級倒數與手機版版面；檢查 Ko-fi sub-CTA 配色及 hover | PORT
+| `rune-en-orientation-verify.mjs` | 切換英文符石頁，確認正位、逆位文案為英文且繁中切換正常 | PORT
+| `rune-directory-links-verify.mjs` | 點擊圖鑑連結驗證 Fehu / Wyrd 導頁，並確認空白符石內容 | PORT
+| `rune-en-orientation.test.cjs` | 靜態檢查 25 個生成頁都有完整英文正逆位內容 | 無
 
 **使用方式**：
 ```bash
