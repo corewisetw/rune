@@ -33,6 +33,7 @@
 @import './components/history.css';
 @import './components/rune-meaning.css';
 @import './components/rate-limit.css';
+@import './components/footer.css';
 
 /* ==================== 頁面層 ==================== */
 @import './pages/homepage.css';

@@ -1,0 +1,71 @@
+/* ── 底部固定 Footer ──────────────────────────────────────────────────── */
+.site-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: rgba(10, 15, 30, 0.92);
+    border-top: 1px solid #1c2035;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 0.78rem;
+    color: #4a4f65;
+    z-index: 90;
+    letter-spacing: 0.03em;
+}
+
+.site-footer a {
+    color: #6a7090;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+.site-footer a:hover { color: var(--color-accent-primary); }
+
+/* ── Ko-fi 贊助按鈕（Navbar 右側）────────────────────────────────────── */
+.btn-kofi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.15s;
+    overflow: hidden;
+    /* 佔位背景，放上素材後自動消失 */
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.btn-kofi:hover { opacity: 0.8; transform: scale(1.08); }
+
+/* 素材圖片 */
+.btn-kofi__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* 素材未載入時的 fallback emoji */
+.btn-kofi__fallback {
+    font-size: 1.1rem;
+    display: none;   /* 預設隱藏，圖片 onerror 時才顯示 */
+}
+
+/* ── 側邊選單的 Ko-fi 連結 ───────────────────────────────────────────── */
+.side-menu__link--kofi {
+    color: #c8a84b !important;
+    margin-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    padding-top: 16px !important;
+}
+.side-menu__link--kofi:hover { color: var(--color-accent-primary) !important; }
+
+/* ── 讓內容不被 Footer 遮住 ──────────────────────────────────────────── */
+.container {
+    padding-bottom: 56px;
+}
