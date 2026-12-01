@@ -88,9 +88,9 @@
 /* 未解義 badge */
 .history__no-ai {
     font-size: 10px;
-    color: rgba(220, 160, 90, 0.85);
-    background: rgba(200, 100, 40, 0.1);
-    border: 1px solid rgba(200, 100, 40, 0.28);
+    color: var(--color-warning);
+    background: rgba(245, 166, 35, 0.1);
+    border: 1px solid rgba(245, 166, 35, 0.3);
     border-radius: var(--radius-full);
     padding: 2px 7px;
     white-space: nowrap;
@@ -255,8 +255,8 @@
     align-items: flex-start;
     gap: var(--space-md);
     padding: var(--space-md) var(--space-lg);
-    background: rgba(180, 90, 30, 0.07);
-    border: 1px solid rgba(200, 110, 40, 0.22);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
     border-radius: var(--radius-md);
 }
 
@@ -265,7 +265,6 @@
     line-height: 1;
     flex-shrink: 0;
     margin-top: 2px;
-    opacity: 0.75;
 }
 
 .hd-no-ai__body {
@@ -277,13 +276,13 @@
 .hd-no-ai__title {
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    color: rgba(230, 165, 90, 0.9);
+    color: var(--color-warning);
     letter-spacing: 0.03em;
 }
 
 .hd-no-ai__hint {
     font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary, #666);
+    color: var(--color-text-secondary);
     line-height: 1.5;
 }
 

@@ -214,10 +214,10 @@ class AIInterpreter {
     _generateFourRunesInterpretation(session) {
         const [overall, past, present, future] = session.selectedRunes;
         return [
+            `<strong>總體建議</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`,
             `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
             `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
             `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
-            `<strong>總體建議</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`,
         ];
     }
 
