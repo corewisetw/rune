@@ -193,20 +193,34 @@
 
 /* ==================== 操作按鈕區 ==================== */
 
+/* 行動按鈕：固定在底部，不被內容推出視野 */
 .result-actions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
     display: flex;
-    gap: var(--space-md);
     justify-content: center;
-    margin: var(--space-lg) auto 0;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, rgba(10, 10, 15, 0.97) 55%, transparent);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     flex-wrap: wrap;
-    padding-bottom: var(--space-lg);
 }
 
-/* 行動按鈕縮小 */
-.result-actions .btn {
-    padding: 0.45rem var(--space-lg);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
+/* 固定列時移除按鈕光暈（避免在游標說明區競爭） */
+.result-actions .btn--primary {
+    box-shadow: var(--shadow-sm);
+}
+.result-actions .btn--primary:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* 結果頁底部聽賭區，避免固定列按鈕覆蓋內容 */
+.result-page {
+    padding-bottom: 80px;
 }
 
 /* ==================== 響應式 ==================== */
