@@ -894,6 +894,17 @@ class RuneDivinationApp {
     }
 
     /**
+     * 重置應用狀態並回首頁
+     */
+    reset() {
+        this.currentSession = null;
+        this._isShuffling = false;
+        this.meaningIndex = 0;
+        sessionStorage.removeItem('rune_last_result');
+        this.ui.showPage('homepage');
+    }
+
+    /**
      * 處理返回
      */
     handleBack() {
