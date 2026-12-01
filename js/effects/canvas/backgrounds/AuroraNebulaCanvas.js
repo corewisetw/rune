@@ -15,7 +15,8 @@ class AuroraNebulaCanvas {
     this.stars = [];
     this.rafId = null;
     this.running = false;
-    this._bgGradient = null; // [perf] 快取背景漸層，只在 resize 重建
+    this._bgGradient = null;    // [perf] 快取背景漸層，只在 resize 重建
+    this._ribbonGrads = null;  // [perf] 快取 3 條 ribbon gradient，只在 resize 重建
 
     // [perf] resize debounce 200ms
     this._resizeTimer = null;
@@ -44,8 +45,9 @@ class AuroraNebulaCanvas {
     this.canvas.style.height = this._lh + 'px';
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // [perf] resize 時才重建背景漸層
+    // [perf] resize 時才重建背景漸層 & ribbon gradients
     this._bgGradient = this._buildBgGradient();
+    this._ribbonGrads = this._buildRibbonGrads();
 
     this.stars = Array.from({ length: 200 }, () => ({
       x: Math.random() * this._lw,
@@ -67,7 +69,25 @@ class AuroraNebulaCanvas {
     return g;
   }
 
-  _drawRibbon(yBase, amp, freq, speed, color1, color2) {
+  // [perf] 預建 3 條 ribbon 的 gradient（yBase/amp 固定，只 resize 才換）
+  _buildRibbonGrads() {
+    const { ctx, _lh: lh } = this;
+    const defs = [
+      { yBase: lh * 0.28, amp: 60,  c1: 'rgba(16, 185, 129, 0.18)', c2: 'rgba(56, 189, 248, 0.07)' },
+      { yBase: lh * 0.44, amp: 75,  c1: 'rgba(139, 92, 246, 0.16)', c2: 'rgba(20, 184, 166, 0.06)' },
+      { yBase: lh * 0.20, amp: 45,  c1: 'rgba(212, 175, 55, 0.10)', c2: 'rgba(99, 102, 241, 0.05)' },
+    ];
+    return defs.map(({ yBase, amp, c1, c2 }) => {
+      const g = ctx.createLinearGradient(0, yBase - amp * 1.6, 0, yBase + amp * 2.8);
+      g.addColorStop(0,    'rgba(0,0,0,0)');
+      g.addColorStop(0.35, c1);
+      g.addColorStop(0.7,  c2);
+      g.addColorStop(1,    'rgba(0,0,0,0)');
+      return g;
+    });
+  }
+
+  _drawRibbon(yBase, amp, freq, speed, gradObj) {
     const { ctx, _lw: lw, _lh: lh, time } = this;
     ctx.save();
     ctx.beginPath();
@@ -80,13 +100,7 @@ class AuroraNebulaCanvas {
     }
     ctx.lineTo(lw, lh);
     ctx.closePath();
-
-    const grad = ctx.createLinearGradient(0, yBase - amp * 1.6, 0, yBase + amp * 2.8);
-    grad.addColorStop(0,    'rgba(0,0,0,0)');
-    grad.addColorStop(0.35, color1);
-    grad.addColorStop(0.7,  color2);
-    grad.addColorStop(1,    'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
+    ctx.fillStyle = gradObj; // [perf] 使用快取 gradient，不再每幀 new
     ctx.globalCompositeOperation = 'screen';
     ctx.fill();
     ctx.restore();
@@ -112,10 +126,11 @@ class AuroraNebulaCanvas {
       ctx.fill();
     }
 
-    // 極光絲帶（三層）：綠-青 / 紫-綠 / 金-藍
-    this._drawRibbon(lh * 0.28, 60,  0.0030,  0.80, 'rgba(16, 185, 129, 0.18)', 'rgba(56, 189, 248, 0.07)');
-    this._drawRibbon(lh * 0.44, 75,  0.0023, -0.55, 'rgba(139, 92, 246, 0.16)', 'rgba(20, 184, 166, 0.06)');
-    this._drawRibbon(lh * 0.20, 45,  0.0040,  0.45, 'rgba(212, 175, 55, 0.10)', 'rgba(99, 102, 241, 0.05)');
+    // 極光絲帶（三層）：使用快取 gradient
+    const rg = this._ribbonGrads || (this._ribbonGrads = this._buildRibbonGrads());
+    this._drawRibbon(lh * 0.28, 60,  0.0030,  0.80, rg[0]);
+    this._drawRibbon(lh * 0.44, 75,  0.0023, -0.55, rg[1]);
+    this._drawRibbon(lh * 0.20, 45,  0.0040,  0.45, rg[2]);
 
     this.rafId = requestAnimationFrame(() => this._loop());
   }

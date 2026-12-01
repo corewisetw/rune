@@ -42,9 +42,9 @@ class RuneDivinationApp {
         this.theme = ThemeManager.getInstance();
         this.cache = new CacheService();
         
-        // 服務
-        this.interpreter  = new AIInterpreter();
-        this.rateLimiter  = new RateLimiter({ dailyLimit: 3 });
+        // 服務（[perf] AIInterpreter / RateLimiter 惰載入，showResult() 才初始化）
+        this.interpreter  = null;
+        this.rateLimiter  = null;
         this.kofiUrl      = 'https://ko-fi.com/corewise';
         
         // 符石庫
@@ -154,6 +154,33 @@ class RuneDivinationApp {
      */
     _initializeRunesLibrary() {
         return RUNES_DATA.map(data => new RuneCard(data));
+    }
+
+    /**
+     * [perf] 動態載入 script（重複呼叫安全）
+     */
+    _loadScript(src) {
+        if (document.querySelector(`script[src="${src}"]`)) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src; s.onload = resolve; s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    }
+
+    /**
+     * [perf] 惰載入 AI 服務：首次 showResult() 時才載入
+     */
+    async _ensureAIServices() {
+        if (this.interpreter && this.rateLimiter) return;
+        if (typeof RateLimiter === 'undefined') {
+            await this._loadScript('js/services/RateLimiter.js');
+        }
+        if (typeof AIInterpreter === 'undefined') {
+            await this._loadScript('js/services/AIInterpreter.js');
+        }
+        if (!this.rateLimiter) this.rateLimiter = new RateLimiter({ dailyLimit: 3 });
+        if (!this.interpreter) this.interpreter = new AIInterpreter();
     }
 
     /**
@@ -768,6 +795,9 @@ class RuneDivinationApp {
 
         // 翻牌動畫（preset: mist）
         this._applyFlipToResultCards();
+
+        // [perf] 惰載入 AI 服務（首次呼叫才載入）
+        await this._ensureAIServices();
 
         try {
             // ── Rate limit 檢查（只在真實 API 模式下計算）────────────────
