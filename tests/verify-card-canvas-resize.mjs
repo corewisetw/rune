@@ -65,37 +65,33 @@ async (page) => {
   await page.screenshot({ path: SHOT + '03-result-restored.png' });
 
   // 5. 分析結果
-  var checks = after.map(function(a, i) {
-    var b = before[i] || {};
-    var dpr = 1; // Playwright default
-    // canvas bitmap 應等於 cssW * dpr（表示已重繪）
-    var bitmapMatchesCss = Math.abs(a.w - Math.round(a.cssW * dpr)) <= 2;
-    return {
-      index: i,
-      beforeW: b.w,
-      afterW: a.w,
-      cssW: a.cssW,
-      slotW: a.slotW,
-      bitmapMatchesCss: bitmapMatchesCss,
-      hasFlipCard: a.hasFlipCard,
-      flipComplete: a.flipComplete
-    };
+  // 新架構：翻牌完成後 canvas 應被隱藏，CSS front face 接手
+  var canvasHidden = await page.evaluate(function() {
+    var canvases = Array.from(document.querySelectorAll('#selectedRunes .rune-card-slot__canvas'));
+    return canvases.map(function(c) {
+      var front = c.closest('.rune-card-slot')?.querySelector('.rune-card-slot__front');
+      return {
+        canvasHidden: c.style.visibility === 'hidden',
+        frontOpacity: front ? window.getComputedStyle(front).opacity : '0',
+        flipComplete: c.dataset.flipComplete === 'true'
+      };
+    });
   });
 
-  var allBitmapOk = checks.every(function(c) { return c.bitmapMatchesCss; });
-  var allHaveFlip = checks.every(function(c) { return c.hasFlipCard; });
-  var anyFlipDone = checks.some(function(c) { return c.flipComplete; });
+  var allCanvasHidden = canvasHidden.every(function(c) { return c.canvasHidden; });
+  var allFrontVisible = canvasHidden.every(function(c) { return parseFloat(c.frontOpacity) >= 0.9; });
+  var anyFlipDone = canvasHidden.some(function(c) { return c.flipComplete; });
 
   return {
-    pass: allBitmapOk && allHaveFlip,
+    pass: allCanvasHidden && allFrontVisible,
     canvasCount: after.length,
-    checks: checks,
-    allBitmapOk: allBitmapOk,
-    allHaveFlipRef: allHaveFlip,
+    allCanvasHidden: allCanvasHidden,
+    allFrontVisible: allFrontVisible,
     anyFlipDone: anyFlipDone,
+    details: canvasHidden,
     shots: SHOT,
-    summary: (allBitmapOk ? 'bitmap OK' : 'bitmap FAIL') +
-             ' | ' + (allHaveFlip ? 'flipCard ref OK' : 'flipCard ref MISSING') +
-             ' | ' + after.length + ' canvases found'
+    summary: (allCanvasHidden ? '翻牌後 canvas 已隱藏' : 'canvas 未隱藏!') +
+             ' | ' + (allFrontVisible ? 'CSS front 可見' : 'CSS front 不可見!') +
+             ' | ' + after.length + ' canvases'
   }
 }
