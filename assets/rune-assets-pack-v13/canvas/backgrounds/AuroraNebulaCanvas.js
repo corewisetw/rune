@@ -1,6 +1,11 @@
 /**
- * AuroraNebulaCanvas — 北歐暗夜星光極光（流動極光絲帶 + 閃爍星光）
+ * AuroraNebulaCanvas — 北歐暗夜極光（流動極光絲帶 + 閃爍星光）
  * 用法：const bg = new AuroraNebulaCanvas(); bg.start();
+ *
+ * [perf] 優化項目：
+ *   - resize 加 200ms debounce，避免拖曳視窗時每幀重建粒子
+ *   - 背景漸層快取到 this._bgGradient，只在 resize 時重建（原本每幀 new）
+ *   - 正確設定 DPR，高解析螢幕不模糊
  */
 class AuroraNebulaCanvas {
   constructor(options = {}) {
@@ -10,7 +15,14 @@ class AuroraNebulaCanvas {
     this.stars = [];
     this.rafId = null;
     this.running = false;
-    this._onResize = () => this.resize();
+    this._bgGradient = null; // [perf] 快取背景漸層，只在 resize 重建
+
+    // [perf] resize debounce 200ms
+    this._resizeTimer = null;
+    this._onResize = () => {
+      clearTimeout(this._resizeTimer);
+      this._resizeTimer = setTimeout(() => this.resize(), 200);
+    };
     this.resize();
   }
 
@@ -22,35 +34,58 @@ class AuroraNebulaCanvas {
   }
 
   resize() {
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
-    this.stars = Array.from({ length: 180 }, () => ({
-      x: Math.random() * this.canvas.width,
-      y: Math.random() * this.canvas.height,
-      r: 0.4 + Math.random() * 1.4,
-      a: 0.25 + Math.random() * 0.75,
+    // [perf] 正確 DPR 處理，限制最大 2 倍避免 4K 爆記憶體
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this._lw = window.innerWidth;
+    this._lh = window.innerHeight;
+    this.canvas.width  = Math.round(this._lw * dpr);
+    this.canvas.height = Math.round(this._lh * dpr);
+    this.canvas.style.width  = this._lw + 'px';
+    this.canvas.style.height = this._lh + 'px';
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // [perf] resize 時才重建背景漸層
+    this._bgGradient = this._buildBgGradient();
+
+    this.stars = Array.from({ length: 200 }, () => ({
+      x: Math.random() * this._lw,
+      y: Math.random() * this._lh,
+      r: 0.4 + Math.random() * 1.6,
+      a: 0.2 + Math.random() * 0.8,
       phase: Math.random() * Math.PI * 2,
-      speed: 0.8 + Math.random() * 1.5
+      speed: 0.6 + Math.random() * 1.8
     }));
   }
 
+  // [perf] 抽出背景漸層建立，只在 resize 呼叫
+  _buildBgGradient() {
+    const { ctx, _lw: lw, _lh: lh } = this;
+    const g = ctx.createLinearGradient(0, 0, 0, lh);
+    g.addColorStop(0,   '#040814');
+    g.addColorStop(0.6, '#081221');
+    g.addColorStop(1,   '#02040a');
+    return g;
+  }
+
   _drawRibbon(yBase, amp, freq, speed, color1, color2) {
-    const { ctx, canvas, time } = this;
+    const { ctx, _lw: lw, _lh: lh, time } = this;
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(0, canvas.height);
-    for (let x = 0; x <= canvas.width; x += 24) {
-      const y = yBase + Math.sin(x * freq + time * speed) * amp + Math.cos(x * freq * 0.5 - time * speed * 0.7) * (amp * 0.5);
+    ctx.moveTo(0, lh);
+    for (let x = 0; x <= lw; x += 20) {
+      const y = yBase
+        + Math.sin(x * freq + time * speed) * amp
+        + Math.cos(x * freq * 0.5 - time * speed * 0.7) * (amp * 0.5);
       ctx.lineTo(x, y);
     }
-    ctx.lineTo(canvas.width, canvas.height);
+    ctx.lineTo(lw, lh);
     ctx.closePath();
 
     const grad = ctx.createLinearGradient(0, yBase - amp * 1.6, 0, yBase + amp * 2.8);
-    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(0,    'rgba(0,0,0,0)');
     grad.addColorStop(0.35, color1);
-    grad.addColorStop(0.7, color2);
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    grad.addColorStop(0.7,  color2);
+    grad.addColorStop(1,    'rgba(0,0,0,0)');
     ctx.fillStyle = grad;
     ctx.globalCompositeOperation = 'screen';
     ctx.fill();
@@ -59,27 +94,28 @@ class AuroraNebulaCanvas {
 
   _loop() {
     if (!this.running) return;
-    const { ctx, canvas } = this;
+    const { ctx } = this;
+    const lw = this._lw, lh = this._lh;
     this.time += 0.008;
 
-    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    bg.addColorStop(0, '#040814');
-    bg.addColorStop(0.6, '#081221');
-    bg.addColorStop(1, '#02040a');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // [perf] 使用快取的背景漸層
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = this._bgGradient || (this._bgGradient = this._buildBgGradient());
+    ctx.fillRect(0, 0, lw, lh);
 
+    // 閃爍星光
     for (const s of this.stars) {
       const twinkle = 0.4 + 0.6 * Math.sin(this.time * s.speed + s.phase);
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(225, 242, 255, ${s.a * twinkle})`;
+      ctx.fillStyle = `rgba(225, 242, 255, ${(s.a * twinkle).toFixed(3)})`;
       ctx.fill();
     }
 
-    this._drawRibbon(canvas.height * 0.30, 55, 0.0030, 0.8, 'rgba(16, 185, 129, 0.16)', 'rgba(56, 189, 248, 0.06)');
-    this._drawRibbon(canvas.height * 0.45, 70, 0.0023, -0.55, 'rgba(139, 92, 246, 0.14)', 'rgba(20, 184, 166, 0.05)');
-    this._drawRibbon(canvas.height * 0.22, 42, 0.0040, 0.45, 'rgba(212, 175, 55, 0.08)', 'rgba(99, 102, 241, 0.04)');
+    // 極光絲帶（三層）：綠-青 / 紫-綠 / 金-藍
+    this._drawRibbon(lh * 0.28, 60,  0.0030,  0.80, 'rgba(16, 185, 129, 0.18)', 'rgba(56, 189, 248, 0.07)');
+    this._drawRibbon(lh * 0.44, 75,  0.0023, -0.55, 'rgba(139, 92, 246, 0.16)', 'rgba(20, 184, 166, 0.06)');
+    this._drawRibbon(lh * 0.20, 45,  0.0040,  0.45, 'rgba(212, 175, 55, 0.10)', 'rgba(99, 102, 241, 0.05)');
 
     this.rafId = requestAnimationFrame(() => this._loop());
   }
@@ -93,8 +129,10 @@ class AuroraNebulaCanvas {
 
   stop() {
     this.running = false;
+    clearTimeout(this._resizeTimer); // [perf] 清除 debounce 計時器
     window.removeEventListener('resize', this._onResize);
     if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
   }
 }
 

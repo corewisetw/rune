@@ -2,7 +2,7 @@
   "selectedFiles": {
     "cardBack": "images/card-backs/card-back-01-norse-gold.jpg",
     "runeCardRendererJs": "canvas/RuneCardRenderer.js",
-    "backgroundJs": "canvas/backgrounds/FloatingRunesCanvas.js",
+    "backgroundJs": "canvas/backgrounds/AuroraNebulaCanvas.js",
     "clickEffectJs": "canvas/click-effects/RuneAscendCanvas.js",
     "flipEffectJs": "canvas/card-effects/CardMistRevealCanvas.js",
     "hoverEffectJs": "canvas/card-effects/CardHoverAuraCanvas.js",
@@ -17,7 +17,7 @@
       "glowOpacity": 0.55
     },
     "bg": {
-      "type": "runes",
+      "type": "aurora",
       "enabled": true,
       "opacity": 1
     },

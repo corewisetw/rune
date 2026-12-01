@@ -96,7 +96,7 @@ class RuneDivinationApp {
         // （浮動符文背景 + 符文升起點擊），取代並行的粒子特效
         if (typeof CanvasEffectsManager !== 'undefined') {
             this.canvasFx = new CanvasEffectsManager({ clickSpeedScale: 0.7, clickSizeScale: 0.6, clickOpacity: 0.35 });
-            this.canvasFx.setBackground('runes');
+            this.canvasFx.setBackground('aurora');
             this.canvasFx.setClickEffect('rune-ascend');
             this.canvasFx.bindClickSelector(null);
             window.canvasFx = this.canvasFx;
