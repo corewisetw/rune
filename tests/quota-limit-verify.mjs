@@ -32,6 +32,15 @@ async (page) => {
 
       const lock = document.querySelector('.rate-limit');
       const style = lock ? getComputedStyle(lock) : null;
+      const kofi = lock?.querySelector('.rate-limit__kofi');
+      const tomorrow = lock?.querySelector('.rate-limit__tomorrow');
+      const kofiStyle = kofi ? getComputedStyle(kofi) : null;
+      const tomorrowStyle = tomorrow ? getComputedStyle(tomorrow) : null;
+      const colorProbe = document.createElement('span');
+      colorProbe.style.color = 'var(--color-text-secondary)';
+      document.body.appendChild(colorProbe);
+      const subCtaColor = getComputedStyle(colorProbe).color;
+      colorProbe.remove();
       return {
         aiCalls,
         lockVisible: !!lock && style.display !== 'none',
@@ -41,8 +50,14 @@ async (page) => {
         cardBorderRadius: style?.borderRadius || '',
         quotaUsed: app.rateLimiter.getUsed(),
         quotaLimit: app.rateLimiter.dailyLimit,
-        kofiHref: lock?.querySelector('.rate-limit__kofi')?.getAttribute('href') || '',
-        tomorrowButton: !!lock?.querySelector('.rate-limit__tomorrow'),
+        kofiHref: kofi?.getAttribute('href') || '',
+        kofiBackground: kofiStyle?.backgroundColor || '',
+        kofiBorder: kofiStyle?.borderColor || '',
+        kofiColor: kofiStyle?.color || '',
+        subCtaColor,
+        tomorrowBackground: tomorrowStyle?.backgroundColor || '',
+        tomorrowBorder: tomorrowStyle?.borderColor || '',
+        tomorrowButton: !!tomorrow,
       };
     } finally {
       app.interpreter.interpret = originalInterpret;
@@ -50,6 +65,14 @@ async (page) => {
       else localStorage.setItem(storageKey, previousQuota);
     }
   });
+
+  await page.locator('.rate-limit__kofi').hover();
+  await page.waitForTimeout(250);
+  const kofiHover = await page.locator('.rate-limit__kofi').evaluate(el => ({
+    background: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color,
+  }));
+  await page.mouse.move(0, 0);
 
   await page.waitForTimeout(1200);
   const laterCountdown = await page.locator('[data-rate-limit-countdown]').textContent().catch(() => '');
@@ -74,6 +97,11 @@ async (page) => {
     && mobileLayout.documentWidth <= mobileLayout.viewportWidth
     && mobileLayout.cardWidth <= mobileLayout.viewportWidth
     && result.kofiHref === 'https://ko-fi.com/corewise'
+    && result.kofiBackground === result.tomorrowBackground
+    && result.kofiBorder === result.tomorrowBorder
+    && result.kofiColor === result.subCtaColor
+    && kofiHover.background !== result.kofiBackground
+    && kofiHover.color !== result.kofiColor
     && result.tomorrowButton;
-  return { pass, result: { ...result, laterCountdown, countdownTicks, mobileLayout } };
+  return { pass, result: { ...result, kofiHover, laterCountdown, countdownTicks, mobileLayout } };
 }

@@ -126,14 +126,15 @@
 }
 
 .rate-limit__kofi {
-    border-color: rgb(212 175 55 / 32%);
-    background: linear-gradient(135deg, rgb(212 175 55 / 18%), rgb(244 208 63 / 9%));
-    color: var(--color-accent-secondary);
+    border-color: rgb(255 255 255 / 14%);
+    background: rgb(255 255 255 / 4%);
+    color: var(--color-text-secondary);
 }
 
 .rate-limit__kofi:hover {
-    border-color: rgb(244 208 63 / 62%);
-    background: rgb(212 175 55 / 22%);
+    border-color: rgb(255 255 255 / 28%);
+    background: rgb(255 255 255 / 8%);
+    color: var(--color-text-primary);
     transform: translateY(-1px);
 }
 
@@ -168,9 +169,16 @@ body.light-theme .rate-limit__usage {
     background: rgb(20 30 45 / 3%);
 }
 
-body.light-theme .rate-limit__tomorrow {
+body.light-theme .rate-limit__tomorrow,
+body.light-theme .rate-limit__kofi {
     border-color: rgb(20 30 45 / 16%);
     background: rgb(20 30 45 / 3%);
+}
+
+body.light-theme .rate-limit__kofi:hover {
+    border-color: rgb(20 30 45 / 28%);
+    background: rgb(20 30 45 / 8%);
+    color: var(--color-text-primary);
 }
 
 @keyframes rate-limit-enter {
