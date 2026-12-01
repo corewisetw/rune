@@ -192,7 +192,7 @@
 #runeLibraryModal {
     background: transparent;
 }
-/* 圖鑑 drawer：全屏左側貧贴、左邊線強調 */
+/* 圖鑑 drawer：全屏左側貧贴、左邊線強調、气甲內置縮小 */
 #runeLibraryModal .modal__content {
     background: rgba(8, 12, 28, 0.95);
     backdrop-filter: blur(8px);
@@ -200,6 +200,30 @@
     border: none;
     border-left: 1px solid rgb(203 203 203 / 30%);
     box-shadow: -4px 0 32px rgba(0, 0, 0, 0.5);
+    padding: var(--space-lg);
+    padding-top: calc(var(--space-lg) + 8px);
+}
+#runeLibraryModal .modal__header {
+    margin-bottom: var(--space-xs);
+}
+#runeLibraryModal .modal__title {
+    font-size: var(--font-size-xl);
+    margin-bottom: 2px;
+}
+
+/* 符石含義 modal：減少兩側 padding，讓關鍵字排成一排 */
+#runeMeaningModal .modal__content {
+    padding: var(--space-lg);
+    padding-top: calc(var(--space-lg) + 8px);
+}
+
+/* typeModal/questionModal：小對話框，不需要 flex 滚動佈局 */
+#typeModal .modal__content,
+#questionModal .modal__content {
+    display: block;
+    height: auto;
+    overflow: visible;
+    max-height: calc(100dvh - 2 * var(--space-xl));
 }
 
 /* 占卜紀錄：內容小（5 筆以內），紧湊內置 */

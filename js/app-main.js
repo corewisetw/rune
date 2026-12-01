@@ -359,7 +359,7 @@ class RuneDivinationApp {
         this.libraryDrawer.showDetail(html, {
             backLabel: '← 返回',
             subtitle: `${rune.name}（${rune.chineseName}） · ${this.currentRuneIndex + 1}/${total}`,
-            counter: `${this.currentRuneIndex + 1} / ${total}`
+            // counter 移除：subtitle 已顯示名稱+順序，不需重複
         });
         this._paintRuneCanvases(document.getElementById('runeLibraryDetail'));
     }
