@@ -20,7 +20,7 @@ function secureRandomBool() {
 
 
 /** 素材包卡背路徑（單一真相，兩處共用） */
-const RUNE_CARD_BACK_SRC = 'assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg';
+const RUNE_CARD_BACK_SRC = 'assets/images/card-backs/card-back-01-norse-gold.jpg';
 
 /** 四石陣位置中文對照（單一真相，三處共用） */
 const POSITION_MEANINGS = {
