@@ -130,9 +130,9 @@ function buildPage(rune, allRunes) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title id="page-title">${esc(langs['zh-TW'].metaTitle)}</title>
   <meta name="description"  id="page-desc"    content="${esc(langs['zh-TW'].metaDesc)}">
-  <link rel="canonical"     href="${SITE_URL}/runes/${rune.slug}.html">
+  <link rel="canonical"     href="${SITE_URL}/runes/${rune.slug}">
   <link rel="icon" type="image/svg+xml" href="${SITE_PATH}/assets/icons/favicon.svg">
-  <meta property="og:url"   content="${SITE_URL}/runes/${rune.slug}.html">
+  <meta property="og:url"   content="${SITE_URL}/runes/${rune.slug}">
   <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
   <meta property="og:title" id="og-title"     content="${esc(langs['zh-TW'].metaTitle)}">
   <meta property="og:type"  content="article">
@@ -386,14 +386,14 @@ function buildPage(rune, allRunes) {
 
   <!-- 相鄰符石 -->
   <div class="rune-nav">
-    <a href="${SITE_PATH}/runes/${prev.slug}.html">
+    <a href="${SITE_PATH}/runes/${prev.slug}">
       <div class="rune-nav__sym">${prev.symbol}</div>
       <div>
         <span class="rune-nav__sub i18n" data-key="prevLabel"></span>
         <span class="rune-nav__name">${prev.name}（${prev.chineseName}）</span>
       </div>
     </a>
-    <a class="--next" href="${SITE_PATH}/runes/${next.slug}.html">
+    <a class="--next" href="${SITE_PATH}/runes/${next.slug}">
       <div>
         <span class="rune-nav__sub i18n" data-key="nextLabel"></span>
         <span class="rune-nav__name">${next.name}（${next.chineseName}）</span>
@@ -407,7 +407,7 @@ function buildPage(rune, allRunes) {
     <div class="card-title i18n" data-key="allTitle"></div>
     <div class="rune-grid">
       ${allRunes.map(r =>
-        `<a class="rune-chip${r.slug === rune.slug ? ' --current' : ''}" href="${SITE_PATH}/runes/${r.slug}.html">` +
+        `<a class="rune-chip${r.slug === rune.slug ? ' --current' : ''}" href="${SITE_PATH}/runes/${r.slug}">` +
         `<span class="rune-chip__sym">${r.symbol}</span><span>${r.name}</span></a>`
       ).join('\n      ')}
     </div>
@@ -591,7 +591,7 @@ const indexHtml = `<!DOCTYPE html>
   <p class="sub">24 個古老北歐符石的完整解析——詞源、神話、感情 · 事業 · 財富</p>
   <div class="grid">
     ${merged.map(r =>
-      `<a class="rune-card" href="${SITE_PATH}/runes/${r.slug}.html">` +
+      `<a class="rune-card" href="${SITE_PATH}/runes/${r.slug}">` +
       `<div class="sym">${r.symbol}</div>` +
       `<div><div class="name">${r.name}</div>` +
       `<div class="zh">${r.chineseName}</div>` +

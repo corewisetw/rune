@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
   <url>
     <loc>https://corewise.me/rune/</loc>
     <lastmod>2026-12-01</lastmod>
@@ -13,145 +15,145 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/fehu.html</loc>
+    <loc>https://corewise.me/rune/runes/fehu</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/uruz.html</loc>
+    <loc>https://corewise.me/rune/runes/uruz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/thurisaz.html</loc>
+    <loc>https://corewise.me/rune/runes/thurisaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/ansuz.html</loc>
+    <loc>https://corewise.me/rune/runes/ansuz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/raidho.html</loc>
+    <loc>https://corewise.me/rune/runes/raidho</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/kenaz.html</loc>
+    <loc>https://corewise.me/rune/runes/kenaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/gebo.html</loc>
+    <loc>https://corewise.me/rune/runes/gebo</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/wunjo.html</loc>
+    <loc>https://corewise.me/rune/runes/wunjo</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/hagalaz.html</loc>
+    <loc>https://corewise.me/rune/runes/hagalaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/nauthiz.html</loc>
+    <loc>https://corewise.me/rune/runes/nauthiz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/isa.html</loc>
+    <loc>https://corewise.me/rune/runes/isa</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/jera.html</loc>
+    <loc>https://corewise.me/rune/runes/jera</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/eihwaz.html</loc>
+    <loc>https://corewise.me/rune/runes/eihwaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/perthro.html</loc>
+    <loc>https://corewise.me/rune/runes/perthro</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/algiz.html</loc>
+    <loc>https://corewise.me/rune/runes/algiz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/sowilo.html</loc>
+    <loc>https://corewise.me/rune/runes/sowilo</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/tiwaz.html</loc>
+    <loc>https://corewise.me/rune/runes/tiwaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/berkano.html</loc>
+    <loc>https://corewise.me/rune/runes/berkano</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/ehwaz.html</loc>
+    <loc>https://corewise.me/rune/runes/ehwaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/mannaz.html</loc>
+    <loc>https://corewise.me/rune/runes/mannaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/laguz.html</loc>
+    <loc>https://corewise.me/rune/runes/laguz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/ingwaz.html</loc>
+    <loc>https://corewise.me/rune/runes/ingwaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/dagaz.html</loc>
+    <loc>https://corewise.me/rune/runes/dagaz</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://corewise.me/rune/runes/othala.html</loc>
+    <loc>https://corewise.me/rune/runes/othala</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
