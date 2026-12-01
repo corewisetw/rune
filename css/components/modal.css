@@ -219,6 +219,7 @@
     transform: translateY(-50%) scale(1.2);
 }
 
+/* 符石含義視窗的上一個/下一個：桌機、平板、手機 hover 都保持透明底。 */
 #runeMeaningModal > .modal__nav:hover {
     background: transparent;
 }
