@@ -256,20 +256,19 @@ class UIManager {
         slot.dataset.runeId = runeId;
         if (rune.isReversed) slot.dataset.reversed = '1';
 
-        const inner = document.createElement('div');
-        inner.className = 'rune-card-slot__inner';
+        // 翻牌動畫 canvas（CardGoldenRiseCanvas 在此繪製卡背→金光浮現→符石）
+        const canvas = document.createElement('canvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = 400, ch = Math.round(400 * 1192 / 800); // 400×596
+        canvas.width  = cw * dpr;
+        canvas.height = ch * dpr;
+        canvas.className = 'rune-card-slot__canvas';
+        canvas.dataset.runeId = runeId;
+        if (rune.isReversed) canvas.dataset.reversed = '1';
 
-        // 卡背面
-        const backFace = document.createElement('div');
-        backFace.className = 'rune-card-slot__face rune-card-slot__face--back';
-        const backImg = new Image();
-        backImg.src = assets?.getBackUrl() || 'assets/card-back/card-back-norse-prosperity.webp';
-        backImg.alt = '';
-        backFace.appendChild(backImg);
-
-        // 正面：底層背景 + 上層去背符石
+        // 翻牌完成後展示的分層 img（初始隐藏）
         const frontFace = document.createElement('div');
-        frontFace.className = 'rune-card-slot__face rune-card-slot__face--front';
+        frontFace.className = 'rune-card-slot__front';
 
         const bgImg = new Image();
         bgImg.src = assets?.getCardBgUrl() || 'assets/card-bg/card-front-bg-prosperity-soft.webp';
@@ -283,9 +282,8 @@ class UIManager {
 
         frontFace.appendChild(bgImg);
         frontFace.appendChild(stoneImg);
-        inner.appendChild(backFace);
-        inner.appendChild(frontFace);
-        slot.appendChild(inner);
+        slot.appendChild(canvas);
+        slot.appendChild(frontFace);
         runeDiv.appendChild(slot);
         const info = document.createElement('div');
         info.innerHTML = `

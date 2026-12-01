@@ -13,17 +13,17 @@ async (page) => {
 
   await page.locator('#startBtn').click();
   const resultReady = await page.waitForFunction(() =>
-    document.querySelectorAll('#selectedRunes .result-rune-card__canvas').length === 4,
+    document.querySelectorAll('#selectedRunes .rune-card-slot__canvas').length === 4,
     { timeout: 15000 }
   ).then(() => true).catch(() => false);
   results.push({ test: '結果頁出現 4 個 canvas', pass: resultReady });
 
   if (resultReady) {
-    // 翻牌 delay 最短 500ms；在 200ms 取樣：CardGoldenRiseCanvas.backImg（DataURL）應已 render 背面
-    await page.waitForTimeout(200);
+    // CardGoldenRiseCanvas 以 DataURL backImg 即時載入，結果頁出現後短暫應就顯示卡背
+    await page.waitForTimeout(400);
 
     const earlyState = await page.evaluate(() => {
-      const canvases = [...document.querySelectorAll('#selectedRunes .result-rune-card__canvas')];
+      const canvases = [...document.querySelectorAll('#selectedRunes .rune-card-slot__canvas')];
       return canvases.map(canvas => {
         const ctx = canvas.getContext('2d');
         const cx = Math.floor(canvas.width / 2);
@@ -45,7 +45,9 @@ async (page) => {
     await page.waitForTimeout(5000);
 
     const frontRendered = await page.evaluate(() => {
-      const canvases = [...document.querySelectorAll('#selectedRunes .result-rune-card__canvas')];
+      const slots = [...document.querySelectorAll('#selectedRunes .rune-card-slot--flipped')];
+      if (slots.length < 4) return false;
+      const canvases = [...document.querySelectorAll('#selectedRunes .rune-card-slot__canvas')];
       return canvases.length === 4 && canvases.every(canvas => {
         const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
         for (let i = 3; i < data.length; i += 4) if (data[i] > 10) return true;

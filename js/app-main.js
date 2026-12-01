@@ -107,9 +107,10 @@ class RuneDivinationApp {
         }
 
         // 卡片 hover 金色光環（preset: aura）
+        // 卡片 hover 貧邊流光繰邊：0.7x 速、濃淡50%
         if (typeof CardHoverAuraCanvas !== 'undefined') {
-            this.hoverFx = new CardHoverAuraCanvas({ sizeScale: 0.9, opacity: 0.3, speedScale: 0.5, inset: -2 });
-            this.hoverFx.attach('.result-rune-card, .rune-library__item');
+            this.hoverFx = new CardHoverAuraCanvas({ sizeScale: 0.9, opacity: 0.5, speedScale: 0.7, inset: -2 });
+            this.hoverFx.attach('.rune-card-slot, .rune-library__item');
         }
 
         // 並行的粒子特效（effectsManager）已由素材包 CanvasEffectsManager 取代，不再啟用
@@ -189,11 +190,11 @@ class RuneDivinationApp {
      * [perf] 卡背圖片預載：在 app init 時就開始拉取，避免第一次洗牌時淡白閃變
      */
     _preloadCardBack() {
-        // 分層疊圖結構：卡背用 <img src> 直接載入，不再需要 DataURL
+        // 洗牌 Canvas 用 URL（同步）
         this._cardBackUrl = this.stoneAssets.getBackUrl();
-        // 洗牌 Canvas 仍需要 URL，Image 預載避免洗牌時白屏
-        const img = new Image();
-        img.src = this._cardBackUrl;
+        // CardGoldenRiseCanvas 翻牌用 DataURL（非同步預載，400×596）
+        this._preloadedCardBack = this.stoneAssets.getBackDataUrl(400, 596)
+            .catch(() => this._cardBackUrl);
     }
 
     /**
@@ -850,17 +851,50 @@ class RuneDivinationApp {
     }
 
     /**
-     * 翻牌動畫：CSS 3D rotateY，逐張延遲觸發
+     * 翻牌動畫：CardGoldenRiseCanvas 金光浮現 1.2x，翻完用 img 分層展示
      */
     _applyFlipToResultCards() {
-        const slots = Array.from(
-            document.querySelectorAll('#selectedRunes .rune-card-slot')
+        if (typeof CardGoldenRiseCanvas === 'undefined' || !this.stoneAssets) {
+            this._renderResultCanvasesDirectly();
+            return;
+        }
+        const canvases = Array.from(
+            document.querySelectorAll('#selectedRunes .rune-card-slot__canvas')
         );
-        slots.forEach((slot, i) => {
-            const tid = setTimeout(() => {
-                if (slot.isConnected) slot.classList.add('rune-card-slot--flipped');
-            }, i * 300);  // 結果頁出現即開始翻，間距縮短讓節奏更緊湊
-            this._flipTimerIds.push(tid);
+        canvases.forEach((canvas, i) => {
+            const runeId = canvas.dataset.runeId;
+            if (!runeId) return;
+            const isReversed = canvas.dataset.reversed === '1';
+            const slot = canvas.closest('.rune-card-slot');
+
+            Promise.all([
+                this._preloadedCardBack,
+                this.stoneAssets.getCompositeFrontDataUrl(runeId, canvas.width, canvas.height)
+            ]).then(([backSrc, frontSrc]) => {
+                if (!canvas.isConnected) return;
+                const flipCard = new CardGoldenRiseCanvas({
+                    canvas, backSrc, frontSrc,
+                    speedScale: 1.2,
+                    opacity: 1,
+                    isReversed
+                });
+                const tid = setTimeout(() => {
+                    if (!canvas.isConnected) return;
+                    flipCard.flip(() => {
+                        // 翻完：fade 切換到 img 分層
+                        if (slot) slot.classList.add('rune-card-slot--flipped');
+                        canvas.style.transition = 'opacity 0.25s ease';
+                        canvas.style.opacity = '0';
+                        setTimeout(() => {
+                            if (canvas.isConnected) canvas.style.visibility = 'hidden';
+                        }, 280);
+                    });
+                }, i * 300);
+                this._flipTimerIds.push(tid);
+            }).catch(err => {
+                console.warn('[翻牌] 素材載入失敗', err);
+                if (slot) slot.classList.add('rune-card-slot--flipped');
+            });
         });
     }
 
@@ -869,8 +903,9 @@ class RuneDivinationApp {
      */
     _renderResultCanvasesDirectly() {
         document.querySelectorAll('#selectedRunes .rune-card-slot').forEach(slot => {
+            const canvas = slot.querySelector('.rune-card-slot__canvas');
+            if (canvas) canvas.style.visibility = 'hidden';
             slot.classList.add('rune-card-slot--flipped');
-            slot.querySelector('.rune-card-slot__inner').style.transition = 'none';
         });
     }
 
