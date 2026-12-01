@@ -15,7 +15,7 @@
 @import './base/reset.css';
 
 /* ==================== 特效層 ==================== */
-@import './effects/starry-background.css';
+/* starry-background.css 已停用：背景改由 FloatingRunesCanvas 負責 */
 @import './effects/enhanced-hover.css';
 @import './effects/shuffle-animation.css';
 

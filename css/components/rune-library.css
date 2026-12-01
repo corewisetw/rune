@@ -10,6 +10,7 @@
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
     gap: var(--space-md);
     margin-top: var(--space-md);
+    contain: layout; /* 卡片格線內部 layout 變化不渲漣到外部 */
 }
 
 .rune-library__item {
