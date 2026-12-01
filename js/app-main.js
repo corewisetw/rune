@@ -515,7 +515,10 @@ class RuneDivinationApp {
             item.className = 'history__item';
             item.innerHTML = `
                 <div class="history__runes">${runesHtml}</div>
-                <span class="history__time">${this._formatTime(record.timestamp)}</span>
+                <div class="history__meta">
+                    ${!record.interpretation ? '<span class="history__no-ai">🔒 未解義</span>' : ''}
+                    <span class="history__time">${this._formatTime(record.timestamp)}</span>
+                </div>
             `;
             item.addEventListener('click', () => this.showHistoryDetail(record));
             list.appendChild(item);
@@ -578,7 +581,16 @@ class RuneDivinationApp {
                 : `<div class="hd-empty">（此筆為舊紀錄，無牌陣資料）</div>`
             }
             <div class="hd-interp">
-                <div class="interpretation__content">${record.interpretation || '（無解讀內容）'}</div>
+                ${record.interpretation
+                    ? `<div class="interpretation__content">${record.interpretation}</div>`
+                    : `<div class="hd-no-ai">
+                        <span class="hd-no-ai__icon">🔒</span>
+                        <div class="hd-no-ai__body">
+                            <strong class="hd-no-ai__title">AI 解義未提供</strong>
+                            <span class="hd-no-ai__hint">占卜當日免費次數已達上限，本次未進行 AI 解讀</span>
+                        </div>
+                       </div>`
+                }
             </div>
         `;
 
