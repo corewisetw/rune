@@ -808,10 +808,9 @@ class RuneDivinationApp {
                 const isReversed = canvas.dataset.reversed === '1';
 
                 try {
-                    // 逐位的 frontSrc 就用逆位圖片，讓翻牌動畫揭示時已是逆位狀態
-                    const frontSrc = isReversed
-                        ? this._renderReversedDataURL(runeId, canvas.width, canvas.height)
-                        : window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
+                    // [fix] 只用 CSS rotation，不用 _renderReversedDataURL
+                    // 原因：兩者同時用 = 雙重 180° = 360° = 看起來是正位（抵消）
+                    const frontSrc = window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
 
                     const flipCard = new EffectClass({
                         canvas,
@@ -825,13 +824,13 @@ class RuneDivinationApp {
                     const tid = setTimeout(() => {
                         if (!canvas.isConnected) return;
                         try {
-                            // 逆位卡：翻牌前就旋轉 canvas，讓整個動畫（包含卡背和揭示）在逆位狀態下播放
+                            // 逆位卡：翻牌前先旋轉 canvas，卡背 + 揭示全程在逆位狀態下播放
+                            // frontSrc 是正常圖，透過 CSS rotate(180deg) 讓使用者看到逆位
                             if (isReversed) {
                                 canvas.style.transform = 'rotate(180deg)';
                                 canvas.style.transformOrigin = 'center';
                             }
-                            // callback 不再需要旋轉（已在前處理）
-                            flipCard.flip();
+                            flipCard.flip(); // callback 不需要再旋轉
                         } catch (e) {
                             console.warn('[翻牌動畫] flip 失敗，直接顯示:', e);
                             window.runeRenderer.renderToCanvas(canvas, runeId);
@@ -947,8 +946,12 @@ class RuneDivinationApp {
      * 重置應用狀態並回首頁
      */
     reset() {
-        this.currentSession = null;
+        // [fix] 清理所有占用中的狀態，避免二次占卜時被舊狀態綁架
+        this._flipTimerIds.forEach(id => clearTimeout(id)); // 取消任何尚未觸發的翻牌 timer
+        this._flipTimerIds = [];           // 清空，下次占卜重新累積
+        this._isInterpreting = false;      // 斷開 AI 解讀防重入旗標，不然第二次 showResult() 一進去就 return
         this._isShuffling = false;
+        this.currentSession = null;
         this.meaningIndex = 0;
         sessionStorage.removeItem('rune_last_result');
         this.ui.showPage('homepage');
