@@ -855,7 +855,7 @@ class RuneDivinationApp {
         slots.forEach((slot, i) => {
             const tid = setTimeout(() => {
                 if (slot.isConnected) slot.classList.add('rune-card-slot--flipped');
-            }, 500 + i * 350);
+            }, i * 300);  // 結果頁出現即開始翻，間距縮短讓節奏更緊湊
             this._flipTimerIds.push(tid);
         });
     }
