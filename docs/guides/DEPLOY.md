@@ -20,14 +20,11 @@
 
 ### 2-1. 準備素材（請交給設計）
 
-把以下檔案放到 `assets/icons/` 目錄：
+專案目前使用下列素材：
 
 | 檔名 | 規格 | 用途 |
 |---|---|---|
-| `favicon.svg` | SVG | 瀏覽器 tab 圖示（最優先） |
-| `favicon-32x32.png` | 32×32 px | 瀏覽器 tab 備用 |
-| `favicon-16x16.png` | 16×16 px | 小尺寸 tab |
-| `favicon.ico` | ICO 格式 | 老瀏覽器 / 書籤 |
+| `transparent-symbol/bindrune-gold-512x512.png` | 512×512 px | 瀏覽器 favicon |
 | `apple-touch-icon.png` | **180×180 px** | iPhone 加入主畫面 |
 | `og-image.png` | **1200×630 px** | LINE / FB / Discord 分享預覽圖 |
 
@@ -187,7 +184,7 @@ A：確認 `_redirects` 檔案在根目錄且已部署。內容應為：
 ```
 
 **Q：favicon 沒出現？**
-A：確認 `assets/icons/favicon.svg`（或 `.ico`）存在，且已 commit + push。
+A：確認 `assets/icons/transparent-symbol/bindrune-gold-512x512.png` 存在，且已 commit + push。
 
 **Q：分享 LINE 沒有預覽圖？**
 A：確認 `assets/icons/og-image.png`（1200×630px）已上傳，且 `og:image` URL 是 `https://` 的絕對路徑。

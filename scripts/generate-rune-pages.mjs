@@ -136,7 +136,7 @@ function buildPage(rune, allRunes) {
   <title id="page-title">${esc(langs['zh-TW'].metaTitle)}</title>
   <meta name="description"  id="page-desc"    content="${esc(langs['zh-TW'].metaDesc)}">
   <link rel="canonical"     href="${SITE_URL}/runes/${rune.slug}.html">
-  <link rel="icon" type="image/svg+xml" href="${SITE_PATH}/assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="${SITE_PATH}/assets/icons/transparent-symbol/bindrune-gold-512x512.png">
   <meta property="og:url"   content="${SITE_URL}/runes/${rune.slug}.html">
   <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
   <meta property="og:title" id="og-title"     content="${esc(langs['zh-TW'].metaTitle)}">
@@ -560,7 +560,7 @@ const indexHtml = `<!DOCTYPE html>
   <title>24 Elder Futhark Runes + Wyrd Blank Rune Guide | Rune</title>
   <meta name="description" content="探索 24 個 Elder Futhark 盧恩符石與現代增補的 Wyrd 空白符石，了解其詞源、神話、感情、事業與財富解讀。">
   <link rel="canonical" href="${SITE_URL}/runes/">
-  <link rel="icon" type="image/svg+xml" href="${SITE_PATH}/assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="${SITE_PATH}/assets/icons/transparent-symbol/bindrune-gold-512x512.png">
   <meta property="og:url" content="${SITE_URL}/runes/">
   <meta property="og:title" content="Elder Futhark 24 Runes + Wyrd Blank Rune Guide | Rune">
   <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
