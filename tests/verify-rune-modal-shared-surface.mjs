@@ -1,4 +1,4 @@
-// 確認符石含義 Modal 與圖鑑/歷史 Modal 共用玻璃面板樣式，且響應式下保持一致。
+// 確認共用玻璃 Modal 樣式一致，且所有 Modal 面板都沒有邊框。
 // 跑法：node pool-run.mjs tests/verify-rune-modal-shared-surface.mjs
 async (page) => {
   const PORT = 'http://localhost:8012';
@@ -6,11 +6,13 @@ async (page) => {
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.goto(PORT + '/', { waitUntil: 'networkidle' });
 
-  const inspectSurfaces = () => page.evaluate(() => {
+  const inspectPanels = () => page.evaluate(() => {
     const selectors = [
       ['圖鑑', '#runeLibraryModal .modal__content'],
       ['歷史', '#historyModal .modal__content'],
-      ['本次符石含義', '#runeMeaningModal .modal__content']
+      ['本次符石含義', '#runeMeaningModal .modal__content'],
+      ['類型選擇', '#typeModal .modal__content'],
+      ['問題輸入', '#questionModal .modal__content']
     ];
     return selectors.map(([name, selector]) => {
       const element = document.querySelector(selector);
@@ -18,11 +20,12 @@ async (page) => {
       return {
         name,
         sharedClass: element.classList.contains('modal__content--glass'),
+        borderStyles: [style.borderTopStyle, style.borderRightStyle, style.borderBottomStyle, style.borderLeftStyle],
+        borderWidths: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
         surface: {
           background: style.backgroundColor,
           backdropFilter: style.backdropFilter,
           webkitBackdropFilter: style.webkitBackdropFilter,
-          border: style.border,
           borderRadius: style.borderRadius,
           boxShadow: style.boxShadow,
           padding: style.padding,
@@ -40,15 +43,26 @@ async (page) => {
 
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    const surfaces = await inspectSurfaces();
-    const reference = JSON.stringify(surfaces[0].surface);
-    const allMatch = surfaces.every(surface =>
-      surface.sharedClass && JSON.stringify(surface.surface) === reference
+    const panels = await inspectPanels();
+    const glassPanels = panels.filter(panel => panel.sharedClass);
+    const reference = JSON.stringify(glassPanels[0].surface);
+    const glassStylesMatch = glassPanels.length === 5 && glassPanels.every(panel =>
+      JSON.stringify(panel.surface) === reference
     );
+    const allPanelsBorderless = panels.every(panel =>
+      panel.borderStyles.every(style => style === 'none') &&
+      panel.borderWidths.every(width => width === '0px')
+    );
+
     results.push({
-      test: `${viewport.label} 圖鑑、歷史、本次符石含義面板樣式一致`,
-      pass: allMatch,
-      detail: JSON.stringify(surfaces)
+      test: `${viewport.label} 全部 Modal 共用同一面板樣式`,
+      pass: glassStylesMatch,
+      detail: JSON.stringify(glassPanels)
+    });
+    results.push({
+      test: `${viewport.label} 所有 Modal 面板無邊框`,
+      pass: allPanelsBorderless,
+      detail: JSON.stringify(panels.map(({ name, borderStyles, borderWidths }) => ({ name, borderStyles, borderWidths })))
     });
   }
 
