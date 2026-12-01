@@ -10,6 +10,7 @@ class UIManager {
         
         this.currentPage = 'homepage';
         this.elements = this._cacheElements();
+        this._rateLimitCountdownTimer = null;
         
         UIManager.instance = this;
     }
@@ -64,6 +65,8 @@ class UIManager {
      * 顯示頁面
      */
     showPage(pageName) {
+        if (pageName !== 'resultPage') this._clearRateLimitCountdown();
+
         // 隱藏所有頁面
         this.elements.homepage.style.display = 'none';
         this.elements.drawPage.style.display = 'none';
@@ -320,6 +323,7 @@ class UIManager {
      * 顯示解讀內容
      */
     showInterpretation(content) {
+        this._clearRateLimitCountdown();
         this.elements.interpretationContent.innerHTML = content;
     }
 
@@ -327,6 +331,7 @@ class UIManager {
      * 顯示錯誤訊息
      */
     showError(message) {
+        this._clearRateLimitCountdown();
         this.elements.interpretationContent.innerHTML = `
             <div class="error-message">
                 <p>⚠️ ${message}</p>
@@ -334,35 +339,57 @@ class UIManager {
         `;
     }
 
+    _clearRateLimitCountdown() {
+        if (this._rateLimitCountdownTimer === null) return;
+        clearInterval(this._rateLimitCountdownTimer);
+        this._rateLimitCountdownTimer = null;
+    }
+
     /**
      * 顯示每日次數上限訊息
-     * @param {{ used, limit, resetsIn }} quota
+     * @param {{ used, remaining, resetsIn }} quota
      * @param {string} [kofiUrl]
+     * @param {() => string} [getResetCountdown]
      */
-    showRateLimit({ used, limit, resetsIn }, kofiUrl = '') {
+    showRateLimit({ used, remaining, resetsIn }, kofiUrl = '', getResetCountdown = null) {
+        this._clearRateLimitCountdown();
         this.hideLoading();
         const kofiBtn = kofiUrl
-            ? `<a class="rate-limit__kofi" href="${kofiUrl}" target="_blank" rel="noopener">☕ 贊助解鎖更多次數</a>`
+            ? `<a class="rate-limit__kofi" href="${kofiUrl}" target="_blank" rel="noopener noreferrer">☕ 支持免費服務</a>`
             : '';
         this.elements.interpretationContent.innerHTML = `
-            <div class="rate-limit">
-                <div class="rate-limit__icon">🔮</div>
-                <h3 class="rate-limit__title">今日免費占卜次數已用完</h3>
-                <p class="rate-limit__sub">
-                    每日提供 <strong>${limit}</strong> 次免費占卜，今天已使用 <strong>${used}</strong> 次。
+            <section class="rate-limit" aria-labelledby="rateLimitTitle">
+                <div class="rate-limit__heading">
+                    <div class="rate-limit__icon" aria-hidden="true">ᚠ</div>
+                    <h3 class="rate-limit__title" id="rateLimitTitle">今日 AI 解讀額度已用完</h3>
+                </div>
+                <p class="rate-limit__usage">
+                    今日AI解讀已免費使用 <strong>${used}</strong> 次，還可免費使用 <strong>${remaining}</strong> 次。
                 </p>
-                <p class="rate-limit__reset">⏰ 將於 <strong>${resetsIn}</strong> 後重置</p>
+                <p class="rate-limit__reset">
+                    <span class="rate-limit__reset-icon" aria-hidden="true">◷</span>
+                    將於 <time class="rate-limit__countdown" data-rate-limit-countdown>${resetsIn}</time> 後重置
+                </p>
                 <div class="rate-limit__actions">
                     ${kofiBtn}
-                    <button class="rate-limit__tomorrow" onclick="location.reload()">
-                        明天再來
-                    </button>
+                    <button class="rate-limit__tomorrow" type="button" onclick="location.reload()">明天再來</button>
                 </div>
-                <p class="rate-limit__note">
-                    贊助我們能讓這個服務持續免費運行 ✨
-                </p>
-            </div>
+                <p class="rate-limit__note">感謝支持，明日額度重置後即可再次免費使用。</p>
+            </section>
         `;
+
+        const countdown = this.elements.interpretationContent.querySelector('[data-rate-limit-countdown]');
+        if (!countdown || typeof getResetCountdown !== 'function') return;
+
+        const updateCountdown = () => {
+            if (!countdown.isConnected) {
+                this._clearRateLimitCountdown();
+                return;
+            }
+            countdown.textContent = getResetCountdown();
+        };
+        updateCountdown();
+        this._rateLimitCountdownTimer = setInterval(updateCountdown, 1000);
     }
 
     /**

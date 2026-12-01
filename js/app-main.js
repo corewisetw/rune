@@ -814,7 +814,11 @@ class RuneDivinationApp {
         try {
             // ── 每日免費次數：前三次允許，第 4 次起鎖定（設定見 js/config/app-config.js）
             if (this.rateLimiter.isExceeded()) {
-                this.ui.showRateLimit(this.rateLimiter.getStatus(), this.kofiUrl);
+                this.ui.showRateLimit(
+                    this.rateLimiter.getStatus(),
+                    this.kofiUrl,
+                    () => this.rateLimiter.getResetCountdown()
+                );
                 return;
             }
             this.rateLimiter.consume(); // 預扣：解讀前先扣，防止重複觸發
