@@ -202,11 +202,26 @@
     box-shadow: -4px 0 32px rgba(0, 0, 0, 0.5);
 }
 
-/* 占卜紀錄：普通居中小 modal（對話框） */
+/* 占卜紀錄：內容小（5 筆以內），紧湊內置 */
 #historyModal .modal__content {
     max-width: 620px;
     max-height: 72vh;
     border-radius: var(--radius-2xl);
+    padding: var(--space-lg);
+    padding-top: calc(var(--space-lg) + 8px); /* 給 X 鈕空間 */
+}
+#historyModal .modal__header {
+    margin-bottom: var(--space-xs);
+}
+#historyModal .modal__title {
+    font-size: var(--font-size-xl); /* 稍小，不用占太大 */
+    margin-bottom: 2px;
+}
+#historyModal .modal__subtitle {
+    font-size: var(--font-size-sm);
+}
+#historyModal .modal__body {
+    margin-bottom: var(--space-xs);
 }================ 響應式 ==================== */
 
 @media (max-width: 768px) {
