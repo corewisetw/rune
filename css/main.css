@@ -71,10 +71,10 @@
 /* 錯誤訊息 */
 .error-message {
     padding: var(--space-lg);
-    background: rgba(208, 2, 27, 0.1);
-    border: 1px solid var(--color-error);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--color-border-medium);
     border-radius: var(--radius-lg);
-    color: var(--color-error);
+    color: var(--color-text-secondary);
     text-align: center;
 }
 
