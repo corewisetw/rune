@@ -19,9 +19,6 @@ function secureRandomBool() {
 }
 
 
-/** 素材包卡背路徑（單一真相，兩處共用） */
-const RUNE_CARD_BACK_SRC = 'assets/images/card-backs/card-back-01-norse-gold.jpg';
-
 /** 四石陣位置中文對照（單一真相，三處共用） */
 const POSITION_MEANINGS = {
     top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢'
@@ -35,6 +32,11 @@ class RuneDivinationApp {
     constructor() {
         // 當前會話
         this.currentSession = null;
+
+        // 符石素材服務統一管理圖片集、路徑與 Canvas 繪製
+        this.stoneAssets = new RuneStoneAssetService();
+        this.stoneAssets.applyCssVariables();
+        window.runeStoneAssets = this.stoneAssets;
         
         // 管理器（單例）
         this.ui = UIManager.getInstance();
@@ -187,9 +189,11 @@ class RuneDivinationApp {
      * [perf] 卡背圖片預載：在 app init 時就開始拉取，避免第一次洗牌時淡白閃變
      */
     _preloadCardBack() {
-        const img = new Image();
-        img.src = RUNE_CARD_BACK_SRC;
-        this._preloadedCardBack = img; // 保存參考防被 GC
+        this._preloadedCardBack = this.stoneAssets.getBackDataUrl(800, 1200)
+            .catch(error => {
+                console.warn('[符石素材] 卡背預載失敗，使用原始圖片路徑:', error);
+                return this.stoneAssets.getBackUrl();
+            });
     }
 
     /**
@@ -554,7 +558,7 @@ class RuneDivinationApp {
     /**
      * 開始占卜（新流程：Canvas 洗牌展牌 + 自動抽4張）
      */
-    startDivination() {
+    async startDivination() {
         if (this._isShuffling) return; // 防重入：洗牌中不重複觸發
         this._isShuffling = true;
         this.currentSession = new DivinationSession('four-runes', 'general');
@@ -565,6 +569,8 @@ class RuneDivinationApp {
             if (this.canvasFx?.bgCanvas) {
                 this.canvasFx.bgCanvas.style.zIndex = '9998';
             }
+            const backSrc = await this._preloadedCardBack;
+            if (!this._isShuffling) return;
             const shuffleCanvas = this._createFullscreenCanvas();
             // 卡片尺寸：desktop 用 CSS transform 放大，96×144 在螢幕上顯示為 192×288px
             const _vw = window.innerWidth;
@@ -575,7 +581,7 @@ class RuneDivinationApp {
 
             const shuffler = new CardShuffleCanvas({
                 canvas: shuffleCanvas,
-                backSrc: RUNE_CARD_BACK_SRC,
+                backSrc,
                 cardW: _cardW,
                 cardH: _cardH,
                 speedScale: 1
@@ -842,7 +848,7 @@ class RuneDivinationApp {
         const EffectClass = typeof CardGoldenRiseCanvas !== 'undefined'
             ? CardGoldenRiseCanvas
             : (typeof CardMistRevealCanvas !== 'undefined' ? CardMistRevealCanvas : null);
-        if (!EffectClass || !window.runeRenderer) {
+        if (!EffectClass || !this.stoneAssets) {
             this._renderResultCanvasesDirectly();
             return;
         }
@@ -851,79 +857,57 @@ class RuneDivinationApp {
             document.querySelectorAll('#selectedRunes .result-rune-card__canvas')
         );
 
-        window.runeRenderer.whenReady(() => {
-            canvases.forEach((canvas, i) => {
-                const runeId = canvas.dataset.runeId;
-                if (!runeId) return;
-                const isReversed = canvas.dataset.reversed === '1';
+        canvases.forEach((canvas, i) => {
+            const runeId = canvas.dataset.runeId;
+            if (!runeId) return;
+            const isReversed = canvas.dataset.reversed === '1';
 
-                try {
-                    // [fix] 只用 CSS rotation，不用 _renderReversedDataURL
-                    // 原因：兩者同時用 = 雙重 180° = 360° = 看起來是正位（抵消）
-                    const frontSrc = window.runeRenderer.renderDataURL(runeId, canvas.width, canvas.height);
+            Promise.all([
+                this._preloadedCardBack,
+                this.stoneAssets.getFrontDataUrl(runeId, canvas.width, canvas.height)
+            ]).then(([backSrc, frontSrc]) => {
+                if (!canvas.isConnected) return;
 
-                    const flipCard = new EffectClass({
-                        canvas,
-                        backSrc: RUNE_CARD_BACK_SRC,
-                        frontSrc,
-                        speedScale: 1.5,
-                        opacity: 1,
-                        isReversed // [fix] 傳入逆位旗標，動畫方向修正為視覺一律下到上
-                    });
+                const flipCard = new EffectClass({
+                    canvas,
+                    backSrc,
+                    frontSrc,
+                    speedScale: 1.5,
+                    opacity: 1,
+                    isReversed
+                });
 
-                    const delay = 500 + i * 350;
-                    const tid = setTimeout(() => {
-                        if (!canvas.isConnected) return;
-                        try {
-                            // [fix] 旋轉已在 UIManager.showResultPage() 建立 canvas 時就套好
-                            // 此處不需要再設，直接翻牌即可
-                            flipCard.flip();
-                        } catch (e) {
-                            console.warn('[翻牌動畫] flip 失敗，直接顯示:', e);
-                            window.runeRenderer.renderToCanvas(canvas, runeId);
-                            if (isReversed) canvas.style.transform = 'rotate(180deg)';
-                        }
-                    }, delay);
-                    this._flipTimerIds.push(tid);
-
-                } catch (e) {
-                    console.warn('[翻牌動畫] 初始化失敗，直接顯示:', e);
-                    window.runeRenderer.renderToCanvas(canvas, runeId);
-                    if (isReversed) canvas.style.transform = 'rotate(180deg)';
-                }
+                const delay = 500 + i * 350;
+                const tid = setTimeout(() => {
+                    if (!canvas.isConnected) return;
+                    try {
+                        flipCard.flip();
+                    } catch (error) {
+                        console.warn('[翻牌動畫] flip 失敗，直接顯示:', error);
+                        this.stoneAssets.drawRuneToCanvas(canvas, runeId);
+                        if (isReversed) canvas.style.transform = 'rotate(180deg)';
+                    }
+                }, delay);
+                this._flipTimerIds.push(tid);
+            }).catch(error => {
+                console.warn('[翻牌動畫] 素材載入失敗，直接顯示符石:', error);
+                this.stoneAssets.drawRuneToCanvas(canvas, runeId);
+                if (isReversed) canvas.style.transform = 'rotate(180deg)';
             });
         });
-    }
-
-    /**
-     * 渲染逆位符石卡的 DataURL（180° 旋轉，讓翻牌動畫揭示時直接呈現逆位）
-     * 相較於「翻牌後才旋轉」，此法讓旋轉發生在動畫開始前，不會有突然翻轉的視覺跳動
-     */
-    _renderReversedDataURL(runeId, w, h) {
-        const offscreen = document.createElement('canvas');
-        offscreen.width = w;
-        offscreen.height = h;
-        const ctx = offscreen.getContext('2d');
-        // 中心旋轉 180°
-        ctx.translate(w / 2, h / 2);
-        ctx.rotate(Math.PI);
-        ctx.translate(-w / 2, -h / 2);
-        // 在旋轉後的 context 上繪製符石卡（所有 drawImage/fillRect 都跟著旋轉）
-        window.runeRenderer.renderToCanvas(offscreen, runeId);
-        return offscreen.toDataURL('image/png');
     }
 
     /**
      * 直接渲染結果頁所有符石 canvas（無動畫，用於恢復或降級）
      */
     _renderResultCanvasesDirectly() {
-        if (!window.runeRenderer) return;
+        if (!this.stoneAssets) return;
         document.querySelectorAll('#selectedRunes .result-rune-card__canvas').forEach(canvas => {
             const runeId = canvas.dataset.runeId;
             if (!runeId) return;
             const isReversed = canvas.dataset.reversed === '1';
             if (isReversed) canvas.style.transform = 'rotate(180deg)';
-            window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
+            this.stoneAssets.drawRuneToCanvas(canvas, runeId);
         });
     }
 
@@ -969,13 +953,13 @@ class RuneDivinationApp {
     }
 
     /**
-     * 將容器內帶 data-rune-id 的 canvas 以 RuneCardRenderer 繪製花邊符石卡
+     * 將圖鑑和含義 modal 內的符石 Canvas 統一繪製為素材包圖片
      */
     _paintRuneCanvases(container) {
-        if (!container || !window.runeRenderer) return;
-        container.querySelectorAll('canvas[data-rune-id]').forEach(c => {
-            if (c.dataset.reversed === '1') c.style.transform = 'rotate(180deg)';
-            window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(c, c.dataset.runeId));
+        if (!container || !this.stoneAssets) return;
+        container.querySelectorAll('canvas[data-rune-id]').forEach(canvas => {
+            if (canvas.dataset.reversed === '1') canvas.style.transform = 'rotate(180deg)';
+            this.stoneAssets.drawRuneToCanvas(canvas, canvas.dataset.runeId);
         });
     }
 

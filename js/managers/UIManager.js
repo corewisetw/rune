@@ -264,12 +264,11 @@ class UIManager {
             canvas.style.transformOrigin = 'center';
         }
         card.appendChild(canvas);
-        if (window.runeRenderer) {
-            // 有 CardMistRevealCanvas 時不直接畫，由 app-main 的翻牌動畫接手
-            if (typeof CardMistRevealCanvas === 'undefined') {
-                if (rune.isReversed) canvas.style.transform = 'rotate(180deg)';
-                window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
-            }
+        if (window.runeStoneAssets) {
+            window.runeStoneAssets.drawRuneToCanvas(canvas, runeId);
+        } else if (window.runeRenderer) {
+            // 回退：舊版 Canvas 符石渲染器
+            window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
         } else {
             // 回退：無渲染器時用符號文字
             canvas.replaceWith(Object.assign(document.createElement('div'), {

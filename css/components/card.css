@@ -56,7 +56,11 @@
 .rune-card {
     position: relative;
     aspect-ratio: 2/3;
-    background: url('../../assets/images/card-backs/card-back-01-norse-gold.jpg') center / cover no-repeat;
+    background-color: var(--rune-stone-surface-color, #101a29);
+    background-image: var(--rune-stone-back-image, url('../../assets/images/card-backs/card-back-01-norse-gold.jpg'));
+    background-position: center;
+    background-size: var(--rune-stone-image-scale, 122%) auto;
+    background-repeat: no-repeat;
     border: 2px solid var(--color-border-light);
     border-radius: var(--radius-lg);
     display: flex;
@@ -117,7 +121,11 @@
     will-change: transform; /* float 動畫從 compositor layer 跑 */
     width: clamp(140px, 18vw, 210px);
     height: clamp(210px, 27vw, 315px);
-    background: url('../../assets/images/card-backs/card-back-01-norse-gold.jpg') center / cover no-repeat;
+    background-color: var(--rune-stone-surface-color, #101a29);
+    background-image: var(--rune-stone-back-image, url('../../assets/images/card-backs/card-back-01-norse-gold.jpg'));
+    background-position: center;
+    background-size: var(--rune-stone-image-scale, 122%) auto;
+    background-repeat: no-repeat;
     border-radius: var(--radius-2xl);
     display: flex;
     align-items: center;
@@ -173,6 +181,7 @@
 
 .result-rune-card {
     width: clamp(90px, 15vw, 200px);
+    background-color: var(--rune-stone-surface-color, #101a29);
     height: calc(clamp(90px, 15vw, 200px) * 1.5);
     border-radius: var(--radius-lg);
     overflow: hidden;
