@@ -45,6 +45,9 @@ class Drawer {
         if (this.detailEl) { this.detailEl.style.display = 'none'; this.detailEl.innerHTML = ''; }
         this.modalEl?.classList.remove('is-detail');
         if (this.subtitleEl) this.subtitleEl.textContent = this.listHint;
+        // 回列表時重置滚動位置
+        const body = this.modalEl?.querySelector('.modal__body');
+        if (body) body.scrollTop = 0;
     }
 
     /**
@@ -72,7 +75,9 @@ class Drawer {
         this.modalEl?.classList.add('is-detail');
         if (subtitle && this.subtitleEl) this.subtitleEl.textContent = subtitle;
 
-        this.detailEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+        // 滚動的是 .modal__body（不是整個 content）
+        const body = this.modalEl?.querySelector('.modal__body');
+        if (body) body.scrollTop = 0;
     }
 
     /** 詳情視圖是否開啟中（供鍵盤等判斷作用域） */

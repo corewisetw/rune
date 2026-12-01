@@ -37,12 +37,17 @@
     background: var(--color-bg-secondary);
     border-radius: var(--radius-2xl);
     padding: var(--space-2xl);
-    padding-top: calc(var(--space-2xl) + 8px); /* 稍微較大頂部留空給 X 鈕 */
+    padding-top: calc(var(--space-2xl) + 8px);
     max-width: 500px;
     width: 100%;
     box-shadow: var(--shadow-xl);
     animation: slideUp var(--duration-normal) var(--easing-ease);
     z-index: var(--z-index-modal);
+    /* 內容滝動模式：content 不滚動，小子 body 滚動，讓 X 鈕固定在頂部 */
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--space-2xl) * 2);
+    overflow: hidden;
 }
 
 @keyframes slideUp {
@@ -59,6 +64,7 @@
 /* ==================== 模態框標題 ==================== */
 
 .modal__header {
+    flex-shrink: 0;
     margin-bottom: var(--space-lg);
 }
 
@@ -77,12 +83,23 @@
 /* ==================== 模態框主體 ==================== */
 
 .modal__body {
+    flex: 1;
+    min-height: 0;          /* flex item 必填，否則 overflow 無效 */
+    overflow-y: auto;
     margin-bottom: var(--space-lg);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.3) transparent;
+}
+.modal__body::-webkit-scrollbar { width: 4px; }
+.modal__body::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.3);
+    border-radius: 2px;
 }
 
 /* ==================== 模態框底部 ==================== */
 
 .modal__footer {
+    flex-shrink: 0;
     display: flex;
     gap: var(--space-md);
     justify-content: flex-end;
@@ -139,15 +156,19 @@
 
 .modal--full .modal__content {
     max-width: min(960px, 92vw);
-    min-height: 100vh;
-    max-height: none;
-    overflow-y: auto;
+    height: 100dvh;          /* 固定全高，自身不滚動 */
+    max-height: 100dvh;
+    overflow: hidden;        /* content 不滚，讓 body 滚 */
     border-radius: 0;
     margin: 0 auto;
     padding: var(--space-2xl);
     padding-top: calc(var(--space-2xl) + 8px);
-    padding-bottom: var(--space-3xl);
+    padding-bottom: 0;       /* bottom 空間改到 body 內補 */
     background: rgba(10, 12, 24, 0.98);
+    /* flex 已由上方 .modal__content 繼承 */
+}
+.modal--full .modal__body {
+    padding-bottom: var(--space-3xl);
 }
 
 /* 圖鑑 modal 特例：透明外框讓浮動符文背景透出 */
