@@ -122,7 +122,9 @@
 /* ==================== AI 解讀區塊 ==================== */
 
 .interpretation {
-    background: #1e1e1ecc;
+    background: #6666669c;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid #fffff770;
     border-radius: var(--radius-xl);
     padding: var(--space-xl);
