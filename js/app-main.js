@@ -3,8 +3,9 @@
  */
 function secureShuffle(array) {
     const arr = [...array];
+    // [perf] 預分配單一 buffer，避免迭代內每次 new Uint32Array(1) 分配 25 次
+    const buf = new Uint32Array(1);
     for (let i = arr.length - 1; i > 0; i--) {
-        const buf = new Uint32Array(1);
         crypto.getRandomValues(buf);
         const j = buf[0] % (i + 1);
         [arr[i], arr[j]] = [arr[j], arr[i]];

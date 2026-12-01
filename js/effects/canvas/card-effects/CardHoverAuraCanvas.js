@@ -6,6 +6,10 @@
  *   - 移除 _cachedElRect：每幀直接讀 getBoundingClientRect()，確保 viewport 變化後位置立即正確
  *   - 移除 _cachedCanvasRect：canvas position:fixed top:0 left:0，viewport 座標即為畫布座標，offset 恆為 0
  *   - ResizeObserver 取代 window.resize+debounce：canvas 尺寸改變時立即更新，不再有 debounce 延遲偏差
+ *
+ * [perf] getComputedStyle 移出 RAF 熱路徑：
+ *   - _cachedBorderRadius：在 pointerover 時讀一次 borderTopLeftRadius，之後每幀直接用快取值
+ *   - 避免每幀觸發強制 Style Recalculation（約 60fps × getComputedStyle 次數）
  */
 class CardHoverAuraCanvas {
   constructor(options = {}) {
@@ -23,6 +27,7 @@ class CardHoverAuraCanvas {
     this.rafId = null;
     this.viewW = 0;
     this.viewH = 0;
+    this._cachedBorderRadius = 12; // [perf] 快取 borderRadius，避免每幀 getComputedStyle
 
     // [fix] ResizeObserver 取代 window.resize+debounce
     // canvas 本身 size 改變時立即更新，不受 debounce 延遲影響
@@ -81,6 +86,8 @@ class CardHoverAuraCanvas {
       const el = e.target.closest(selector);
       if (el) {
         this.activeEl = el;
+        // [perf] hover enter 時才讀 getComputedStyle，每幀不再呼叫
+        this._cachedBorderRadius = parseFloat(window.getComputedStyle(el).borderTopLeftRadius) || 12;
         if (this.enabled && !this.rafId) this._loop();
       }
     };
@@ -103,7 +110,8 @@ class CardHoverAuraCanvas {
   }
 
   _getBorderRadius(el, w, h) {
-    const raw = parseFloat(window.getComputedStyle(el).borderTopLeftRadius) || 12;
+    // [perf] 使用 hover enter 時快取的值，不在熱路徑每幀呼叫 getComputedStyle
+    const raw = this._cachedBorderRadius;
     return Math.max(0, Math.min(raw - this.inset * 0.5, w / 2, h / 2));
   }
 

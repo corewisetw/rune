@@ -25,7 +25,13 @@
     border-radius: var(--radius-lg);
     cursor: pointer;
     /* [perf] will-change 移到 hover，25 個圖鑑卡不再常駐 GPU 層 */
-    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
+    transition:
+        color var(--duration-fast) var(--easing-ease),
+        background-color var(--duration-fast) var(--easing-ease),
+        border-color var(--duration-fast) var(--easing-ease),
+        transform var(--duration-fast) var(--easing-ease),
+        opacity var(--duration-fast) var(--easing-ease),
+        box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .rune-library__item:hover {
