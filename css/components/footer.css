@@ -62,7 +62,4 @@
     padding-bottom: 43px;
 }
 
-/* 結果頁底部也要讓出 footer 空間 */
-.result-page {
-    padding-bottom: 43px;
-}
+/* result-page 的 padding-bottom 在 css/pages/result.css 统一管理 */

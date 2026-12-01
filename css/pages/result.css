@@ -196,10 +196,10 @@
 /* 行動按鈕：固定在底部，不被內容推出視野 */
 .result-actions {
     position: fixed;
-    bottom: 0;
+    bottom: 35px;  /* footer 高度，按鈕在 footer 上方 */
     left: 0;
     right: 0;
-    z-index: 100;
+    z-index: 150;  /* footer:200 以下，內容:100 以上 */
     display: flex;
     justify-content: center;
     gap: var(--space-md);
@@ -220,7 +220,7 @@
 
 /* 結果頁底部聽賭區，避免固定列按鈕覆蓋內容 */
 .result-page {
-    padding-bottom: 80px;
+    padding-bottom: 115px;
 }
 
 /* ==================== 響應式 ==================== */
