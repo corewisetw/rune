@@ -7,19 +7,37 @@ async (page) => {
   page.on('pageerror', error => errors.push(error.message));
 
   const pages = [];
-  for (const path of ['/', '/runes/', '/runes/fehu.html']) {
-    await page.goto(PORT + path, { waitUntil: 'domcontentloaded' });
-    pages.push({
+  const readPageIcon = async path => {
+    const response = await page.goto(PORT + path, { waitUntil: 'domcontentloaded' });
+    const iconLink = page.locator('link[rel="icon"]');
+    return {
       path,
-      icon: await page.locator('link[rel="icon"]').getAttribute('href'),
-    });
-  }
+      status: response?.status(),
+      icon: await iconLink.count() ? await iconLink.getAttribute('href') : null,
+    };
+  };
 
-  const assetStatus = await page.evaluate(async icon =>
-    (await fetch('/' + icon)).status,
-  expectedIcon);
+  pages.push(await readPageIcon('/'));
+  let runeIndex;
+  let sitePrefix = '';
+  for (const candidate of ['/rune/runes/', '/rune/runes/index.html', '/runes/', '/runes/index.html']) {
+    const result = await readPageIcon(candidate);
+    if (result.status === 200) {
+      runeIndex = result;
+      sitePrefix = candidate.startsWith('/rune/') ? '/rune' : '';
+      break;
+    }
+  }
+  runeIndex ||= { path: null, status: 0, icon: null };
+  pages.push(runeIndex, await readPageIcon(`${sitePrefix}/runes/fehu.html`));
+
+  const assetPath = `${sitePrefix}/${expectedIcon}`.replace('//', '/');
+  const assetStatus = await page.evaluate(async path => (await fetch(path)).status, assetPath);
   const pass = pages.length === 3
-    && pages.every(({ icon }) => icon === expectedIcon || icon === '/rune/' + expectedIcon)
+    && pages[0].icon === expectedIcon
+    && pages[0].status === 200
+    && pages.slice(1).every(({ status, icon }) =>
+      status === 200 && icon === '/rune/' + expectedIcon)
     && assetStatus === 200
     && errors.length === 0;
 
