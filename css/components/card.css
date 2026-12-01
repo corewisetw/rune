@@ -212,6 +212,17 @@
     cursor: pointer;
 }
 
+/**
+ * 群組容器：讓 canvas 和展示圖層共用同一座標系
+ * viewport 變化（F12 開/關、縮放視窗）時，兩者常保對齊
+ */
+.rune-card-slot__group {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
 /* Canvas：翻牌動畫用，覆蓋整張卡 */
 .rune-card-slot__canvas {
     position: absolute;

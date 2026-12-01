@@ -262,6 +262,10 @@ class UIManager {
         slot.dataset.runeId = runeId;
         if (rune.isReversed) slot.dataset.reversed = '1';
 
+        // ── 群組容器：canvas + 圖層在同一座標系，viewport 變化時一起動 ──
+        const group = document.createElement('div');
+        group.className = 'rune-card-slot__group';
+
         // 翻牌動畫 canvas（CardGoldenRiseCanvas 在此繪製卡背→金光浮現→符石）
         const canvas = document.createElement('canvas');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -271,6 +275,31 @@ class UIManager {
         canvas.className = 'rune-card-slot__canvas';
         canvas.dataset.runeId = runeId;
         if (rune.isReversed) canvas.dataset.reversed = '1';
+
+        // ResizeObserver：當 canvas CSS 顯示尺寸變化（F12 開/關、視窗縮放）
+        // 同步更新 bitmap 物理尺寸並重新渲染，避免暗色/失焦問題
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(entries => {
+                const entry = entries[0];
+                if (!entry) return;
+                const { width, height } = entry.contentRect;
+                if (width < 1 || height < 1) return;
+                const newDpr = Math.min(window.devicePixelRatio || 1, 2);
+                const newW = Math.round(width  * newDpr);
+                const newH = Math.round(height * newDpr);
+                // bitmap 大小沒變就跳過（避免多餘 redraw）
+                if (newW === canvas.width && newH === canvas.height) return;
+                canvas.width  = newW;
+                canvas.height = newH;
+                // 有已完成的翻牌實例 → 重新渲染最終狀態
+                const flipInst = canvas._flipCard;
+                if (flipInst && !flipInst.isAnimating) {
+                    flipInst.render(0);
+                }
+            });
+            ro.observe(canvas);
+            canvas._resizeObserver = ro; // 存參考供後續 cleanup
+        }
 
         // 翻牌完成後展示的分層 img（初始隐藏）
         const frontFace = document.createElement('div');
@@ -288,8 +317,9 @@ class UIManager {
 
         frontFace.appendChild(bgImg);
         frontFace.appendChild(stoneImg);
-        slot.appendChild(canvas);
-        slot.appendChild(frontFace);
+        group.appendChild(canvas);
+        group.appendChild(frontFace);
+        slot.appendChild(group);
         runeDiv.appendChild(slot);
         const info = document.createElement('div');
         info.innerHTML = `
