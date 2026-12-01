@@ -8,7 +8,7 @@ window.RUNE_STONE_ASSET_CONFIG = {
         indigo_sapphire: {
             basePath: 'assets/stones',
             cardBack:  'assets/card-back/card-back-norse-prosperity.webp',
-            cardBg:    'assets/card-bg/card-front-bg-prosperity-soft.webp',
+            cardBg:    'assets/card-back/card-back-norse-prosperity.webp',
             cardBackFit: 'cover',
             cardBackgroundBrightness: 1.2,
             frontPattern: 'rune-{number}-{name}.webp',

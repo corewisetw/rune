@@ -908,7 +908,7 @@ class RuneDivinationApp {
     }
 
     /**
-     * 翻牌動畫：CardGoldenRiseCanvas 金光浮現 1.2x，翻完用 img 分層展示
+     * 翻牌動畫：CardGoldenRiseCanvas 金光浮現 1.2x；完成後保留同一張 Canvas 正面，避免背景切換
      */
     _applyFlipToResultCards() {
         if (typeof CardGoldenRiseCanvas === 'undefined' || !this.stoneAssets) {
@@ -940,13 +940,9 @@ class RuneDivinationApp {
                 const tid = setTimeout(() => {
                     if (!canvas.isConnected) return;
                     flipCard.flip(() => {
-                        // 翻完：fade 切換到 img 分層
+                        // 保留完成的 Canvas 正面，避免再切到另一套 img 背景造成閃換。
                         if (slot) slot.classList.add('rune-card-slot--flipped');
-                        canvas.style.transition = 'opacity 0.25s ease';
-                        canvas.style.opacity = '0';
-                        setTimeout(() => {
-                            if (canvas.isConnected) canvas.style.visibility = 'hidden';
-                        }, 280);
+                        canvas.dataset.flipComplete = 'true';
                     });
                 }, i * 300);
                 this._flipTimerIds.push(tid);
