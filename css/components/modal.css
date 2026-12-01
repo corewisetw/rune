@@ -36,7 +36,7 @@
     position: relative;    /* X 鈕 position:absolute 的參考元 */
     background: var(--color-bg-secondary);
     border-radius: var(--radius-2xl);
-    border: 1px solid rgb(203 203 203 / 30%);
+    border: none;
     padding: var(--space-2xl);
     max-width: 500px;
     width: 100%;
@@ -51,12 +51,11 @@
     overflow: visible;
 }
 
-/* 圖鑑、歷史與本次符石含義共用同一玻璃質感面板。 */
+/* 所有 Modal 共用玻璃質感面板；各 Modal 保留自己的尺寸與內容排版。 */
 .modal__content.modal__content--glass {
     background: rgb(178 178 178 / 25%);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgb(203 203 203 / 30%);
     border-radius: var(--radius-2xl);
     box-shadow: var(--shadow-xl);
     padding: var(--space-lg);
@@ -176,7 +175,7 @@
 }
 
 /* ==================== 左右切換鈕（共用）==================== */
-/* 無圓圈：純文字箭頭 + 金色光暈，緊貼 modal 兩側 */
+/* 圖鑑與本次占卜共用：純文字箭頭 + 金色光暈，背景透明。 */
 .modal__nav {
     position: fixed;
     top: 50%;
@@ -190,7 +189,7 @@
     font-weight: var(--font-weight-bold);
     line-height: 1;
     color: rgba(212, 175, 55, 0.85);
-    background: rgba(0, 0, 0, 0.18);    /* 極淡黑底，讓箭頭有依附感不漂浮 */
+    background: transparent;
     border: none;
     border-radius: 4px;
     cursor: pointer;
@@ -229,11 +228,6 @@
         0 0 20px rgba(212, 175, 55, 0.6),
         0 0 40px rgba(212, 175, 55, 0.3);
     transform: translateY(-50%) scale(1.2);
-}
-
-/* 符石含義視窗上一個/下一個在所有狀態、所有裝置都不顯示底色。 */
-#runeMeaningModal > .modal__nav {
-    background: transparent;
 }
 
 .modal__nav:active {
