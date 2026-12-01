@@ -2,11 +2,17 @@
  * RateLimiter — 前端每日占卜次數管理
  *
  * 儲存於 localStorage，每日零時自動重置。
- * 這是第一層防護，防止一般用戶無限消耗 AI API。
- * 第二層防護在後端（IP 限制），見 server.js。
+ * 這是第一層 UI/一般使用者防護；使用者可清除 localStorage，不能取代後端限制。
+ * 第二層 IP 限制由 examples/server.example.js 的 /api/interpret middleware 提供。
  */
 class RateLimiter {
-    constructor({ dailyLimit = 3, storageKey = 'rune_quota' } = {}) {
+    constructor({
+        dailyLimit = globalThis.RUNE_CONFIG?.usageLimits?.dailyFreeInterpretations,
+        storageKey = globalThis.RUNE_CONFIG?.usageLimits?.storageKey,
+    } = {}) {
+        if (!Number.isInteger(dailyLimit) || dailyLimit < 1 || !storageKey) {
+            throw new Error('RateLimiter requires usageLimits from js/config/app-config.js');
+        }
         this.dailyLimit = dailyLimit;
         this.storageKey = storageKey;
     }
@@ -83,3 +89,4 @@ class RateLimiter {
 }
 
 if (typeof window !== 'undefined') window.RateLimiter = RateLimiter;
+if (typeof module !== 'undefined' && module.exports) module.exports = RateLimiter;

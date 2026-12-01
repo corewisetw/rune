@@ -3,31 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/rune/">
 
     <!-- ── 主要 SEO ── -->
     <title>盧恩符石占卜 | 免費 AI 解讀 · Rune Divination</title>
     <meta name="description" content="免費線上盧恩符石占卜，結合古老北歐 Elder Futhark 智慧與 AI 輔助解讀，探索感情、事業、人生指引。Free rune divination with AI interpretation.">
     <meta name="keywords"    content="盧恩符石,盧恩占卜,Elder Futhark,rune divination,rune reading,AI占卜">
     <meta name="author"      content="corewise">
-    <link rel="canonical"    href="https://yourdomain.com/">
+    <link rel="canonical"    href="https://corewise.me/rune/">
 
-    <!-- ── Favicon ── -->
-    <link rel="icon"             href="assets/icons/favicon.ico" sizes="any">
-    <link rel="icon"             type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
-    <link rel="icon"             type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" sizes="180x180"        href="assets/icons/apple-touch-icon.png">
-    <link rel="manifest"         href="/site.webmanifest">
+    <!-- ── Favicon / PWA ── -->
+    <link rel="icon" type="image/svg+xml" href="/rune/assets/icons/favicon.svg">
+    <link rel="icon" href="/rune/assets/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/rune/assets/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/rune/assets/icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/rune/assets/icons/apple-touch-icon.png">
+    <link rel="manifest" href="/rune/site.webmanifest">
 
     <!-- ── 主題色 ── -->
     <meta name="theme-color" content="#0a0f1e">
 
     <!-- ── Open Graph（FB / LINE / Discord 分享預覽）── -->
     <meta property="og:type"        content="website">
-    <meta property="og:url"         content="https://yourdomain.com/">
+    <meta property="og:url"         content="https://corewise.me/rune/">
     <meta property="og:site_name"   content="盧恩符石占卜">
     <meta property="og:title"       content="盧恩符石占卜 | 免費 AI 解讀">
     <meta property="og:description" content="結合古老北歐 Elder Futhark 智慧與 AI，為你的感情、事業、人生提供指引。">
-    <meta property="og:image"       content="https://yourdomain.com/assets/icons/og-image.png">
+    <meta property="og:image"       content="https://corewise.me/rune/assets/icons/og-image.png">
     <meta property="og:image:width"  content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale"      content="zh_TW">
@@ -37,7 +39,7 @@
     <meta name="twitter:card"        content="summary_large_image">
     <meta name="twitter:title"       content="盧恩符石占卜 | 免費 AI 解讀">
     <meta name="twitter:description" content="結合古老北歐 Elder Futhark 智慧與 AI，為你提供感情、事業、人生指引。">
-    <meta name="twitter:image"       content="https://yourdomain.com/assets/icons/og-image.png">
+    <meta name="twitter:image"       content="https://corewise.me/rune/assets/icons/og-image.png">
 
     <link rel="stylesheet" href="css/main.css">
 </head>
@@ -281,7 +283,7 @@
                 <a href="#" class="side-menu__link" data-action="intro">盧恩符石介紹</a>
                 <a href="#" class="side-menu__link" data-action="about">關於我們</a>
                 <a href="https://ko-fi.com/corewise" class="side-menu__link side-menu__link--kofi"
-                   target="_blank" rel="noopener">☕ 賊助我們</a>
+                   target="_blank" rel="noopener noreferrer">☕ 贊助我們</a>
             </nav>
         </div>
         <div class="side-menu__overlay" id="sideMenuOverlay"></div>
@@ -290,6 +292,7 @@
     <!-- 數據 -->
     <script src="runes-data.js" defer></script>
     <script src="js/data/i18n.js" defer></script>
+    <script src="js/config/app-config.js" defer></script>
     <script src="js/data/rune-stone-assets.js" defer></script>
     <script src="js/services/RuneStoneAssetService.js" defer></script>
     
@@ -334,10 +337,8 @@
     <footer class="site-footer">
         <span>design by corewise</span>
         <span class="site-footer__sep">·</span>
-        <a class="btn-kofi" href="https://ko-fi.com/corewise" target="_blank" rel="noopener" title="賊助我們">
-            <img class="btn-kofi__img" src="assets/icons/kofi-btn.png" alt="Support on Ko-fi"
-                 onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span class="btn-kofi__fallback">☕</span>
+        <a class="btn-kofi" href="https://ko-fi.com/corewise" target="_blank" rel="noopener noreferrer" title="贊助我們">
+            <span class="btn-kofi__fallback">☕ Ko-fi</span>
         </a>
     </footer>
 </body>

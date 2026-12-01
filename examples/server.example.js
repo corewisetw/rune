@@ -3,25 +3,35 @@
  * 用於安全地調用 AI API（避免在前端暴露 API 密鑰）
  * 
  * 使用方式：
- * 1. 複製此檔案為 server.js
+ * 1. 在專案根目錄建立 .env 並設定 OPENAI_API_KEY
  * 2. 安裝依賴：npm install express cors dotenv openai
- * 3. 創建 .env 檔案並設定 OPENAI_API_KEY
- * 4. 運行：node server.js
+ * 3. 從專案根目錄運行：node examples/server.example.js
+ * 4. 若部署在反向代理後，設定 TRUST_PROXY_HOPS 為可信代理層數；不要盲信 X-Forwarded-For。
  */
 
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const { createIpRateLimiter } = require('../server/ip-rate-limiter');
+const appConfig = require('../js/config/app-config');
 
 const app = express();
+const trustedProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (Number.isInteger(trustedProxyHops) && trustedProxyHops > 0) {
+    // Set only to the known number of trusted reverse proxies in production.
+    app.set('trust proxy', trustedProxyHops);
+}
+const apiRateLimit = createIpRateLimiter(appConfig.apiRateLimit);
 
 // 中間件
 app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:8000'
 }));
+// 在解析 JSON 前限流，避免超額請求先消耗 body parser 資源。
+app.use('/api/interpret', apiRateLimit);
 app.use(express.json());
 
-// API 路由
+// API 路由：每個 IP 每 15 分鐘最多 20 次；多實例部署請改用共享 store。
 app.post('/api/interpret', async (req, res) => {
     try {
         const { prompt } = req.body;

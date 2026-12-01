@@ -33,6 +33,7 @@ node pool-run.mjs tests/ux-review.mjs
 |---|---|---|
 | `verify-flip-shuffle.mjs` | 完整占卜流程：頁面載入 → 洗牌 Canvas → 結果頁 → 翻牌渲染 | PORT |
 | `verify-error-handling.mjs` | AI API 失敗後 UI 是否正確顯示錯誤狀態（不卡死） | PORT |
+| `quota-limit-verify.mjs` | 依 `js/config/app-config.js` 放行 3 次、驗證第 4 次鎖定且不呼叫 AI | PORT
 
 **使用方式**：
 ```bash

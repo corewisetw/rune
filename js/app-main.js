@@ -181,7 +181,7 @@ class RuneDivinationApp {
         if (typeof AIInterpreter === 'undefined') {
             await this._loadScript('js/services/AIInterpreter.js');
         }
-        if (!this.rateLimiter) this.rateLimiter = new RateLimiter({ dailyLimit: 3 });
+        if (!this.rateLimiter) this.rateLimiter = new RateLimiter();
         if (!this.interpreter) this.interpreter = new AIInterpreter();
     }
 
@@ -806,14 +806,12 @@ class RuneDivinationApp {
         await this._ensureAIServices();
 
         try {
-            // ── Rate limit 檢查（只在真實 API 模式下計算）────────────────
-            if (!this.interpreter.useBackup) {
-                if (this.rateLimiter.isExceeded()) {
-                    this.ui.showRateLimit(this.rateLimiter.getStatus(), this.kofiUrl);
-                    return;
-                }
-                this.rateLimiter.consume(); // 預扣：呼叫前先扣，防止並發重複
+            // ── 每日免費次數：前三次允許，第 4 次起鎖定（設定見 js/config/app-config.js）
+            if (this.rateLimiter.isExceeded()) {
+                this.ui.showRateLimit(this.rateLimiter.getStatus(), this.kofiUrl);
+                return;
             }
+            this.rateLimiter.consume(); // 預扣：解讀前先扣，防止重複觸發
 
             // 獲取 AI 解讀
             const interpretation = await this.interpreter.interpret(this.currentSession);

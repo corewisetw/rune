@@ -240,22 +240,26 @@
 
     .selected-runes--four-spread {
         max-width: 440px;
-        margin: var(--space-lg) auto;
+        margin: var(--space-sm) auto;
         gap: var(--space-md);
         overflow: hidden;    /* 防止卡片溢出左欄 */
     }
 
-    /* desktop 四宮格：卡片寬度依欄寬計算 (440px - 2×16px) / 3 ≈ 136px 每格 */
+    .selected-runes--four-spread .result-rune {
+        gap: var(--space-sm);
+    }
+
+    /* Keep the full spread, including labels, above the fixed result actions. */
     .selected-runes--four-spread .result-rune-card {
-        width: clamp(80px, 9.5vw, 125px);
-        height: calc(clamp(80px, 9.5vw, 125px) * 1.5);
+        width: clamp(80px, 7.5vw, 100px);
+        height: calc(clamp(80px, 7.5vw, 100px) * 1.5);
     }
 
     .interpretation {
         margin: var(--space-lg) 0 0 0;
         position: sticky;
         top: 80px;   /* 紺 navbar 高度 */
-        max-height: calc(100vh - 100px);
+        max-height: calc(100vh - 330px);
         overflow-y: auto;
     }
 }
@@ -285,6 +289,8 @@
     .interpretation {
         margin: var(--space-lg) 0 var(--space-sm); /* 上 24px，下 8px */
         padding: var(--space-md);       /* 32px → 16px */
+        max-height: none;
+        overflow: visible;
     }
 
     /* 按鈕並排 */

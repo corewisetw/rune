@@ -47,7 +47,8 @@ class RuneStoneAssetService {
     }
 
     applyCssVariables() {
-        document.documentElement.style.setProperty('--rune-stone-back-image', `url("${this._backUrl}")`);
+        const backImageUrl = new URL(this._backUrl, document.baseURI).href;
+        document.documentElement.style.setProperty('--rune-stone-back-image', `url("${backImageUrl}")`);
         document.documentElement.style.setProperty('--rune-stone-surface-color', this.surfaceColor);
         // cover 模式（卡腕图）用 CSS cover；contain 模式（石頭图）保持比例
         const bgSize = this._backFit === 'cover' ? 'cover' : `${this.imageScale * 100}% auto`;
