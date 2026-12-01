@@ -16,7 +16,13 @@
     border-radius: var(--radius-full);
     border: none;
     cursor: pointer;
-    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-normal) var(--easing-ease);
+    transition:
+        color var(--duration-normal) var(--easing-ease),
+        background-color var(--duration-normal) var(--easing-ease),
+        border-color var(--duration-normal) var(--easing-ease),
+        transform var(--duration-normal) var(--easing-ease),
+        opacity var(--duration-normal) var(--easing-ease),
+        box-shadow var(--duration-normal) var(--easing-ease);
     text-align: center;
     white-space: nowrap;
     /* [perf] will-change 移除：全站所有 btn 常駐 GPU 層浪費顯存，已移到 :hover */
@@ -132,7 +138,13 @@
     border-radius: var(--radius-md);
     color: var(--color-text-secondary);
     cursor: pointer;
-    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
+    transition:
+        color var(--duration-fast) var(--easing-ease),
+        background-color var(--duration-fast) var(--easing-ease),
+        border-color var(--duration-fast) var(--easing-ease),
+        transform var(--duration-fast) var(--easing-ease),
+        opacity var(--duration-fast) var(--easing-ease),
+        box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .btn-icon:hover {
@@ -184,7 +196,13 @@
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
     box-shadow: var(--shadow-md), var(--shadow-glow-gold);
-    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-normal) var(--easing-ease);
+    transition:
+        color var(--duration-normal) var(--easing-ease),
+        background-color var(--duration-normal) var(--easing-ease),
+        border-color var(--duration-normal) var(--easing-ease),
+        transform var(--duration-normal) var(--easing-ease),
+        opacity var(--duration-normal) var(--easing-ease),
+        box-shadow var(--duration-normal) var(--easing-ease);
 }
 
 .btn-start:hover {
