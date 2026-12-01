@@ -264,17 +264,22 @@ class UIManager {
             canvas.style.transformOrigin = 'center';
         }
         card.appendChild(canvas);
-        if (window.runeStoneAssets) {
+        // 有翻牌特效時不預畫正面：翻牌動畫會先顯示背面石頭、再渰變為正面，自己負責繪製
+        const hasFlipEffect = typeof CardGoldenRiseCanvas !== 'undefined'
+            || typeof CardMistRevealCanvas !== 'undefined';
+        if (window.runeStoneAssets && !hasFlipEffect) {
+            // 無翻牌機制：直接畫出符石正面
             window.runeStoneAssets.drawRuneToCanvas(canvas, runeId);
-        } else if (window.runeRenderer) {
-            // 回退：舊版 Canvas 符石渲染器
+        } else if (!window.runeStoneAssets && window.runeRenderer && !hasFlipEffect) {
+            // 回退：舊版 Canvas 符石渲染器（同樣不預畫）
             window.runeRenderer.whenReady(() => window.runeRenderer.renderToCanvas(canvas, runeId));
-        } else {
+        } else if (!window.runeStoneAssets && !window.runeRenderer) {
             // 回退：無渲染器時用符號文字
             canvas.replaceWith(Object.assign(document.createElement('div'), {
                 className: 'result-rune-card__symbol', textContent: rune.symbol
             }));
         }
+        // hasFlipEffect=true 且有 runeStoneAssets 時：留白等翻牌動畫載入背面石頭
 
         runeDiv.appendChild(card);
         const info = document.createElement('div');
