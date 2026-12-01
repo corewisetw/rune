@@ -19,6 +19,7 @@ async (page) => {
       const result = {
         name,
         background: style.backgroundColor,
+        color: style.color,
         borderTopStyle: style.borderTopStyle,
         borderTopWidth: style.borderTopWidth,
         borderRightStyle: style.borderRightStyle,
@@ -39,8 +40,9 @@ async (page) => {
     );
   const results = [
     {
-      test: '正位背景為指定藍紫色且無邊框',
-      pass: styles[0].background === 'rgba(89, 99, 165, 0.27)' && noBorder(styles[0]),
+      test: '正位背景與文字顏色正確且無邊框',
+      pass: styles[0].background === 'rgba(89, 99, 165, 0.27)' &&
+        styles[0].color === 'rgb(171, 204, 243)' && noBorder(styles[0]),
       detail: JSON.stringify(styles[0])
     },
     {
