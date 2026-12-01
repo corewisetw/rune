@@ -878,6 +878,9 @@ class RuneDivinationApp {
                     this.kofiUrl,
                     () => this.rateLimiter.getResetCountdown()
                 );
+                // [fix] 次數用盡時仍須儲存紀錄（鎖的只是 AI 解讀，占卜本身應留存）
+                this.cache.save(this.currentSession.toJSON());
+                sessionStorage.setItem('rune_last_result', JSON.stringify(this.currentSession.toJSON()));
                 return;
             }
             this.rateLimiter.consume(); // 預扣：解讀前先扣，防止重複觸發
