@@ -4,7 +4,7 @@
     bottom: 0;
     left: 0;
     right: 0;
-    height: 48px;
+    height: 35px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -15,7 +15,7 @@
     -webkit-backdrop-filter: blur(10px);
     font-size: 0.78rem;
     color: #4a4f65;
-    z-index: 90;
+    z-index: 200;  /* 結果頁 z-index:100 以上，確保 footer 顯示在最上層 */
     letter-spacing: 0.03em;
 }
 
@@ -67,5 +67,10 @@
 
 /* ── 讓內容不被 Footer 遮住 ──────────────────────────────────────────── */
 .container {
-    padding-bottom: 56px;
+    padding-bottom: 43px;   /* 35px footer + 8px 浮空 */
+}
+
+/* 結果頁底部也要讓出 footer 空間 */
+.result-page {
+    padding-bottom: 43px;
 }
