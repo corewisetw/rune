@@ -149,9 +149,15 @@ class CacheService {
      * 啟動自動清理
      */
     startAutoCleanup() {
+        // [fix] 防止重複呼叫累積多個 timer
+        if (this._cleanupTimer) {
+            clearInterval(this._cleanupTimer);
+            this._cleanupTimer = null;
+        }
+
         // 立即執行一次清理
         this.cleanup();
-        
+
         // [perf] 保存 ID 以便 destroy 時可以 clearInterval
         this._cleanupTimer = setInterval(() => {
             this.cleanup();
