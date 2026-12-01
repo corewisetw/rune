@@ -241,6 +241,11 @@
     max-width: 620px;
     max-height: 72vh;
     border-radius: var(--radius-2xl);
+    background: rgb(178 178 178 / 25%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgb(203 203 203 / 30%);
+    box-shadow: var(--shadow-xl);
     padding: var(--space-lg);
     padding-top: calc(var(--space-lg) + 8px); /* 給 X 鈕空間 */
 }
