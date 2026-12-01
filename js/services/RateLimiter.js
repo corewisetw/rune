@@ -70,10 +70,11 @@ class RateLimiter {
         tomorrow.setDate(tomorrow.getDate() + 1);
         tomorrow.setHours(0, 0, 0, 0);
 
-        const ms   = tomorrow - now;
-        const h    = Math.floor(ms / 3_600_000);
-        const m    = Math.floor((ms % 3_600_000) / 60_000);
-        return `${h} 小時 ${m} 分鐘`;
+        const totalSeconds = Math.max(0, Math.ceil((tomorrow - now) / 1000));
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        return `${h} 小時 ${m} 分鐘 ${s} 秒`;
     }
 
     // ── 狀態摘要（for debug）───────────────────────────────────────────
