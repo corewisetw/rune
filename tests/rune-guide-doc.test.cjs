@@ -32,15 +32,33 @@ test('friend-facing guide covers all 24 Elder Futhark runes and Wyrd', () => {
         assert.match(section.body, /\*\*核心意義：\*\*/);
         assert.match(section.body, /\*\*正位：\*\*/);
         assert.match(section.body, /\*\*逆位：\*\*/);
-        assert.match(section.body, /\*\*五行參照：\*\*/);
+        for (const label of ['符文組', '四元素參照', '天然水晶參照', '五行參照']) {
+            const marker = `- **${label}：**`;
+            const line = section.body.split(/\r?\n/).find(item => item.startsWith(marker));
+            assert.ok(line && line.slice(marker.length).trim(), `${rune.name} needs a non-empty ${label} entry`);
+        }
         assert.match(section.body, /金|木|水|火|土|無固定五行/);
     });
+
+    for (const [start, end, group] of [[0, 8, '第一 Ætt'], [8, 16, '第二 Ætt'], [16, 24, '第三 Ætt']]) {
+        for (let index = start; index < end; index++) {
+            assert.ok(sections[index].body.includes(group), `${sections[index].title} belongs to ${group}`);
+        }
+    }
+    assert.match(sections[24].body, /不屬於任何 Ætt/);
 });
 
-test('five-element labels are explicitly analogies and Wyrd is not presented as historical Elder Futhark', () => {
+test('cross-system labels are caveated and Wyrd is not presented as historical Elder Futhark', () => {
     assert.match(guide, /不是同一套傳統/);
     assert.match(guide, /不為了湊齊五行而硬配/);
     assert.match(guide, /不是歷史上的第 25 個 Elder Futhark 符文/);
+    assert.match(guide, /三組、每組八個/);
+    assert.match(guide, /Freyr／Freyja Ætt/);
+    assert.match(guide, /Heimdall Ætt/);
+    assert.match(guide, /Týr Ætt/);
+    assert.match(guide, /四元素（火、水、風／氣、土）是另一套象徵系統/);
+    assert.match(guide, /不是古代盧恩的固定配對/);
+    assert.match(guide, /不表示水晶能治療疾病/);
     const sections = runeSections();
     for (const [name, label] of [['Fehu', '金（鬆散類比）'], ['Hagalaz', '水（鬆散類比）'], ['Isa', '水（鬆散類比）']]) {
         const section = sections.find(item => item.title.includes(name));
