@@ -28,13 +28,6 @@
                 </nav>
 
                 <div class="navbar__icons">
-                    <!-- Ko-fi 贊助按鈕：將素材放到 assets/kofi-btn.png 取代占位符 -->
-                    <a class="btn-kofi" href="https://ko-fi.com/corewise"
-                       target="_blank" rel="noopener" title="賊助我們">
-                        <img class="btn-kofi__img" src="assets/icons/kofi-btn.png" alt="Ko-fi"
-                             onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-                        <span class="btn-kofi__fallback">☕</span>
-                    </a>
                     <button class="btn-icon" id="menuBtn">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M4 6h16M4 12h16M4 18h16"/>
@@ -304,8 +297,13 @@
 
     <!-- 底部 -->
     <footer class="site-footer">
-        <span>design by</span>
-        <a href="https://ko-fi.com/corewise" target="_blank" rel="noopener">corewise</a>
+        <span>design by corewise</span>
+        <span class="site-footer__sep">·</span>
+        <a class="btn-kofi" href="https://ko-fi.com/corewise" target="_blank" rel="noopener" title="賊助我們">
+            <img class="btn-kofi__img" src="assets/icons/kofi-btn.png" alt="Support on Ko-fi"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+            <span class="btn-kofi__fallback">☕</span>
+        </a>
     </footer>
 </body>
 </html>
