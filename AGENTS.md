@@ -4,6 +4,12 @@
 >
 > **分工**：本檔（AGENTS）定義「協作流程」；結構與編碼規範（東西放哪、怎麼命名、怎麼寫）見 [CONVENTIONS.md](CONVENTIONS.md)。
 
+> ### 🤖 AI 行為守則（所有 session 一致遵守）
+> 1. **自己 commit，不問使用者。** 驗證通過後直接 `git add` + `git commit`，不要說「要 commit 嗎？」
+> 2. **做完自己檢查能不能點/有沒有壞。** 每次修改後跑 `node pool-run.mjs tests/btn-quick.mjs` 確認。
+> 3. **commit message 用 Conventional Commits。** 格式：`<type>(<scope>): <描述>` — 見下方 §8.5。
+> 4. **不問「要不要 commit」「確認嗎」之類的廢話。** 測試過了就直接做。
+
 ---
 
 ## 1. 心智模型（先建立概念）
@@ -193,6 +199,66 @@ async (page) => {
 | 跑了 e2e，但有項目失敗，沒修 | ❌ 不行 |
 | 跑了 e2e 全過，但腳本一次性沒存 `tests/` | ⚠️ 下次還要重寫；除非是偵錯用的臨時腳本 |
 | 跑了 e2e 全過，腳本存入 `tests/` + git | ✅ 可以 commit + merge |
+
+---
+
+### 8.5 commit SOP（**AI 一律自己做，不問使用者**）
+
+> 這是每個 AI session 進來就要記住的：測試全過 = 自己 commit，不是問「要 commit 嗎？」。
+
+#### Step 1：跑快速回歸測試
+```bash
+node pool-run.mjs tests/btn-quick.mjs   # 最少要過這戒
+```
+如果是專屬功能，加跑相關的 verify 腳本（e.g. `verify-rune-modal.mjs`）。
+
+#### Step 2：自己 `git add` + `git commit`
+```bash
+git add <改動的檔案>
+# 或全部：
+git add -A
+git commit -m "<type>(<scope>): <描述>"
+```
+
+#### Conventional Commits 格式表
+
+| type | 用途 | 範例 |
+|------|------|------|
+| `feat` | 新功能 | `feat(modal): 新增符石含義小視窗` |
+| `fix` | 修複 bug | `fix: RuneCard.fromJSON 補回 upright/reversed` |
+| `style` | 純樣式，不動邏輯 | `style(modal): border 改為灰白 30%` |
+| `perf` | 效能改善 | `perf: transition:all 消滅、dead code 移除` |
+| `refactor` | 重構，不增功能不修 bug | `refactor: 抄抽 Drawer 共用組件` |
+| `test` | 新增或修改測試 | `test: 新增 verify-rune-modal.mjs` |
+| `docs` | 文檔更新 | `docs: AGENTS.md 補充 commit SOP` |
+| `chore` | 設定、編譯工具 | `chore: 更新 .gitignore` |
+
+**複數不相關的改動分開 commit**，一次發一件事。
+
+#### Step 3：要不要 push / PR？
+
+```
+情境一：在 worktree 分支開發  →  commit 到自己的分支，調用 node scripts/wt.mjs rm 前不用 push
+情境二：在 main 直接修小問題    →  commit 到 main，不用 PR
+情境三：要突顯此次變更   →  git push origin <branch>，再由使用者决定要不要開 PR
+```
+
+> **口訣**：本專案是本地開發為主，commit 到 main 就是「已完成」。  
+> PR 對滞步重大的功能才需要（可問使用者）。
+
+#### 完整範例
+```bash
+# 1. 跑測試
+node pool-run.mjs tests/btn-quick.mjs
+# 輸出: {"pass":true,"summary":"11/11 passed",...}
+
+# 2. commit
+git add css/components/modal.css js/app-main.js
+git commit -m "fix(modal): 符石含義modal 視覺一致性調整"
+
+# 3. 如果是 worktree 分支，驗證完再合回 main
+git checkout main && git merge fix/modal-style && git branch -d fix/modal-style
+```
 
 ---
 
