@@ -175,11 +175,12 @@
     width: clamp(90px, 15vw, 200px);
     height: calc(clamp(90px, 15vw, 200px) * 1.5);
     border-radius: var(--radius-lg);
+    border: 1px solid rgba(212, 175, 55, 0.35);  /* 淡金邀，讓牌跟背景區隔 */
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-md), 0 0 8px rgba(212, 175, 55, 0.1); /* 經微金光暈 */
 }
 
 .result-rune-card__canvas {
