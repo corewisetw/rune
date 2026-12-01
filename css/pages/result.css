@@ -261,21 +261,42 @@
 }
 
 @media (max-width: 768px) {
+    /* 標題種白收數 */
+    .result-page__header {
+        margin-bottom: var(--space-sm);
+    }
+    .result-page__title {
+        font-size: var(--font-size-2xl);
+        margin-bottom: 4px;
+    }
+
+    /* 符石區間距收數 */
     .selected-runes {
         flex-direction: column;
         align-items: center;
+        margin: var(--space-md) 0;      /* 32px → 16px */
     }
-    
-    .result-actions {
-        flex-direction: column;
-        width: 100%;
+    .selected-runes--four-spread {
+        margin: var(--space-sm) auto;   /* 48px → 8px */
+        gap: var(--space-sm);           /* 24px → 8px */
     }
-    
-    .result-actions .btn {
-        width: 100%;
-    }
-    
+
+    /* AI 解讀區間距收數 */
     .interpretation {
-        padding: var(--space-lg);
+        margin: var(--space-sm) 0;      /* 32px → 8px */
+        padding: var(--space-md);       /* 32px → 16px */
+    }
+
+    /* 按鈕並排 */
+    .result-actions {
+        flex-direction: row;
+        padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+    }
+    .result-actions .btn {
+        flex: 1;
+        min-width: 0;
+        padding-left: var(--space-sm);
+        padding-right: var(--space-sm);
+        font-size: 0.9rem;
     }
 }
