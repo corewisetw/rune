@@ -6,13 +6,14 @@ window.RUNE_STONE_ASSET_CONFIG = {
     activeSet: 'indigo_sapphire',
     sets: {
         indigo_sapphire: {
-            basePath: 'assets/images/rune-stones',
-            cardBack: 'assets/images/card-backs/card-back-norse-prosperity.jpg',
+            basePath: 'assets/stones',
+            cardBack:  'assets/card-back/card-back-norse-prosperity.webp',
+            cardBg:    'assets/card-bg/card-front-bg-prosperity-soft.webp',
             cardBackFit: 'cover',
-            frontPattern: 'front/rune-{number}-{name}.webp',
-            frontPatternLibrary: 'front/rune-{number}-{name}.webp',
-            surfaceColor: '#101a29',
-            imageScale: 1.22        // 正面符石仍使用 contain 置中
+            frontPattern: 'rune-{number}-{name}.webp',
+            frontPatternLibrary: 'rune-{number}-{name}.webp',
+            surfaceColor: '#0c1428',
+            imageScale: 1.22
         }
     }
 };
