@@ -6,7 +6,13 @@
  * 第二層 IP 限制由 server.example.js 的 /api/interpret middleware 提供。
  */
 class RateLimiter {
-    constructor({ dailyLimit = 3, storageKey = 'rune_quota' } = {}) {
+    constructor({
+        dailyLimit = globalThis.RUNE_CONFIG?.usageLimits?.dailyFreeInterpretations,
+        storageKey = globalThis.RUNE_CONFIG?.usageLimits?.storageKey,
+    } = {}) {
+        if (!Number.isInteger(dailyLimit) || dailyLimit < 1 || !storageKey) {
+            throw new Error('RateLimiter requires usageLimits from js/config/app-config.js');
+        }
         this.dailyLimit = dailyLimit;
         this.storageKey = storageKey;
     }
@@ -83,3 +89,4 @@ class RateLimiter {
 }
 
 if (typeof window !== 'undefined') window.RateLimiter = RateLimiter;
+if (typeof module !== 'undefined' && module.exports) module.exports = RateLimiter;

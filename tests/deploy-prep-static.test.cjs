@@ -49,11 +49,21 @@ test('sitemap contains only existing URLs under /rune and robots points to it', 
     assert.match(robots, /robots\.txt when deploying the site under this subpath/i);
 });
 
-test('example API applies the backend IP limit before parsing request bodies', () => {
+test('frontend quota and backend API burst limit are sourced from one config file', () => {
+    const config = require('../js/config/app-config.js');
     const server = fs.readFileSync(path.join(root, 'server.example.js'), 'utf8');
-    assert.match(server, /createIpRateLimiter\(\{ limit: 20, windowMs: 15 \* 60 \* 1000 \}\)/);
+    const app = fs.readFileSync(path.join(root, 'js/app-main.js'), 'utf8');
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+    assert.equal(config.usageLimits.dailyFreeInterpretations, 3);
+    assert.equal(config.apiRateLimit.limit, 20);
+    assert.match(server, /createIpRateLimiter\(appConfig\.apiRateLimit\)/);
     assert.match(server, /app\.use\('\/api\/interpret', apiRateLimit\);\s*app\.use\(express\.json\(\)\);/);
     assert.match(server, /app\.set\('trust proxy', trustedProxyHops\)/);
+    assert.match(html, /js\/config\/app-config\.js/);
+    assert.match(app, /new RateLimiter\(\)/);
+    assert.match(app, /if \(this\.rateLimiter\.isExceeded\(\)\)/);
+    assert.doesNotMatch(app, /if \(!this\.interpreter\.useBackup\)/);
 });
 
 test('rune directory and generated rune pages use working subpath links and canonicals', () => {

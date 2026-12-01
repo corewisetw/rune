@@ -5,14 +5,10 @@
  * For multi-instance production deployments, replace the Map with a shared
  * store (for example Redis) so limits are consistent across instances.
  */
-function createIpRateLimiter({
-    limit = 20,
-    windowMs = 15 * 60 * 1000,
-    now = Date.now,
-    maxEntries = 10_000,
-} = {}) {
+function createIpRateLimiter({ limit, windowMs, now = Date.now, maxEntries = 10_000 } = {}) {
     if (!Number.isInteger(limit) || limit < 1) throw new TypeError('limit must be a positive integer');
     if (!Number.isFinite(windowMs) || windowMs < 1) throw new TypeError('windowMs must be positive');
+    if (!Number.isInteger(maxEntries) || maxEntries < 1) throw new TypeError('maxEntries must be a positive integer');
 
     const buckets = new Map();
 

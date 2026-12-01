@@ -343,7 +343,7 @@ class UIManager {
                 <div class="rate-limit__icon">🔮</div>
                 <h3 class="rate-limit__title">今日免費占卜次數已用完</h3>
                 <p class="rate-limit__sub">
-                    每日提供 <strong>${limit}</strong> 次免費 AI 解讀，今天已使用 <strong>${used}</strong> 次。
+                    每日提供 <strong>${limit}</strong> 次免費占卜，今天已使用 <strong>${used}</strong> 次。
                 </p>
                 <p class="rate-limit__reset">⏰ 將於 <strong>${resetsIn}</strong> 後重置</p>
                 <div class="rate-limit__actions">

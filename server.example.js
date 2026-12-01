@@ -14,6 +14,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { createIpRateLimiter } = require('./server/ip-rate-limiter');
+const appConfig = require('./js/config/app-config');
 
 const app = express();
 const trustedProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
@@ -21,7 +22,7 @@ if (Number.isInteger(trustedProxyHops) && trustedProxyHops > 0) {
     // Set only to the known number of trusted reverse proxies in production.
     app.set('trust proxy', trustedProxyHops);
 }
-const apiRateLimit = createIpRateLimiter({ limit: 20, windowMs: 15 * 60 * 1000 });
+const apiRateLimit = createIpRateLimiter(appConfig.apiRateLimit);
 
 // 中間件
 app.use(cors({
