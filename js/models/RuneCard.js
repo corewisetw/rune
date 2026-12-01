@@ -54,14 +54,14 @@ class RuneCard {
      * 獲取簡短解釋
      */
     getShortInterpretation() {
-        return this.getInterpretation().short;
+        return this.getInterpretation()?.short ?? '';
     }
 
     /**
      * 獲取詳細解釋
      */
     getDetailedInterpretation() {
-        return this.getInterpretation().detailed;
+        return this.getInterpretation()?.detailed ?? '';
     }
 
     /**
@@ -96,11 +96,15 @@ class RuneCard {
 
     /**
      * 從 JSON 創建實例
+     * toJSON() 未存 upright/reversed，從 RUNES_DATA 補回
      */
     static fromJSON(json) {
-        const rune = new RuneCard(json);
+        const fullData = (typeof RUNES_DATA !== 'undefined' && Array.isArray(RUNES_DATA))
+            ? RUNES_DATA.find(r => r.name === json.name || r.id === json.id)
+            : null;
+        const rune = new RuneCard({ ...json, ...(fullData || {}) });
         rune.isReversed = json.isReversed;
-        rune.position = json.position;
+        rune.position   = json.position;
         return rune;
     }
 
