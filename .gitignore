@@ -9,6 +9,10 @@ tests/shots/
 tests/self-review-shots/
 tests/ui-audit-shots/
 tests/perf/
+tests/diag-*.mjs
+tests/shot-*.mjs
+tests/compare-*.mjs
+tests/verify-after-move.mjs
 
 # BrowserPool 連線端點
 .browser-ws
