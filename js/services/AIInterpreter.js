@@ -286,33 +286,41 @@ class AIInterpreter {
      * 生成備用解讀（不需要 AI API，含模擬延遲）
      */
     /**
-     * 生成備用解讀（不需要 AI API，含模擬延遲 + 建議與行動）
-     * 用於 AI 完全失敗時的結果頁備案顯示
+     * 生成備用解讀（AI 完全失敗時的結果頁備案）
+     * 與 getStaticInterpretation 相同：只有符文固有含義，不含總體建議 / 建議與行動
+     * 「內部用 AI model 或數學草稿」是準您的內層實現細節，不應和 rate limit 連在一起
      */
     async getBackupInterpretation(session) {
         await this._delay(1500);
-        const interp = this.getStaticInterpretation(session);
-        const advice = this._generateAdvice(session);
-        if (advice) return interp + '\n' + `<p><strong>建議與行動</strong><br>${advice}</p>`;
-        return interp;
+        return this.getStaticInterpretation(session);
     }
 
     /**
-     * 同步生成符文固有含義（不呼叫 AI、無延遲、不含建議與行動）
-     * 供 rate limit 時存入歷史紀錄；建議與行動屬於動態結果，不是符文固有資料
+     * 同步生成符文固有含義（不呼叫 AI、無延遲）
+     *
+     * 規則：
+     *   「進行中」的展開含義（過去/當下/未來/符文指引）= 符文固有資料 → 顯示
+     *   「總體建議」（overall）和「建議與行動」  = 需 AI 綜合解讀  → 不顯示
+     *
+     * 用於：rate limit 時存入歷史 / AI 失敗时的備案內容
      */
     getStaticInterpretation(session) {
         const typeConfig = session.getTypeConfig();
         const categoryInfo = session.getCategoryConfig();
         let parts = [];
         if (typeConfig.runeCount === 4) {
-            parts = this._generateFourRunesInterpretation(session);
+            // 只取 past/present/future，跳過 overall（總體建議需 AI 綜合）
+            const [, past, present, future] = session.selectedRunes;
+            parts = [
+                `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
+                `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
+                `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+            ];
         } else if (typeConfig.runeCount === 3) {
             parts = this._generateThreeRunesInterpretation(session);
         } else {
             parts = this._generateSingleRuneInterpretation(session, categoryInfo);
         }
-        // 注意：不加 _generateAdvice()，建議與行動屬於動態解讀，rate limit 時應鎖起
         return parts.map(p => `<p>${p}</p>`).join('\n');
     }
 
