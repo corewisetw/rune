@@ -2,10 +2,7 @@
  * CardGoldenRiseCanvas — 翻牌特效：金光浮現（柔光由下而上漫開＋星塵緩升）
  * 特色：柔和的金色光暈由下往上緩緩升起並照亮卡面，伴隨細微向上飄升的金粉。
  *
- * [fix] isReversed 支援：逆位卡牌 CSS rotate(180deg)，畫布坐標對應視覺方向相反。
- *   isReversed=false → lineY 從 h→0（畫布下到上 = 視覺下到上）
- *   isReversed=true  → lineY 從 0→h（畫布上到下 = 視覺下到上，因 180° 翻轉）
- *   效果一律視覺下到上，不受顛倒影響。
+ * 揭牌與金粉一律由畫面下方向上展開；逆位只旋轉符石圖案，不改變揭牌方向。
  */
 class CardGoldenRiseCanvas {
   constructor(options = {}) {
@@ -18,21 +15,21 @@ class CardGoldenRiseCanvas {
     this.sizeScale = options.sizeScale ?? 1.0;
     this.inset = options.inset ?? 0;
     this.radius = options.radius ?? 14;
-    this.isReversed = Boolean(options.isReversed); // [fix] 逆位時畫布坐標方向對調
     this.isFlipped = Boolean(options.initialFlipped);
     this.isAnimating = false;
     this.progress = this.isFlipped ? 1 : 0;
     this.motes = [];
     this.rafId = null;
 
-    this.backImg = new Image();
-    this.frontImg = new Image();
-    this.backLoaded = false;
-    this.frontLoaded = false;
+    this.backImg = options.backImage || new Image();
+    this.frontImg = options.frontImage || new Image();
+    this.backLoaded = this.backImg.complete && this.backImg.naturalWidth > 0;
+    this.frontLoaded = this.frontImg.complete && this.frontImg.naturalWidth > 0;
     this.backImg.onload = () => { this.backLoaded = true; this.render(); };
     this.frontImg.onload = () => { this.frontLoaded = true; this.render(); };
-    if (options.backSrc) this.backImg.src = options.backSrc;
-    if (options.frontSrc) this.frontImg.src = options.frontSrc;
+    if (options.backSrc && !options.backImage) this.backImg.src = options.backSrc;
+    if (options.frontSrc && !options.frontImage) this.frontImg.src = options.frontSrc;
+    if (this.backLoaded || this.frontLoaded) this.render();
   }
 
   setConfig(opts = {}) {
@@ -56,16 +53,13 @@ class CardGoldenRiseCanvas {
       this.progress = startVal + (endVal - startVal) * eased;
 
       if (t < 0.9) {
-        // [fix] 逆位：lineY 從上往下 = 視覺下往上（因 CSS 180°）
-        const lineY = this.isReversed
-          ? this.canvas.height * this.progress
-          : this.canvas.height * (1 - this.progress);
+        const lineY = this.canvas.height * (1 - this.progress);
         for (let i = 0; i < 3; i++) {
           this.motes.push({
             x: Math.random() * this.canvas.width,
             y: lineY + (Math.random() - 0.5) * 26,
             vx: (Math.random() - 0.5) * 0.45,
-            vy: this.isReversed ? (0.45 + Math.random() * 0.95) : (-0.45 - Math.random() * 0.95),
+            vy: -0.45 - Math.random() * 0.95,
             r: 1.0 + Math.random() * 2.0,
             alpha: 0.92
           });
@@ -110,19 +104,12 @@ class CardGoldenRiseCanvas {
 
     if (this.backLoaded) ctx.drawImage(this.backImg, 0, 0, w, h);
 
-    // [fix] isReversed → lineY 從上往下（視覺下到上，因 CSS 180°）
-    const lineY = this.isReversed
-      ? h * this.progress
-      : h * (1 - this.progress);
+    const lineY = h * (1 - this.progress);
     if (this.frontLoaded && this.progress > 0.001) {
-      // 揭開遮罩：逆位從上揭（= 視覺下揭），正位從下揭
+      // 揭開下半，讓揭牌光由畫面底部往上推進（正位、逆位一致）
       ctx.save();
       ctx.beginPath();
-      if (this.isReversed) {
-        ctx.rect(0, 0, w, lineY);       // 揭開上半（視覺下半）
-      } else {
-        ctx.rect(0, lineY, w, h - lineY); // 揭開下半（視覺下半）
-      }
+      ctx.rect(0, lineY, w, h - lineY);
       ctx.clip();
       ctx.drawImage(this.frontImg, 0, 0, w, h);
       ctx.restore();

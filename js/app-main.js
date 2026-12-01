@@ -58,7 +58,8 @@ class RuneDivinationApp {
             : null;
         window.runeRenderer = this.runeRenderer;
 
-        // [perf] 卡背圖片預載：app init 時就開始抓，洗牌時不再等待
+        // 占卜結果牌面在洗牌期間預載，避免結果頁打開後才等圖片。
+        this._preloadedRuneFronts = new Map();
         this._preloadCardBack();
 
         // 抽屬（圖鑑 / 紀錄 共用 Drawer）
@@ -192,9 +193,42 @@ class RuneDivinationApp {
     _preloadCardBack() {
         // 洗牌 Canvas 用 URL（同步）
         this._cardBackUrl = this.stoneAssets.getBackUrl();
-        // CardGoldenRiseCanvas 翻牌用 DataURL（非同步預載，400×596）
+        // 翻牌 Canvas 用已解碼的 DataURL 圖片，結果頁開啟前即可直接繪製。
         this._preloadedCardBack = this.stoneAssets.getBackDataUrl(400, 596)
+            .then(src => this._decodeImage(src))
             .catch(() => this._cardBackUrl);
+    }
+
+    _decodeImage(src) {
+        return new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error('占卜牌面圖片解碼失敗'));
+            image.src = src;
+            if (image.complete) {
+                if (image.naturalWidth > 0) resolve(image);
+                else reject(new Error('占卜牌面圖片解碼失敗'));
+            }
+        });
+    }
+
+    _preloadRuneFront(runeRef, isReversed = false, width = null, height = null) {
+        if (!this.stoneAssets) return Promise.resolve(null);
+        const runeId = typeof runeRef === 'object'
+            ? String(runeRef.name || runeRef.id || '').toLowerCase()
+            : String(runeRef || '').toLowerCase();
+        const reversed = typeof runeRef === 'object' ? Boolean(runeRef.isReversed) : Boolean(isReversed);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const imageWidth = width || 400 * dpr;
+        const imageHeight = height || 596 * dpr;
+        const key = `${runeId}:${reversed ? 1 : 0}:${imageWidth}x${imageHeight}`;
+        if (!this._preloadedRuneFronts.has(key)) {
+            const imagePromise = this.stoneAssets
+                .getCompositeFrontDataUrl(runeId, imageWidth, imageHeight, reversed)
+                .then(src => this._decodeImage(src));
+            this._preloadedRuneFronts.set(key, imagePromise);
+        }
+        return this._preloadedRuneFronts.get(key);
     }
 
     /**
@@ -568,8 +602,14 @@ class RuneDivinationApp {
      */
     startDivination() {
         if (this._isShuffling) return; // 防重入：洗牌中不重複觸發
+        if (!this.runesLibrary || this.runesLibrary.length < 4) {
+            this.ui.showToast('載入失敗，請重新整理頁面');
+            return;
+        }
         this._isShuffling = true;
         this.currentSession = new DivinationSession('four-runes', 'general');
+        this._preloadedRuneFronts.clear();
+        const drawnRunes = this._prepareDrawnRunes();
 
         // 優先用 CardShuffleCanvas（preset: orbit 星辰圓陣慢轉）
         if (typeof CardShuffleCanvas !== 'undefined') {
@@ -600,7 +640,7 @@ class RuneDivinationApp {
                 }
                 this._isShuffling = false;
                 shuffleCanvas.remove();
-                this.autoDrawFourRunes();
+                this.autoDrawFourRunes(drawnRunes);
             });
             return;
         }
@@ -610,14 +650,14 @@ class RuneDivinationApp {
             const shuffleAnim = new ShuffleAnimation({
                 container: document.body,
                 duration: 3000,
-                onComplete: () => { this._isShuffling = false; this.autoDrawFourRunes(); }
+                onComplete: () => { this._isShuffling = false; this.autoDrawFourRunes(drawnRunes); }
             });
             shuffleAnim.start();
             return;
         }
 
         // 最後手段
-        setTimeout(() => { this._isShuffling = false; this.autoDrawFourRunes(); }, 500);
+        setTimeout(() => { this._isShuffling = false; this.autoDrawFourRunes(drawnRunes); }, 500);
     }
 
     /**
@@ -652,9 +692,24 @@ class RuneDivinationApp {
     }
 
     /**
+     * 洗牌開始時就決定抽中的牌，讓對應牌面可在動畫期間預載。
+     */
+    _prepareDrawnRunes() {
+        const shuffled = secureShuffle(this.runesLibrary);
+        return shuffled.slice(0, 4).map(runeData => {
+            const rune = runeData.clone();
+            rune.randomizeOrientation();
+            this._preloadRuneFront(rune).catch(error => {
+                console.warn('[預載占卜牌面]', error);
+            });
+            return rune;
+        });
+    }
+
+    /**
      * 自動抽 4 張符石
      */
-    autoDrawFourRunes() {
+    autoDrawFourRunes(drawnRunes = null) {
         // 檢查符石庫
         if (!this.runesLibrary || this.runesLibrary.length < 4) {
             console.error('符石庫數據不足，無法抽取 4 張卡片');
@@ -663,19 +718,11 @@ class RuneDivinationApp {
             return;
         }
         
-        // 洗牌（Fisher-Yates + CSPRNG）
-        const shuffled = secureShuffle(this.runesLibrary);
-        
-        // 抽取 4 張
-        const drawnRunes = [];
-        for (let i = 0; i < 4; i++) {
-            const rune = shuffled[i].clone();
-            rune.randomizeOrientation(); // 隨機正逆位
-            drawnRunes.push(rune);
-        }
-        
+        // 若由其他舊流程直接呼叫，仍可自行抽牌並開始預載。
+        const selectedRunes = drawnRunes || this._prepareDrawnRunes();
+
         // 加入會話（注意：addRune 會以 session.positions 覆蓋 rune.position）
-        drawnRunes.forEach(rune => {
+        selectedRunes.forEach(rune => {
             this.currentSession.addRune(rune);
         });
         
@@ -801,6 +848,16 @@ class RuneDivinationApp {
     async showResult() {
         if (this._isInterpreting) return; // 防重入：解讀中不重複觸發
         this._isInterpreting = true;
+        const session = this.currentSession;
+        const selectedRunes = session?.selectedRunes || [];
+        await Promise.allSettled([
+            this._preloadedCardBack,
+            ...selectedRunes.map(rune => this._preloadRuneFront(rune))
+        ]);
+        if (this.currentSession !== session) {
+            this._isInterpreting = false;
+            return;
+        }
         this.ui.showResultPage(this.currentSession);
         this.bindResultRuneClicks();
         this.ui.showLoading();
@@ -869,14 +926,16 @@ class RuneDivinationApp {
 
             Promise.all([
                 this._preloadedCardBack,
-                this.stoneAssets.getCompositeFrontDataUrl(runeId, canvas.width, canvas.height)
-            ]).then(([backSrc, frontSrc]) => {
+                this._preloadRuneFront(runeId, isReversed, canvas.width, canvas.height)
+            ]).then(([backImage, frontImage]) => {
                 if (!canvas.isConnected) return;
                 const flipCard = new CardGoldenRiseCanvas({
-                    canvas, backSrc, frontSrc,
+                    canvas,
+                    backImage: typeof backImage === 'string' ? undefined : backImage,
+                    backSrc: typeof backImage === 'string' ? backImage : undefined,
+                    frontImage,
                     speedScale: 1.2,
-                    opacity: 1,
-                    isReversed
+                    opacity: 1
                 });
                 const tid = setTimeout(() => {
                     if (!canvas.isConnected) return;

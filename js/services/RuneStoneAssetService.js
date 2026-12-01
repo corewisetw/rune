@@ -147,7 +147,7 @@ class RuneStoneAssetService {
     /**
      * 合成正面 DataURL：底層 cardBg + 上層去背符石，供 Canvas 翻牌特效使用
      */
-    async getCompositeFrontDataUrl(runeRef, width, height) {
+    async getCompositeFrontDataUrl(runeRef, width, height, isReversed = false) {
         const bgUrl = this._cardBgUrl;
         const stoneUrl = this.getFrontUrl(runeRef);
         const [bgImage, stoneImage] = await Promise.all([
@@ -164,7 +164,13 @@ class RuneStoneAssetService {
         const sw = width * 0.82;
         ctx.save();
         ctx.filter = 'drop-shadow(0 6px 11px rgba(0,0,0,0.72))';
-        ctx.drawImage(stoneImage, (width - sw) / 2, (height - sw) / 2, sw, sw);
+        if (isReversed) {
+            ctx.translate(width / 2, height / 2);
+            ctx.rotate(Math.PI);
+            ctx.drawImage(stoneImage, -sw / 2, -sw / 2, sw, sw);
+        } else {
+            ctx.drawImage(stoneImage, (width - sw) / 2, (height - sw) / 2, sw, sw);
+        }
         ctx.restore();
         return canvas.toDataURL('image/png');
     }
