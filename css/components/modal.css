@@ -51,6 +51,18 @@
     overflow: visible;
 }
 
+/* 圖鑑、歷史與本次符石含義共用同一玻璃質感面板。 */
+.modal__content.modal__content--glass {
+    background: rgb(178 178 178 / 25%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgb(203 203 203 / 30%);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+    padding: var(--space-lg);
+    padding-top: calc(var(--space-lg) + 8px);
+}
+
 @keyframes slideUp {
     from {
         opacity: 0;
@@ -281,14 +293,6 @@
 #runeLibraryModal .modal__content {
     max-width: 900px;
     max-height: 82vh;
-    border-radius: var(--radius-2xl);
-    background: rgb(178 178 178 / 25%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgb(203 203 203 / 30%);
-    box-shadow: var(--shadow-xl);
-    padding: var(--space-lg);
-    padding-top: calc(var(--space-lg) + 8px); /* X 鈕讓位 */
     overflow: hidden;
 }
 #runeLibraryModal .modal__header {
@@ -301,12 +305,6 @@
 /* body 給圖鑑格線足夠高度可滾動 */
 #runeLibraryModal .modal__body {
     max-height: 68vh;
-}
-
-/* 符石含義 modal：減少兩側 padding，讓關鍵字排成一排 */
-#runeMeaningModal .modal__content {
-    padding: var(--space-lg);
-    padding-top: calc(var(--space-lg) + 8px);
 }
 
 /* typeModal/questionModal：小對話框，不需要 flex 滚動佈局 */
@@ -322,14 +320,6 @@
 #historyModal .modal__content {
     max-width: 620px;
     max-height: 82vh;
-    border-radius: var(--radius-2xl);
-    background: rgb(178 178 178 / 25%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgb(203 203 203 / 30%);
-    box-shadow: var(--shadow-xl);
-    padding: var(--space-lg);
-    padding-top: calc(var(--space-lg) + 8px); /* X 鈕讓位 */
     overflow: hidden;
 }
 #historyModal .modal__header {
