@@ -1,0 +1,12 @@
+# robots.txt — Rune Divination
+# https://yourdomain.com
+
+User-agent: *
+Allow: /
+
+# 不索引測試截圖、開發用目錄
+Disallow: /tests/
+Disallow: /.wt/
+
+# Sitemap 位置
+Sitemap: https://yourdomain.com/sitemap.xml
