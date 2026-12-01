@@ -126,8 +126,8 @@
     display: flex;
     align-items: center;
     gap: var(--space-sm);
-    margin-bottom: var(--space-md);
-    padding-bottom: var(--space-sm);
+    margin-bottom: var(--space-xs);
+    padding-bottom: var(--space-xs);
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -139,7 +139,7 @@
     background: rgba(212, 175, 55, 0.07);
     border-left: 2px solid var(--color-accent-primary);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    margin-bottom: var(--space-lg);
+    margin-bottom: var(--space-sm);
 }
 
 /* 牌陣符文區 */
@@ -148,10 +148,10 @@
     gap: var(--space-sm);
     justify-content: center;
     flex-wrap: wrap;
-    margin-bottom: var(--space-lg);
-    padding: var(--space-lg) 0;
+    margin-bottom: var(--space-sm);
+    padding: var(--space-sm) 0;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    /* border-bottom 拿掉：與解讀區重複分隔 */
 }
 
 /* 四石陣方位布局 */
@@ -229,8 +229,7 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--radius-lg);
     padding: var(--space-md) var(--space-lg);
-    max-height: 45vh;
-    overflow-y: auto;
+    /* 移除獨立滾軸，由 .modal__body 統一滾動，避免雙滾軸 */
 }
 
 .hd-empty {

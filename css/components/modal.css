@@ -148,7 +148,12 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
+    transition:
+        background-color var(--duration-fast) var(--easing-ease),
+        border-color     var(--duration-fast) var(--easing-ease),
+        color            var(--duration-fast) var(--easing-ease),
+        transform        var(--duration-fast) var(--easing-ease),
+        box-shadow       var(--duration-fast) var(--easing-ease);
 }
 
 .modal__close:hover {
@@ -239,7 +244,7 @@
 /* 占卜紀錄：內容小（5 筆以內），紧湊內置 */
 #historyModal .modal__content {
     max-width: 620px;
-    max-height: 72vh;
+    max-height: 82vh;
     border-radius: var(--radius-2xl);
     background: rgb(178 178 178 / 25%);
     backdrop-filter: blur(10px);
@@ -261,6 +266,7 @@
 }
 #historyModal .modal__body {
     margin-bottom: var(--space-xs);
+    max-height: 68vh; /* 覆寫預設 55vh，讓詳情頁內容可完整顯示 */
 }================ 響應式 ==================== */
 
 @media (max-width: 768px) {
