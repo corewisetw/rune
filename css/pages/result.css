@@ -52,6 +52,11 @@
     position: relative;
 }
 
+/* 分層卡片需有明確寬度；否則 grid 中的 flex item 會縮到只剩邊框。 */
+.selected-runes--four-spread .rune-card-slot {
+    width: clamp(90px, 15vw, 125px);
+}
+
 /* 上方卡片（總體建議） */
 .result-rune--position-top {
     grid-column: 2 / 3;
@@ -239,9 +244,9 @@
     }
 
     .selected-runes--four-spread {
-        max-width: 400px;
-        margin: var(--space-sm) auto;
-        gap: var(--space-sm);
+        max-width: 440px;
+        margin: var(--space-lg) auto;
+        gap: var(--space-md);
         overflow: hidden;    /* 防止卡片溢出左欄 */
     }
 
@@ -251,7 +256,7 @@
 
     /* 分層疊圖結構：用 aspect-ratio 自己掗應高度 */
     .selected-runes--four-spread .rune-card-slot {
-        width: clamp(90px, 7vw, 100px);
+        width: clamp(90px, 9.5vw, 125px);
     }
 
     .interpretation {
