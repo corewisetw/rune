@@ -35,11 +35,10 @@
 }
 .btn-kofi:hover { opacity: 0.75; }
 
-.btn-kofi__fallback {
-    color: #c8a84b;
-    font-size: 0.78rem;
-    font-weight: 600;
-    white-space: nowrap;
+.btn-kofi__image {
+    display: block;
+    width: auto;
+    height: 24px;
 }
 
 /* ── 側邊選單的 Ko-fi 連結 ───────────────────────────────────────────── */
