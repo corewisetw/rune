@@ -114,56 +114,7 @@
     text-align: left;
 }
 
-/* ==================== 左右輪詢切換鈕 ==================== */
-
-.rune-meaning__nav {
-    position: fixed;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 52px;
-    height: 52px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    font-weight: var(--font-weight-bold);
-    line-height: 1;
-    color: var(--color-accent-primary);
-    background: rgba(30, 30, 30, 0.92);
-    border: 2px solid var(--color-accent-primary);
-    border-radius: 50%;
-    cursor: pointer;
-    z-index: calc(var(--z-index-modal) + 10);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
-}
-
-/* 貼近 modal 內容兩側（讓算式更穩健）*/
-.rune-meaning__nav--prev { left: max(8px, calc(50vw - 240px - 56px)); }
-.rune-meaning__nav--next { right: max(8px, calc(50vw - 240px - 56px)); }
-
-.rune-meaning__nav:hover {
-    background: var(--color-accent-primary);
-    color: var(--color-bg-primary);
-    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.25), var(--shadow-glow-gold);
-    transform: translateY(-50%) scale(1.1);
-}
-
-.rune-meaning__nav:active {
-    transform: translateY(-50%) scale(0.96);
-}
-
-/* 僅在此 modal 開啟時顯示切換鈕 */
-#runeMeaningModal.modal--active .rune-meaning__nav {
-    display: flex;
-}
-
-@media (max-width: 640px) {
-    .rune-meaning__nav--prev { left: 8px; }
-    .rune-meaning__nav--next { right: 8px; }
-}
+/* 左右切換鈕已移至 modal.css 的 .modal__nav（共用），此處不再重複定義 */
 
 /* Canvas 花邊符石卡（取代大符號） */
 .rune-meaning__canvas {
