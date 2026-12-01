@@ -197,7 +197,7 @@
 
 /* 「占卜紀錄」「盧恩符石圖鑑」— 有色 + 白邊 */
 .navbar__nav-btn--feature {
-    border-color: rgba(255, 255, 255, 0.55);
+    border-color: rgb(130 130 130 / 41%);
     color: var(--color-accent-secondary);
     background: rgba(212, 175, 55, 0.08);
 }
