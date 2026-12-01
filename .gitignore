@@ -5,6 +5,10 @@ node_modules/
 screenshots/
 videos/
 *.log
+tests/shots/
+tests/self-review-shots/
+tests/ui-audit-shots/
+tests/perf/
 
 # BrowserPool 連線端點
 .browser-ws
