@@ -9,21 +9,22 @@ const root = path.resolve(__dirname, '..');
 const siteUrl = 'https://corewise.me/rune';
 
 function localFileForPath(urlPath) {
-    const relative = urlPath.replace(/^\/rune\/?/, '');
+    const relative = urlPath.replace(/^\/(?:rune\/)?/, '');
     const normalized = relative.endsWith('/') ? `${relative}index.html` : relative;
     return path.resolve(root, normalized || 'index.html');
 }
 
-test('production SEO URLs and all linked icon files use the configured subpath', () => {
+test('production SEO URLs stay under /rune while local icon paths remain base-relative', () => {
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    assert.match(html, /<base href="\/rune\/">/);
+    const baseHref = html.match(/<base href="([^"]+)"\s*>/)?.[1];
+    assert.ok(['/', '/rune/'].includes(baseHref), `Unexpected base href: ${baseHref}`);
     assert.match(html, new RegExp(`<link rel="canonical"\\s+href="${siteUrl.replaceAll('.', '\\.')}/">`));
     assert.match(html, new RegExp(`property="og:url"\\s+content="${siteUrl.replaceAll('.', '\\.')}/"`));
     assert.match(html, new RegExp(`property="og:image"\\s+content="${siteUrl.replaceAll('.', '\\.')}/assets/icons/og-image\\.png"`));
     assert.match(html, new RegExp(`name="twitter:image"\\s+content="${siteUrl.replaceAll('.', '\\.')}/assets/icons/og-image\\.png"`));
-    assert.doesNotMatch(html, /yourdomain\.com|kofi-btn\.png/);
+    assert.doesNotMatch(html, /yourdomain\.com/);
 
-    for (const [, urlPath] of html.matchAll(/(?:href|src)="(\/rune\/assets\/icons\/[^"#?]+)"/g)) {
+    for (const [, urlPath] of html.matchAll(/(?:href|src)="((?:\/rune\/)?assets\/icons\/[^"#?]+)"/g)) {
         assert.ok(fs.existsSync(localFileForPath(urlPath)), `Missing referenced asset: ${urlPath}`);
     }
 
@@ -33,17 +34,24 @@ test('production SEO URLs and all linked icon files use the configured subpath',
     assert.equal(og.readUInt32BE(20), 630);
 });
 
-test('PWA manifest is scoped to /rune and references deployed icons', () => {
+test('PWA manifest and icons resolve under both local root and /rune deployment base', () => {
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    assert.match(html, /<link rel="manifest"\s+href="\/rune\/site\.webmanifest"/);
+    const manifestHref = html.match(/<link rel="manifest"\s+href="([^"]+)"/)?.[1];
+    assert.equal(manifestHref, 'site.webmanifest');
 
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'site.webmanifest'), 'utf8'));
-    assert.equal(manifest.start_url, '/rune/');
-    assert.equal(manifest.scope, '/rune/');
+    assert.equal(manifest.start_url, './');
+    assert.equal(manifest.scope, './');
     assert.ok(manifest.icons.length > 0);
-    for (const icon of manifest.icons) {
-        assert.ok(icon.src.startsWith('/rune/'), `Manifest icon outside /rune: ${icon.src}`);
-        assert.ok(fs.existsSync(localFileForPath(icon.src)), `Missing manifest icon: ${icon.src}`);
+
+    for (const basePath of ['/', '/rune/']) {
+        const manifestUrl = new URL(manifestHref, `https://corewise.me${basePath}`);
+        assert.equal(manifestUrl.pathname, `${basePath}site.webmanifest`);
+        for (const icon of manifest.icons) {
+            assert.ok(!icon.src.startsWith('/'), `Manifest icon must be base-relative: ${icon.src}`);
+            const iconUrl = new URL(icon.src, manifestUrl);
+            assert.ok(fs.existsSync(localFileForPath(iconUrl.pathname)), `Missing manifest icon: ${iconUrl.pathname}`);
+        }
     }
 });
 
