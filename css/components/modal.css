@@ -156,11 +156,11 @@
 }
 
 .modal__close:hover {
-    background: rgba(212, 175, 55, 0.88);
-    color: #fff;                          /* 亮白×，金底上高對比清楚可見 */
-    border-color: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2), 0 4px 24px rgba(212, 175, 55, 0.45);
-    transform: scale(1.1);                /* 移除 rotate：旋轉會造成視覺位移感 */
+    background: rgba(255, 255, 255, 0.95); /* 白底 */
+    color: rgba(10, 10, 22, 0.85);         /* 深色 × */
+    border-color: rgba(255, 255, 255, 1);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15), 0 4px 18px rgba(0, 0, 0, 0.35);
+    transform: scale(1.1);
 }
 
 /* ==================== 左右切換鈕（共用）==================== */
@@ -177,21 +177,38 @@
     font-size: 1.8rem;
     font-weight: var(--font-weight-bold);
     line-height: 1;
-    color: rgba(212, 175, 55, 0.4);
+    color: rgba(212, 175, 55, 0.78);
     background: transparent;
     border: none;
     border-radius: 0;
     cursor: pointer;
     z-index: calc(var(--z-index-modal) + 10);
-    text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+    text-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
     transition:
         color       var(--duration-fast) var(--easing-ease),
         text-shadow var(--duration-fast) var(--easing-ease),
         transform   var(--duration-fast) var(--easing-ease);
 }
 
+/* 預設位置（fallback）*/
 .modal__nav--prev { left: 20px; }
 .modal__nav--next { right: 20px; }
+
+/* 圖鑑（960px 內容）：緊貼 content 兩側約 48px 外 */
+#runeLibraryModal > .modal__nav--prev {
+    left: max(8px, calc((100vw - min(960px, 92vw)) / 2 - 48px));
+}
+#runeLibraryModal > .modal__nav--next {
+    right: max(8px, calc((100vw - min(960px, 92vw)) / 2 - 48px));
+}
+
+/* 符石含義（440px 內容）：緊貼 content 兩側約 48px 外 */
+#runeMeaningModal > .modal__nav--prev {
+    left: max(8px, calc(50vw - 220px - 48px));
+}
+#runeMeaningModal > .modal__nav--next {
+    right: max(8px, calc(50vw - 220px - 48px));
+}
 
 .modal__nav:hover {
     color: var(--color-accent-primary);
