@@ -47,6 +47,48 @@
 
 ---
 
+## C2. 結果頁操作按鈕 ── 曾出現 `this.reset is not a function`
+
+> 修復歷史：`fix: 補 reset() 方法` + `fix(ux): result-actions fixed bottom`  
+> **易復發風險**：任何人重構 `RuneDivinationApp` 時刪除/改名 `reset()` 都會讓這些按鈕爆掉。
+
+| # | 功能 | 驗法 | Pass 條件 |
+|---|------|------|----------|
+| C2-1 | `#backBtn`（🏠）在結果頁**可見** | 🤖 | `isVisible() === true`，`inViewport === true` |
+| C2-2 | `#backBtn` 點擊 → 回首頁，無 TypeError | 🤖 | homepage display !== none；無 `reset` 相關 pageerror |
+| C2-3 | `#newDivinationBtn`（再次占卜）在結果頁**不需捲動即可見** | 🤖 | `inViewport === true`，`blocked === false` |
+| C2-4 | `#newDivinationBtn` 點擊 → 回首頁，無 TypeError | 🤖 | homepage display !== none；無 `reset` 相關 pageerror |
+| C2-5 | `#shareBtn`（分享結果）在結果頁**不需捲動即可見** | 🤖 | `inViewport === true`，`blocked === false` |
+| C2-6 | `reload 後 sessionStorage 恢復 → 點卡片不爆` | 🤖 | modal 開啟，無 `detailed` / `RuneCard` 相關 pageerror |
+
+```bash
+# 一鍵跑 C2 全項
+node pool-run.mjs tests/verify-reset.mjs
+node pool-run.mjs tests/verify-rune-modal.mjs  # 含 reload 路徑（test 12）
+```
+
+---
+
+## C3. Mobile 側邊選單 ── 曾出現 `this.openSideMenu is not a function`
+
+> 修復歷史：`fix: 補 openSideMenu / closeSideMenu 方法`  
+> **易復發風險**：重構 `RuneDivinationApp` 時若刪除/改名，漢堡選單整組壞掉。
+
+| # | 功能 | 驗法 | Pass 條件 |
+|---|------|------|----------|
+| C3-1 | `#menuBtn`（漢堡）mobile 可見 | 🤖 | `isVisible() === true`（390px viewport）|
+| C3-2 | 點漢堡 → `#sideMenu` 加 `side-menu--active`，無 TypeError | 🤖 | classList 含 `side-menu--active`；無 `is not a function` |
+| C3-3 | side-menu「占卜紀錄」→ `#historyModal` 開啟 | 🤖 | `display !== none` |
+| C3-4 | side-menu「盧恩符石圖鑑」→ `#runeLibraryModal` 開啟 | 🤖 | `display !== none` |
+| C3-5 | side-menu「首頁」→ homepage 顯示 + 選單關閉 | 🤖 | homepage visible；`side-menu--active` 移除 |
+| C3-6 | `#closeSideMenu`（×）→ 選單關閉，無 TypeError | 🤖 | `side-menu--active` 移除；無 `is not a function` |
+
+```bash
+node pool-run.mjs tests/verify-sidemenu.mjs
+```
+
+---
+
 ## D. 容錯 / 防重入
 
 > 修復歷史：`fix: 容錯、防重入、null保護、一致錯誤訊息`

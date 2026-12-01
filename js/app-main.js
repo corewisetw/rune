@@ -247,6 +247,20 @@ class RuneDivinationApp {
     }
 
     /**
+     * 開啟側邊選單
+     */
+    openSideMenu() {
+        document.getElementById('sideMenu')?.classList.add('side-menu--active');
+    }
+
+    /**
+     * 關閉側邊選單
+     */
+    closeSideMenu() {
+        document.getElementById('sideMenu')?.classList.remove('side-menu--active');
+    }
+
+    /**
      * 處理側邊選單導航
      */
     handleSideMenuNav(link) {
