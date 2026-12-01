@@ -513,10 +513,15 @@ class RuneDivinationApp {
                 .join('');
             const item = document.createElement('div');
             item.className = 'history__item';
+            const badge = record.isStaticInterp
+                ? '<span class="history__static-interp">📖 固有含義</span>'
+                : !record.interpretation
+                    ? '<span class="history__no-ai">🔒 未解義</span>'
+                    : '';
             item.innerHTML = `
                 <div class="history__runes">${runesHtml}</div>
                 <div class="history__meta">
-                    ${!record.interpretation ? '<span class="history__no-ai">🔒 未解義</span>' : ''}
+                    ${badge}
                     <span class="history__time">${this._formatTime(record.timestamp)}</span>
                 </div>
             `;
@@ -582,7 +587,10 @@ class RuneDivinationApp {
             }
             <div class="hd-interp">
                 ${record.interpretation
-                    ? `<div class="interpretation__content">${record.interpretation}</div>`
+                    ? `${record.isStaticInterp
+                        ? `<div class="hd-static-notice">📖 符文固有含義 · 非 AI 解讀</div>`
+                        : ''}
+                       <div class="interpretation__content">${record.interpretation}</div>`
                     : `<div class="hd-no-ai">
                         <span class="hd-no-ai__icon">🔒</span>
                         <div class="hd-no-ai__body">
@@ -890,9 +898,14 @@ class RuneDivinationApp {
                     this.kofiUrl,
                     () => this.rateLimiter.getResetCountdown()
                 );
-                // [fix] 次數用盡時仍須儲存紀錄（鎖的只是 AI 解讀，占卜本身應留存）
-                this.cache.save(this.currentSession.toJSON());
-                sessionStorage.setItem('rune_last_result', JSON.stringify(this.currentSession.toJSON()));
+                // 生成靜態符文解讀（固有含義，不需 AI）存入歷史紀錄
+                try {
+                    const staticInterp = this.interpreter.getStaticInterpretation(this.currentSession);
+                    this.currentSession.setInterpretation(staticInterp);
+                } catch (e) { /* 靜態解讀失敗就留空 */ }
+                const rateData = { ...this.currentSession.toJSON(), isStaticInterp: true };
+                this.cache.save(rateData);
+                sessionStorage.setItem('rune_last_result', JSON.stringify(rateData));
                 return;
             }
             this.rateLimiter.consume(); // 預扣：解讀前先扣，防止重複觸發

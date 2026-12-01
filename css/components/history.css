@@ -85,6 +85,19 @@
     flex-shrink: 0;
 }
 
+/* 固有含義 badge（靜態解讀，非 AI） */
+.history__static-interp {
+    font-size: 10px;
+    color: var(--color-text-secondary);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-full);
+    padding: 2px 7px;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+}
+
 /* 未解義 badge */
 .history__no-ai {
     font-size: 10px;
@@ -247,6 +260,15 @@
     font-size: 11px;
     color: var(--color-text-secondary);
     text-align: center;
+}
+
+/* 靜態解讀提示列（詳情頁頂部） */
+.hd-static-notice {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    text-align: center;
+    padding: var(--space-xs) 0 var(--space-sm);
+    letter-spacing: 0.04em;
 }
 
 /* 解讀鎖定提示（無 AI 解讀時顯示） */

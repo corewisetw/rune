@@ -174,15 +174,20 @@ class AIInterpreter {
     }
 
     /**
-     * 生成備用解讀（不需要 AI API）
+     * 生成備用解讀（不需要 AI API，含模擬延遲）
      */
     async getBackupInterpretation(session) {
-        // 模擬網路延遲
         await this._delay(1500);
-        
+        return this.getStaticInterpretation(session);
+    }
+
+    /**
+     * 同步生成靜態符文解讀（固有含義，不呼叫 AI、無延遲）
+     * 供 rate limit 時直接存入歷史紀錄使用
+     */
+    getStaticInterpretation(session) {
         const typeConfig = session.getTypeConfig();
         const categoryInfo = session.getCategoryConfig();
-        
         let parts = [];
         if (typeConfig.runeCount === 4) {
             parts = this._generateFourRunesInterpretation(session);

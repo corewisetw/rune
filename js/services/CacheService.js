@@ -31,6 +31,7 @@ class CacheService {
                 category: session.category || '',
                 selectedRunes: session.selectedRunes || [],
                 interpretation: session.interpretation || '',
+                isStaticInterp: session.isStaticInterp || false,
                 createdAt: new Date().toISOString()
             };
             
