@@ -53,24 +53,26 @@
     position: fixed;
     top: 50%;
     transform: translateY(-50%);
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
     display: none;
     align-items: center;
     justify-content: center;
-    font-size: 1.6rem;
+    font-size: 1.8rem;
     font-weight: var(--font-weight-bold);
     line-height: 1;
-    color: var(--color-accent-primary);
-    background: rgba(30, 30, 30, 0.92);
-    border: 2px solid var(--color-accent-primary);
-    border-radius: 50%;
+    /* 無圓圈：移除背景、邊框、圓角 */
+    color: rgba(212, 175, 55, 0.5);    /* 預設半透明金 */
+    background: transparent;
+    border: none;
+    border-radius: 0;
     cursor: pointer;
     z-index: calc(var(--z-index-modal) + 10);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    transition: all var(--duration-fast) var(--easing-ease);
+    /* 預設淡淡金色文字陰影，暗示可點擊 */
+    text-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+    transition: color var(--duration-fast) var(--easing-ease),
+                text-shadow var(--duration-fast) var(--easing-ease),
+                transform var(--duration-fast) var(--easing-ease);
 }
 
 /* 貼近 drawer 內容兩側（至少留 8px 辺距）*/
@@ -78,15 +80,17 @@
 .drawer__pager--next { right: max(8px, calc((100vw - min(960px, 92vw)) / 2 - 64px)); }
 
 .drawer__pager:hover {
-    background: rgba(212, 175, 55, 0.15);
-    color: var(--color-accent-primary);   /* 箭頭保持金色，不翻成深色 */
-    border-color: var(--color-accent-primary);
-    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12), 0 0 20px rgba(212, 175, 55, 0.22);
-    transform: translateY(-50%) scale(1.08);
+    color: var(--color-accent-primary);  /* hover 金色加亮 */
+    text-shadow:
+        0 0 8px  rgba(212, 175, 55, 0.9),
+        0 0 20px rgba(212, 175, 55, 0.5),
+        0 0 40px rgba(212, 175, 55, 0.25);
+    transform: translateY(-50%) scale(1.15);
 }
 
 .drawer__pager:active {
-    transform: translateY(-50%) scale(0.96);
+    transform: translateY(-50%) scale(0.95);
+    text-shadow: 0 0 6px rgba(212, 175, 55, 0.6);
 }
 
 /* 僅在抽屜「詳情視圖」且開啟時顯示翻頁鈕 */
