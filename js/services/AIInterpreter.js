@@ -164,15 +164,16 @@ class AIInterpreter {
      * 把結構化草稿轉成可讀 HTML（API 不可用時的 fallback 顯示）
      */
     _mathDraftToHtml(draft) {
+        if (!draft) return '';
         // 草稿分成「結構分析」與「牌面素材」兩個主要區塊，轉為 HTML
         const lines = draft.split('\n').filter(l => l.trim());
         const parts = [];
-        let section = '';
+        let section = null; // [fix] 初始 null 而非 ''，避免開頭空標題被 push
         for (const line of lines) {
             if (line.startsWith('【')) {
-                // 章節標題
-                if (section) parts.push(`<p><strong>${section}</strong></p>`);
-                section = line.replace(/[【】]/g, '');
+                // 章節標題（只有上一個 section 不為 null 時才 push）
+                if (section !== null) parts.push(`<p><strong>${section}</strong></p>`);
+                section = line.replace(/[【】]/g, '').trim();
             } else if (line.startsWith('- ')) {
                 parts.push(`<p>${line.substring(2)}</p>`);
             }

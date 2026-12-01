@@ -127,10 +127,16 @@ function simpleHash(str) {
 }
 
 function resolveSlot(slot, positionLabel, positionKey) {
+  // [guard] slot 必須是物件
+  if (!slot || typeof slot !== 'object') {
+    throw new Error(`${positionLabel} slot 無效（得到: ${JSON.stringify(slot)}）`);
+  }
   const runeId = slot.id ?? slot.runeId;
   const data = RUNES_DATA.find(r => r.id === runeId);
   if (!data) throw new Error(`找不到符石 ID: ${runeId}`);
   const vec = RUNE_VECTORS[runeId];
+  // [guard] vec 必須存在（RUNE_VECTORS 和 RUNES_DATA 应全對戇，但防御性保護）
+  if (!vec) throw new Error(`RUNE_VECTORS 缺少 ID: ${runeId}`);
   const isReversible = data.reversible !== false;
   const isReversed = isReversible && slot.orientation === 'reversed';
 
@@ -142,12 +148,14 @@ function resolveSlot(slot, positionLabel, positionKey) {
     isReversible,
     isReversed,
     orientText: isReversed ? '逆位' : (isReversible ? '正位' : '無逆位'),
-    short: isReversed ? data.reversed.short : data.upright.short,
+    // [guard] 無逆位符石的 reversed.short 可能無效，防御性回正位
+    short: (isReversed && data.reversed?.short) ? data.reversed.short : data.upright.short,
     element: vec.e,
     domain: vec.domain,
     aett: vec.aett,
-    state: isReversed ? vec.revState : vec.upState,
-    val: isReversed ? vec.revVal : vec.upVal,
+    // [guard] 無逆位符石的 revState/revVal 為 null，防御性回正位值
+    state: (isReversed && vec.revState != null) ? vec.revState : vec.upState,
+    val:   (isReversed && vec.revVal   != null) ? vec.revVal   : vec.upVal,
   };
 }
 
@@ -185,7 +193,15 @@ function getDominantElement(allSlots, overallSlot) {
 
 function buildMathDraft(rawSpread, spreadId = '') {
   // RUNES_DATA 透過全域 scope 取自 runes-data.js（讓 resolveSlot 的閉包正常讀取）
+  if (!rawSpread || typeof rawSpread !== 'object') {
+    throw new Error('buildMathDraft: rawSpread 必須為物件或陣列');
+  }
   const spread = normalizeSpread(rawSpread);
+  // [guard] 四個位置必須全有
+  const REQUIRED = ['overall', 'past', 'present', 'future'];
+  for (const key of REQUIRED) {
+    if (!spread[key]) throw new Error(`buildMathDraft: 缺少 spread.${key}`);
+  }
   const o = resolveSlot(spread.overall, '總體建議', 'overall');
   const p = resolveSlot(spread.past,    '過去影響', 'past');
   const c = resolveSlot(spread.present, '當下狀況', 'present');
