@@ -195,4 +195,287 @@ async (page) => {
 | 跑了 e2e 全過，腳本存入 `tests/` + git | ✅ 可以 commit + merge |
 
 ---
+
+## 9. 效能與資源優化規範（Performance & Resource）
+
+> **核心心態**：「我改了 DOM / CSS / Canvas，我就要確認不製造 Reflow / Repaint 爆炸。」
+> 效能問題往往無聲無息上線，等使用者回報才知道已經太晚。
+
+---
+
+### 9.1 先懂瀏覽器渲染管線，再動手
+
+```
+ JS → Style → Layout → Paint → Composite
+       ↑          ↑        ↑        ↑
+    CSS 計算   Reflow   Repaint  GPU 合成
+                (貴)     (中)     (便宜)
+```
+
+| 階段 | 觸發條件 | 代價 | 範例屬性 |
+|---|---|---|---|
+| **Reflow（回流）** | 改變幾何：尺寸、位置、DOM 結構 | 🔴 最貴，整棵樹重算 | `width`、`height`、`margin`、`top`、`font-size`、`display` |
+| **Repaint（重繪）** | 改變外觀但不影響佈局 | 🟡 中等 | `color`、`background`、`border-color`、`box-shadow` |
+| **Composite（合成）** | 只動 transform / opacity | 🟢 便宜，GPU 完成 | `transform`、`opacity` |
+
+**目標**：動畫盡量停在 Composite 層；無法避免時批次觸發、不在熱路徑裡反覆打斷。
+
+---
+
+### 9.2 Reflow 防治規則（強制）
+
+#### ❌ 禁止：交錯讀寫 DOM（Forced Synchronous Layout）
+```js
+// 壞 — 每次讀都強制觸發 Reflow
+for (const el of elements) {
+  const h = el.offsetHeight;        // 讀 → 強制 Layout
+  el.style.height = (h + 10) + 'px'; // 寫 → 下一次讀又要重算
+}
+```
+
+#### ✅ 正確：先批次讀，再批次寫
+```js
+// 好 — 只 Reflow 一次
+const heights = elements.map(el => el.offsetHeight);  // 批次讀
+elements.forEach((el, i) => el.style.height = (heights[i] + 10) + 'px'); // 批次寫
+```
+
+#### 常見「讀」就觸發 Reflow 的屬性（碰到要警覺）
+```
+offsetTop / offsetLeft / offsetWidth / offsetHeight
+scrollTop / scrollLeft / scrollWidth / scrollHeight
+clientTop / clientWidth / clientHeight
+getBoundingClientRect() / getComputedStyle()
+```
+
+---
+
+### 9.3 動畫：只用 Composite 屬性
+
+```css
+/* ✅ 只觸發 Composite（GPU 合成層） */
+.card { transition: transform 0.3s ease, opacity 0.3s ease; }
+.card:hover { transform: translateY(-4px); opacity: 0.9; }
+
+/* ❌ 觸發 Reflow */
+.card:hover { top: -4px; margin-top: -4px; }
+
+/* ❌ 觸發 Repaint */
+.card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.4); } /* 可接受但要節制 */
+```
+
+#### 提升為獨立合成層（謹慎使用，不要濫用）
+```css
+/* 告訴瀏覽器「這個元素會動」→ 提前建立 GPU 層 */
+.canvas-overlay { will-change: transform; }
+
+/* 動完後移除，避免記憶體浪費 */
+/* JS: el.style.willChange = 'auto'; */
+```
+
+> ⚠️ `will-change` 濫用會增加 GPU 記憶體用量。只給「確定會頻繁動」的元素加。
+
+---
+
+### 9.4 Canvas 效能（本專案核心，FloatingRunesCanvas / CardShuffleCanvas 等）
+
+#### DPR（devicePixelRatio）必須正確處理
+```js
+// ✅ 正確：物理像素 = CSS 尺寸 × DPR
+const dpr = Math.min(window.devicePixelRatio || 1, 2); // 限制最大 2 倍，避免 4K 爆記憶體
+canvas.width  = cssWidth  * dpr;
+canvas.height = cssHeight * dpr;
+canvas.style.width  = cssWidth  + 'px';
+canvas.style.height = cssHeight + 'px';
+ctx.scale(dpr, dpr); // 之後所有 draw call 用 CSS 座標就好
+```
+
+#### 動畫用 `requestAnimationFrame`，不用 `setInterval`
+```js
+// ✅ 瀏覽器控制幀率，頁面隱藏時自動暫停
+let rafId;
+function draw() {
+  ctx.clearRect(0, 0, w, h);
+  // ... render
+  rafId = requestAnimationFrame(draw);
+}
+rafId = requestAnimationFrame(draw);
+
+// 離開頁面或元件銷毀時必須停止
+function destroy() { cancelAnimationFrame(rafId); }
+```
+
+#### 減少不必要的 clear + redraw（靜態層分離）
+```js
+// 背景很少變 → 畫到 offscreenCanvas，主 canvas 只疊動態層
+const bg = new OffscreenCanvas(w, h);
+const bgCtx = bg.getContext('2d');
+renderBackground(bgCtx); // 只算一次
+
+// 每幀：只清主 canvas，直接 blit 背景
+function draw() {
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(bg, 0, 0);  // 超便宜
+  renderParticles(ctx);      // 只算動態部分
+  requestAnimationFrame(draw);
+}
+```
+
+#### 避免熱路徑裡讀 `canvas.width` / `ctx.getImageData`
+```js
+// ❌ 每幀讀 canvas 屬性 → 強制同步
+function draw() {
+  const w = canvas.width; // 每幀讀
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// ✅ 快取到變數
+const { width: W, height: H } = canvas;
+function draw() { ctx.clearRect(0, 0, W, H); }
+```
+
+---
+
+### 9.5 JS 效能規則
+
+#### 防抖（Debounce）vs 節流（Throttle）
+```js
+// Debounce：等停止操作後才執行（輸入框搜尋、resize 重算）
+function debounce(fn, ms) {
+  let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+window.addEventListener('resize', debounce(handleResize, 200));
+
+// Throttle：每隔固定時間最多執行一次（scroll 事件、mousemove）
+function throttle(fn, ms) {
+  let last = 0;
+  return (...args) => { const now = Date.now(); if (now-last >= ms) { last=now; fn(...args); } };
+}
+window.addEventListener('mousemove', throttle(handleMove, 16)); // ~60fps
+```
+
+#### 記憶體洩漏防治（強制）
+```js
+class MyComponent {
+  constructor(el) {
+    this.el = el;
+    this._onClick = this.handleClick.bind(this); // 保存參考才能移除
+    el.addEventListener('click', this._onClick);
+    this._rafId = requestAnimationFrame(this._tick.bind(this));
+  }
+
+  destroy() {
+    // ✅ 必須清除，否則 el 被移除後 listener 仍在記憶體
+    this.el.removeEventListener('click', this._onClick);
+    cancelAnimationFrame(this._rafId);
+    clearTimeout(this._timer);
+    this.el = null; // 解除 DOM 參考
+  }
+}
+```
+
+#### 避免大迴圈裡操作 DOM
+```js
+// ❌ 每次 append 都觸發 Reflow
+for (const item of items) {
+  const div = document.createElement('div');
+  container.appendChild(div); // 1000 次 Reflow
+}
+
+// ✅ DocumentFragment 一次插入
+const frag = document.createDocumentFragment();
+for (const item of items) {
+  const div = document.createElement('div');
+  frag.appendChild(div);
+}
+container.appendChild(frag); // 只 Reflow 1 次
+```
+
+---
+
+### 9.6 CSS 資源優化
+
+```css
+/* ✅ 用 contain 限制 Reflow 影響範圍 */
+.modal__content { contain: layout style; } /* 內部改動不影響外部 layout */
+
+/* ✅ 字體防 FOUT（無樣式閃爍） */
+@font-face { font-display: swap; } /* 先用 fallback，字體載入後替換 */
+
+/* ❌ 過長的 selector chain → 樣式計算慢 */
+div.container > ul.list > li.item > a.link > span { } /* 壞 */
+.link__label { } /* 好，BEM 一層就夠 */
+```
+
+---
+
+### 9.7 資源載入優化
+
+| 資源 | 規則 |
+|---|---|  
+| 圖片 | 超過 100KB → 壓縮或改 WebP；`<img loading="lazy">` 用於非首屏 |
+| Canvas 圖片素材 | `new Image()` 預載後再進 RAF 迴圈，不要在 `draw()` 裡 `new Image()` |
+| JS 檔案 | 非首屏邏輯（圖鑑、歷史）→ 考慮 `import()` 動態載入 |
+| 第三方腳本 | 加 `async` 或 `defer`；不阻塞首屏渲染 |
+| 字體 | `<link rel="preload" as="font">` 關鍵字體預載 |
+
+---
+
+### 9.8 效能驗證（verify 階段必查）
+
+#### 用 DevTools Performance 面板確認
+```
+改動動畫 / 大量 DOM 操作後，必須：
+1. DevTools → Performance → Record 操作 5 秒
+2. 確認 Layout 區塊（紫色）沒有連續密集爆發
+3. 確認 Frame 時間 < 16ms（60fps）
+4. Long Task（> 50ms）→ 必須拆解或移到 Web Worker
+```
+
+#### Playwright 量測 FPS / 長任務
+```js
+// tests/perf-check.mjs
+async (page) => {
+  await page.goto(PORT + '/');
+
+  // 量測 Long Tasks（> 50ms 的 JS 阻塞）
+  const longTasks = await page.evaluate(() => new Promise(resolve => {
+    const tasks = [];
+    const obs = new PerformanceObserver(list => {
+      tasks.push(...list.getEntries().map(e => e.duration));
+    });
+    obs.observe({ type: 'longtask', buffered: true });
+    setTimeout(() => { obs.disconnect(); resolve(tasks); }, 5000);
+  }));
+
+  const worst = Math.max(0, ...longTasks);
+  return { longTaskCount: longTasks.length, worstMs: worst.toFixed(1), pass: worst < 100 };
+}
+```
+
+#### 效能紅線（違反就要修，不能說「之後再說」）
+
+| 指標 | 紅線 | 說明 |
+|---|---|---|
+| Long Task | > 100ms 就要修 | 超過 50ms 使用者感覺「卡」 |
+| Reflow 次數 | 每幀 > 2 次 → 警告 | 連續 Reflow 是幀率殺手 |
+| Canvas DPR | 未設定 DPR → 一律補 | 高解析螢幕模糊是品質問題 |
+| 記憶體洩漏 | 元件銷毀後仍有 listener → 一律修 | DevTools Memory Snapshot 驗證 |
+| `setInterval` 在 RAF 迴圈裡 | ❌ 完全禁止 | 與 RAF 衝突，幀率不穩 |
+| 熱路徑裡 `new Object()` / `[]` | 每幀分配 → 要用物件池或快取 | GC pause 造成卡頓 |
+
+---
+
+### 9.9 本專案已知效能敏感點（開發前先看）
+
+| 模組 | 敏感點 | 已知解法 |
+|---|---|---|
+| `FloatingRunesCanvas` | 每幀清全畫面 + 重繪所有符文 | DPR 限制 ≤ 2、粒子數量依螢幕大小動態調整 |
+| `CardShuffleCanvas` | 大量卡片 transform 計算 | 只算可見卡片；用 `OffscreenCanvas` 預渲染卡背 |
+| `CardGoldenRiseCanvas` | 每幀 Composite + glow 效果 | `will-change: transform` 提前建 GPU 層；動畫完移除 |
+| `ModalManager.show()` | 開 Modal 時 Reflow（display: none → flex） | 改用 `visibility + opacity` 動畫可避開，但目前可接受 |
+| `renderRuneLibraryGrid()` | 一次插入 25 個 Canvas 元素 | 已用 innerHTML 批次插入；未來考慮虛擬滾動 |
+| `typeWriter()` 解讀文字 | 每字一次 `innerHTML +=` | 改用 `textContent` + `insertAdjacentText` 減少 parse |
+
+---
 **維護者**: han (pig3629@gmail.com) ・ 主分支 `main`
