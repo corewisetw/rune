@@ -1,12 +1,10 @@
-# robots.txt — Rune Divination
-# https://yourdomain.com
+# Rune Divination is hosted under https://corewise.me/rune/.
+# robots.txt is only honored at the origin root; merge these rules into
+# https://corewise.me/robots.txt when deploying the site under this subpath.
 
 User-agent: *
-Allow: /
+Allow: /rune/
+Disallow: /rune/tests/
+Disallow: /rune/.wt/
 
-# 不索引測試截圖、開發用目錄
-Disallow: /tests/
-Disallow: /.wt/
-
-# Sitemap 位置
-Sitemap: https://yourdomain.com/sitemap.xml
+Sitemap: https://corewise.me/rune/sitemap.xml

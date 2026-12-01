@@ -7,21 +7,31 @@
  * 2. 安裝依賴：npm install express cors dotenv openai
  * 3. 創建 .env 檔案並設定 OPENAI_API_KEY
  * 4. 運行：node server.js
+ * 5. 若部署在反向代理後，設定 TRUST_PROXY_HOPS 為可信代理層數；不要盲信 X-Forwarded-For。
  */
 
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const { createIpRateLimiter } = require('./server/ip-rate-limiter');
 
 const app = express();
+const trustedProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (Number.isInteger(trustedProxyHops) && trustedProxyHops > 0) {
+    // Set only to the known number of trusted reverse proxies in production.
+    app.set('trust proxy', trustedProxyHops);
+}
+const apiRateLimit = createIpRateLimiter({ limit: 20, windowMs: 15 * 60 * 1000 });
 
 // 中間件
 app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:8000'
 }));
+// 在解析 JSON 前限流，避免超額請求先消耗 body parser 資源。
+app.use('/api/interpret', apiRateLimit);
 app.use(express.json());
 
-// API 路由
+// API 路由：每個 IP 每 15 分鐘最多 20 次；多實例部署請改用共享 store。
 app.post('/api/interpret', async (req, res) => {
     try {
         const { prompt } = req.body;

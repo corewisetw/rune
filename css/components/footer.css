@@ -28,24 +28,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 22px;        /* 配合 footer 35px 高度 */
+    min-height: 22px;   /* 配合 footer 35px 高度 */
+    padding: 0 5px;
     text-decoration: none;
     transition: opacity 0.2s;
-    overflow: hidden;
 }
 .btn-kofi:hover { opacity: 0.75; }
 
-.btn-kofi__img {
-    height: 100%;
-    width: auto;
-    object-fit: contain;
-    display: block;
-}
-
-/* 圖片載入失敗的 fallback */
 .btn-kofi__fallback {
-    font-size: 0.9rem;
-    display: none;
+    color: #c8a84b;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 /* ── 側邊選單的 Ko-fi 連結 ───────────────────────────────────────────── */

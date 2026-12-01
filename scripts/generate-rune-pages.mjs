@@ -15,6 +15,9 @@ import { fileURLToPath } from 'url';
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const root  = path.resolve(__dir, '..');
+const SITE_PATH = '/rune';
+const SITE_URL = `https://corewise.me${SITE_PATH}`;
+const writeHtml = (file, content) => writeFileSync(file, content.replace(/\r?\n/g, '\r\n'), 'utf8');
 const req   = createRequire(root + '/package.json');
 
 const { RUNES_DATA }     = req(root + '/runes-data.js');
@@ -127,7 +130,10 @@ function buildPage(rune, allRunes) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title id="page-title">${esc(langs['zh-TW'].metaTitle)}</title>
   <meta name="description"  id="page-desc"    content="${esc(langs['zh-TW'].metaDesc)}">
-  <link rel="canonical"     href="https://yourdomain.com/runes/${rune.slug}">
+  <link rel="canonical"     href="${SITE_URL}/runes/${rune.slug}.html">
+  <link rel="icon" type="image/svg+xml" href="${SITE_PATH}/assets/icons/favicon.svg">
+  <meta property="og:url"   content="${SITE_URL}/runes/${rune.slug}.html">
+  <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
   <meta property="og:title" id="og-title"     content="${esc(langs['zh-TW'].metaTitle)}">
   <meta property="og:type"  content="article">
 
@@ -288,7 +294,7 @@ function buildPage(rune, allRunes) {
 <!-- 導覽 -->
 <nav class="nav">
   <div class="nav__left">
-    <a class="nav__logo" href="/">🔮 Rune</a>
+    <a class="nav__logo" href="${SITE_PATH}/">🔮 Rune</a>
     <span class="nav__sep">›</span>
     <span class="nav__crumb i18n" data-key="breadcrumb"></span>
     <span class="nav__sep">›</span>
@@ -375,19 +381,19 @@ function buildPage(rune, allRunes) {
   <div class="cta">
     <h2 class="i18n" data-key="ctaTitle"></h2>
     <p  class="i18n" data-key="ctaDesc"></p>
-    <a class="btn-cta" href="/"><span class="i18n" data-key="ctaBtn"></span></a>
+    <a class="btn-cta" href="${SITE_PATH}/"><span class="i18n" data-key="ctaBtn"></span></a>
   </div>
 
   <!-- 相鄰符石 -->
   <div class="rune-nav">
-    <a href="/runes/${prev.slug}">
+    <a href="${SITE_PATH}/runes/${prev.slug}.html">
       <div class="rune-nav__sym">${prev.symbol}</div>
       <div>
         <span class="rune-nav__sub i18n" data-key="prevLabel"></span>
         <span class="rune-nav__name">${prev.name}（${prev.chineseName}）</span>
       </div>
     </a>
-    <a class="--next" href="/runes/${next.slug}">
+    <a class="--next" href="${SITE_PATH}/runes/${next.slug}.html">
       <div>
         <span class="rune-nav__sub i18n" data-key="nextLabel"></span>
         <span class="rune-nav__name">${next.name}（${next.chineseName}）</span>
@@ -401,7 +407,7 @@ function buildPage(rune, allRunes) {
     <div class="card-title i18n" data-key="allTitle"></div>
     <div class="rune-grid">
       ${allRunes.map(r =>
-        `<a class="rune-chip${r.slug === rune.slug ? ' --current' : ''}" href="/runes/${r.slug}">` +
+        `<a class="rune-chip${r.slug === rune.slug ? ' --current' : ''}" href="${SITE_PATH}/runes/${r.slug}.html">` +
         `<span class="rune-chip__sym">${r.symbol}</span><span>${r.name}</span></a>`
       ).join('\n      ')}
     </div>
@@ -444,7 +450,7 @@ const UI = {
     mythology:  '⚡ Norse Mythology',
     poem:       '📖 Ancient Rune Poem',
     poemNote:   '※ Rune poems are public domain historical texts.',
-    ctaTitle:   '🔮 Experience ${rune.name}\'s Guidance',
+    ctaTitle:   '🔮 Experience ${rune.name}\\'s Guidance',
     ctaDesc:    'Receive AI-guided personal insights through rune divination',
     ctaBtn:     'Free Divination',
     prevLabel:  'Previous Rune',
@@ -535,7 +541,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
 let count = 0;
 for (const rune of merged) {
     if (!rune.slug) { console.warn(`⚠️  跳過 ${rune.name}（無 slug）`); continue; }
-    writeFileSync(path.join(root, 'runes', `${rune.slug}.html`), buildPage(rune, merged), 'utf8');
+    writeHtml(path.join(root, 'runes', `${rune.slug}.html`), buildPage(rune, merged));
     console.log(`✅  runes/${rune.slug}.html`);
     count++;
 }
@@ -548,6 +554,11 @@ const indexHtml = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Elder Futhark 24 個盧恩符石完整圖鑑 | Rune</title>
   <meta name="description" content="完整的 Elder Futhark 老弗薩克盧恩符石圖鑑，涵蓋 24 個古老北歐符石的詞源、神話、感情事業財富解讀。">
+  <link rel="canonical" href="${SITE_URL}/runes/">
+  <link rel="icon" type="image/svg+xml" href="${SITE_PATH}/assets/icons/favicon.svg">
+  <meta property="og:url" content="${SITE_URL}/runes/">
+  <meta property="og:title" content="Elder Futhark 24 個盧恩符石完整圖鑑 | Rune">
+  <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
   <style>
     :root { --bg:#0a0a0a; --bg2:#131620; --text:#e8e6df; --text2:#b0aaa0;
             --gold:#d4af37; --gold2:#f4d03f; --border:#2a2d3e; --r:12px; }
@@ -574,13 +585,13 @@ const indexHtml = `<!DOCTYPE html>
   </style>
 </head>
 <body>
-<nav class="nav"><a href="/">🔮 Rune</a></nav>
+<nav class="nav"><a href="${SITE_PATH}/">🔮 Rune</a></nav>
 <div class="container">
   <h1>🔮 Elder Futhark 盧恩符石圖鑑</h1>
   <p class="sub">24 個古老北歐符石的完整解析——詞源、神話、感情 · 事業 · 財富</p>
   <div class="grid">
     ${merged.map(r =>
-      `<a class="rune-card" href="/runes/${r.slug}">` +
+      `<a class="rune-card" href="${SITE_PATH}/runes/${r.slug}.html">` +
       `<div class="sym">${r.symbol}</div>` +
       `<div><div class="name">${r.name}</div>` +
       `<div class="zh">${r.chineseName}</div>` +
@@ -591,6 +602,6 @@ const indexHtml = `<!DOCTYPE html>
 </body>
 </html>`;
 
-writeFileSync(path.join(root, 'runes', 'index.html'), indexHtml, 'utf8');
+writeHtml(path.join(root, 'runes', 'index.html'), indexHtml);
 console.log(`\n✅  runes/index.html`);
 console.log(`\n🎉 共生成 ${count} 個符石頁 + 1 個目錄頁`);
