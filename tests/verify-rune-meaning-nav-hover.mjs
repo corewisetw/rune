@@ -17,16 +17,40 @@ async (page) => {
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     for (const [id, label] of [['#runeMeaningPrev', '上一個'], ['#runeMeaningNext', '下一個']]) {
-      await page.locator(id).hover();
-      const style = await page.locator(id).evaluate(element => ({
-        background: getComputedStyle(element).backgroundColor,
-        display: getComputedStyle(element).display
-      }));
-      results.push({
-        test: `${viewport.label} ${label}按鈕 hover 背景透明`,
-        pass: style.background === 'rgba(0, 0, 0, 0)' && style.display === 'flex',
-        detail: JSON.stringify(style)
+      const readBackground = () => page.locator(id).evaluate(element => {
+        const style = getComputedStyle(element);
+        return {
+          color: style.backgroundColor,
+          image: style.backgroundImage,
+          display: style.display
+        };
       });
+      const transparent = style => style.color === 'rgba(0, 0, 0, 0)' && style.image === 'none';
+
+      await page.mouse.move(0, 0);
+      const normal = await readBackground();
+      results.push({
+        test: `${viewport.label} ${label}按鈕常態無背景`,
+        pass: transparent(normal) && normal.display === 'flex',
+        detail: JSON.stringify(normal)
+      });
+
+      await page.locator(id).hover();
+      const hover = await readBackground();
+      results.push({
+        test: `${viewport.label} ${label}按鈕 hover 無背景`,
+        pass: transparent(hover) && hover.display === 'flex',
+        detail: JSON.stringify(hover)
+      });
+
+      await page.mouse.down();
+      const active = await readBackground();
+      results.push({
+        test: `${viewport.label} ${label}按鈕按下時無背景`,
+        pass: transparent(active) && active.display === 'flex',
+        detail: JSON.stringify(active)
+      });
+      await page.mouse.up();
     }
   }
 
