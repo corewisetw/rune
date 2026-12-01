@@ -19,27 +19,47 @@ class AIInterpreter {
 
     /**
      * 獲取解讀
+     * 自動偵測瀏覽器語系，傳給 prompt；解析 AI 回傳的 JSON，渲染成 HTML
      */
     async interpret(session) {
+        const lang = (typeof navigator !== 'undefined') ? navigator.language : 'zh-TW';
         try {
             if (this.useBackup) {
                 return await this.getBackupInterpretation(session);
             }
-            
-            return await this.getAIInterpretation(session);
-            
+            return await this.getAIInterpretation(session, lang);
         } catch (error) {
             console.error('AI 解讀失敗:', error);
-            // 降級到備用解讀
             return await this.getBackupInterpretation(session);
         }
     }
 
     /**
-     * 調用 AI API 獲取解讀
+     * 將 AI 回傳的 JSON 渲染成 HTML
+     * 標籤由 i18n.js getLabels() 提供，與 AI 輸出內容完全分離
      */
-    async getAIInterpretation(session) {
-        const prompt = session.generatePrompt();
+    renderJSON(json, lang) {
+        const labels = (typeof getLabels === 'function')
+            ? getLabels(lang)
+            : { past:'Past', present:'Present', future:'Future', overall:'Overall',
+                guidance:'Guidance', advice:'Advice', upright:'Upright', reversed:'Reversed' };
+
+        const parts = (json.positions || []).map(p => {
+            const label  = labels[p.key] || p.key;
+            const orient = p.upright ? labels.upright : labels.reversed;
+            return `<p><strong>${label}</strong>——${p.rune} · ${orient}：${p.text}</p>`;
+        });
+        if (json.advice) {
+            parts.push(`<p><strong>${labels.advice}</strong><br>${json.advice}</p>`);
+        }
+        return parts.join('\n');
+    }
+
+    /**
+     * 調用 AI API 獲取解讀，解析 JSON 後用 i18n 渲染
+     */
+    async getAIInterpretation(session, lang) {
+        const prompt = session.generatePrompt(lang);
         
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), this.timeout);
@@ -63,7 +83,17 @@ class AIInterpreter {
             const data = await response.json();
             
             if (data.success) {
-                return data.interpretation;
+                // AI 回傳 JSON 字串 → 解析 → i18n 渲染
+                try {
+                    const raw     = data.interpretation.trim();
+                    const jsonStr = raw.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
+                    const parsed  = JSON.parse(jsonStr);
+                    return this.renderJSON(parsed, lang);
+                } catch (parseErr) {
+                    // AI 沒照格式輸出，直接顯示原文（降級）
+                    console.warn('JSON 解析失敗，使用原始文字:', parseErr.message);
+                    return data.interpretation;
+                }
             } else {
                 throw new Error(data.error || '解讀失敗');
             }

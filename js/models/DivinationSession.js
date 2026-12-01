@@ -149,43 +149,56 @@ class DivinationSession {
     }
 
     /**
-     * 生成提示詞（用於 AI 解讀）
+     * 生成提示詞
+     * @param {string} [lang] - 瀏覽器語系，例如 'zh-TW'、'en'、'ja'
+     *
+     * 設計原則：輸出 JSON（共同語言層）
+     *   • positions[].key  固定英文語意 key（past/present/future/overall/guidance）
+     *   • positions[].text 內容依 lang 決定顯示語言
+     *   前端用 i18n.js getLabels() 把 key 轉成任何語言的顯示標籤
+     *   → 新增語言只需改 i18n.js，不用動 prompt
      */
-    generatePrompt() {
+    generatePrompt(lang) {
         const typeConfig = this.getTypeConfig();
-        const categoryInfo = this.getCategoryConfig();
-        
-        let prompt = `你是一位專業的盧恩符石占卜師。\n\n`;
-        prompt += `占卜類型：${typeConfig.name}\n`;
-        prompt += `問題類別：${categoryInfo.name}\n`;
-        
-        if (this.question) {
-            prompt += `問題：${this.question}\n`;
-        }
-        
-        prompt += `\n抽到的符石：\n`;
-        
-        this.selectedRunes.forEach((rune) => {
-            prompt += `${rune.position}：${rune.getFullDescription()}\n`;
-            prompt += `含義：${rune.getShortInterpretation()}\n\n`;
+        const posKeys    = typeConfig.positionKeys || ['guidance'];
+        const outputLang = (typeof getOutputLanguageInstruction === 'function')
+            ? getOutputLanguageInstruction(lang)
+            : 'Traditional Chinese (繁體中文)';
+
+        // ── 系統角色（英文寫，格式指令更精確）────────────────────────
+        let prompt = 'You are a warm, insightful rune divination reader.\n\n';
+
+        // ── 占卜資料（符石名稱與含義）────────────────────────────────
+        prompt += `Spread: ${typeConfig.name}  |  Category: ${this.getCategoryConfig().name}\n`;
+        if (this.question) prompt += `Question: ${this.question}\n`;
+        prompt += '\nRunes drawn:\n';
+        this.selectedRunes.forEach((rune, i) => {
+            prompt += `[${posKeys[i]}] ${rune.getFullDescription()}\n`;
+            prompt += `  meaning: ${rune.getShortInterpretation()}\n\n`;
         });
-        
-        prompt += `請依以下格式輸出解讀，調子溫暖、有洞察力，總長 300-500 字：
-`;
-        prompt += `每段用 HTML <p> 包裹，不要額外標題。
-`;
-        prompt += `順序：
-`;
-        prompt += `1. <p><strong>過去影響</strong>——[符石名] - [正/逆位]：[解讀]</p>
-`;
-        prompt += `2. <p><strong>當下狀況</strong>——[符石名] - [正/逆位]：[解讀]</p>
-`;
-        prompt += `3. <p><strong>未來趨勢</strong>——[符石名] - [正/逆位]：[解讀]</p>
-`;
-        prompt += `4. <p><strong>總體建議</strong>——[符石名] - [正/逆位]：[綜合建議]</p>
-`;
-        prompt += `5. <p><strong>建議與行動</strong><br>[具體可操作的建議]</p>
-`;
+
+        // ── JSON schema（key 固定，text 語言由 outputLang 控制）──────
+        const schema = JSON.stringify({
+            positions: posKeys.map(k => ({
+                key:     k,
+                rune:    '<rune name>',
+                upright: true,
+                text:    '<interpretation in target language>'
+            })),
+            advice: '<actionable advice in target language>'
+        }, null, 2);
+
+        prompt += `
+Output ONLY valid JSON matching this schema (no markdown fences, no extra text):
+${schema}
+
+Rules:
+- "key" must be exactly one of: ${posKeys.join(', ')}
+- "upright": true if upright position, false if reversed
+- Write ALL text fields in ${outputLang}
+- Warm, insightful tone — 300–500 words total across all text fields
+- Do NOT add any keys outside the schema`;
+
         return prompt;
     }
 
@@ -229,6 +242,13 @@ class DivinationSession {
         this.status = 'selecting';
         return this;
     }
+}
+
+// 暴露到全域
+if (typeof window !== 'undefined') {
+    window.DivinationSession = DivinationSession;
+    window.DIVINATION_TYPES = DIVINATION_TYPES;
+    window.CATEGORIES = CATEGORIES;
 }
 
 // 暴露到全域

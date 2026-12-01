@@ -409,18 +409,21 @@ const DIVINATION_TYPES = {
         name: '三石陣占卜',
         runeCount: 3,
         positions: ['過去', '現在', '未來'],
+        positionKeys: ['past', 'present', 'future'],
         description: '透過三塊符石了解事件的過去、現在和未來'
     },
     'single-rune': {
         name: '單石占卜',
         runeCount: 1,
         positions: ['指引'],
+        positionKeys: ['guidance'],
         description: '單一符石的指引與建議'
     },
     'four-runes': {
         name: '四石陣占卜',
         runeCount: 4,
         positions: ['總體建議', '過去影響', '當下狀況', '未來趋勢'],
+        positionKeys: ['overall', 'past', 'present', 'future'],
         description: '透過四塊符石，綜觀總體建議與過去、現在、未來'
     }
 };
