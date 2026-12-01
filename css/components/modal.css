@@ -156,11 +156,11 @@
 }
 
 .modal__close:hover {
-    background: rgba(212, 175, 55, 0.90);
-    color: rgba(8, 8, 18, 0.92);
-    border-color: rgba(255, 240, 170, 1);
-    box-shadow: 0 0 0 5px rgba(212, 175, 55, 0.18), 0 4px 28px rgba(212, 175, 55, 0.5);
-    transform: scale(1.1) rotate(90deg);
+    background: rgba(212, 175, 55, 0.88);
+    color: #fff;                          /* 亮白×，金底上高對比清楚可見 */
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2), 0 4px 24px rgba(212, 175, 55, 0.45);
+    transform: scale(1.1);                /* 移除 rotate：旋轉會造成視覺位移感 */
 }
 
 /* ==================== 左右切換鈕（共用）==================== */
