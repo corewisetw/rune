@@ -150,8 +150,7 @@
     flex-wrap: wrap;
     margin-bottom: var(--space-sm);
     padding: var(--space-sm) 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    /* border-bottom 拿掉：與解讀區重複分隔 */
+    /* border-top / border-bottom 全拿掉，依靠間距分隔 */
 }
 
 /* 四石陣方位布局 */

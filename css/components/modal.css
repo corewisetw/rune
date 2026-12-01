@@ -213,6 +213,27 @@
     box-shadow: var(--shadow-xl);
     padding: var(--space-lg);
     padding-top: calc(var(--space-lg) + 8px);
+    overflow: visible; /* 讓 X 鈕光暈不被裁切；body 自行管 overflow */
+}
+
+/* 圖鑑 X 鈕：浮在 content 外角，尺寸略大 */
+#runeLibraryModal .modal__close {
+    top: -16px;
+    right: -16px;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+}
+
+/* 圖鑑 X hover：金底深色×，90° 旋轉，明確有力 */
+#runeLibraryModal .modal__close:hover {
+    background: rgba(212, 175, 55, 0.90);
+    color: rgba(8, 8, 18, 0.92);
+    border-color: rgba(255, 240, 170, 1);
+    box-shadow:
+        0 0 0 5px rgba(212, 175, 55, 0.18),
+        0 4px 28px rgba(212, 175, 55, 0.55);
+    transform: scale(1.12) rotate(90deg);
 }
 #runeLibraryModal .modal__header {
     margin-bottom: var(--space-xs);
