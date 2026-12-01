@@ -281,9 +281,9 @@
         gap: var(--space-sm);           /* 24px → 8px */
     }
 
-    /* AI 解讀區間距收數 */
+    /* AI 解讀區間距：距上方符石稍微寬鬆 */
     .interpretation {
-        margin: var(--space-sm) 0;      /* 32px → 8px */
+        margin: var(--space-lg) 0 var(--space-sm); /* 上 24px，下 8px */
         padding: var(--space-md);       /* 32px → 16px */
     }
 
