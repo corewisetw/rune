@@ -66,27 +66,26 @@
     color: var(--color-text-primary);
 }
 
-/* 正/逆位：描邊藥丸，與 keyword tag 同語彙但視覺強度更高 */
+/* 正/逆位：無描邊藥丸，與 keyword tag 同語彙。 */
 .rune-meaning__orient {
     display: inline-block;
     margin: var(--space-sm) 0 var(--space-md);
     padding: 4px var(--space-lg);
+    border: none;
     border-radius: var(--radius-full);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-bold);
 }
 
-/* 正位：金色描邊，低透明金底 */
+/* 正位：低透明度藍紫底 */
 .rune-meaning__orient--upright {
-    background: rgba(212, 175, 55, 0.12);
-    border: 1.5px solid var(--color-accent-primary);
+    background: rgb(89 99 165 / 27%);
     color: var(--color-accent-primary);
 }
 
-/* 逆位：暗白色描邊，極低透明白底，傳達「蒙蔽/遮蔽」感 */
+/* 逆位：極低透明白底，傳達「蒙蔽/遮蔽」感 */
 .rune-meaning__orient--reversed {
     background: rgba(255, 255, 255, 0.05);
-    border: 1.5px solid rgba(255, 255, 255, 0.28);
     color: rgba(255, 255, 255, 0.55);
 }
 
