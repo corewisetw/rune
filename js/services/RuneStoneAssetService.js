@@ -36,11 +36,20 @@ class RuneStoneAssetService {
         return this._backUrl;
     }
 
+    /** 占卜翻牌用（高清，預設 frontPattern） */
     getFrontUrl(runeRef) {
+        return this._buildFrontUrl(runeRef, this.set.frontPattern);
+    }
+
+    /** 圖鑑/Modal 用（輕量，使用 frontPatternLibrary 若定義） */
+    getFrontLibraryUrl(runeRef) {
+        return this._buildFrontUrl(runeRef, this.set.frontPatternLibrary ?? this.set.frontPattern);
+    }
+
+    _buildFrontUrl(runeRef, pattern) {
         const rune = this._findRune(runeRef);
         if (!rune) return this._backUrl;
-
-        const filename = this.set.frontPattern
+        const filename = pattern
             .replace('{number}', String(rune.id).padStart(2, '0'))
             .replace('{name}', String(rune.name).toLowerCase().replace(/[^a-z0-9-]/g, '-'));
         return this._joinPath(filename);
@@ -106,8 +115,14 @@ class RuneStoneAssetService {
         }
     }
 
+    /** 占卜翻牌：用高清 PNG */
     drawRuneToCanvas(canvas, runeRef) {
         return this.drawToCanvas(canvas, this.getFrontUrl(runeRef));
+    }
+
+    /** 圖鑑/Modal：用輕量 WebP */
+    drawRuneLibraryToCanvas(canvas, runeRef) {
+        return this.drawToCanvas(canvas, this.getFrontLibraryUrl(runeRef));
     }
 
     drawBackToCanvas(canvas) {
@@ -123,6 +138,7 @@ class RuneStoneAssetService {
         return canvas.toDataURL('image/png');
     }
 
+    /** 占卜翻牌 DataURL：高清 PNG */
     getFrontDataUrl(runeRef, width, height) {
         return this._createCardDataUrl(this.getFrontUrl(runeRef), width, height);
     }

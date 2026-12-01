@@ -957,7 +957,8 @@ class RuneDivinationApp {
         if (!container || !this.stoneAssets) return;
         container.querySelectorAll('canvas[data-rune-id]').forEach(canvas => {
             if (canvas.dataset.reversed === '1') canvas.style.transform = 'rotate(180deg)';
-            this.stoneAssets.drawRuneToCanvas(canvas, canvas.dataset.runeId);
+            // 圖鑑/Modal 用 WebP（輕量，25 張同時載入）
+            this.stoneAssets.drawRuneLibraryToCanvas(canvas, canvas.dataset.runeId);
         });
     }
 
