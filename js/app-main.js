@@ -45,7 +45,7 @@ class RuneDivinationApp {
         // 服務
         this.interpreter  = new AIInterpreter();
         this.rateLimiter  = new RateLimiter({ dailyLimit: 3 });
-        this.kofiUrl      = '';  // 上線後填入你的 Ko-fi URL，例如 'https://ko-fi.com/yourname'
+        this.kofiUrl      = 'https://ko-fi.com/corewise';
         
         // 符石庫
         this.runesLibrary = this._initializeRunesLibrary();
