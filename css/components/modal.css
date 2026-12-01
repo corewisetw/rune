@@ -36,12 +36,12 @@
     position: relative;    /* X 鈕 position:absolute 的參考元 */
     background: var(--color-bg-secondary);
     border-radius: var(--radius-2xl);
-    border: 1px solid rgba(212, 175, 55, 0.28); /* 金色細邊，讓使用者知道是 modal */
+    border: 1px solid rgb(203 203 203 / 30%); /* 細灰白邊界線，讓使用者知道是 modal */
     padding: var(--space-2xl);
     padding-top: calc(var(--space-2xl) + 8px);
     max-width: 500px;
     width: 100%;
-    box-shadow: var(--shadow-xl), 0 0 0 1px rgba(212, 175, 55, 0.08);
+    box-shadow: var(--shadow-xl);
     animation: slideUp var(--duration-normal) var(--easing-ease);
     z-index: var(--z-index-modal);
     /* 內容滝動模式：content 不滚動，小子 body 滚動，讓 X 鈕固定在頂部 */
@@ -192,15 +192,21 @@
 #runeLibraryModal {
     background: transparent;
 }
-#runeLibraryModal .modal__content,
-#historyModal .modal__content {
+/* 圖鑑 drawer：全屏左側貧贴、左邊線強調 */
+#runeLibraryModal .modal__content {
     background: rgba(8, 12, 28, 0.95);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    /* drawer 只在左側加邊線（右側賭抵準） */
     border: none;
-    border-left: 1px solid rgba(212, 175, 55, 0.3);
-    box-shadow: -4px 0 32px rgba(0, 0, 0, 0.5), -1px 0 0 rgba(212, 175, 55, 0.1);
+    border-left: 1px solid rgb(203 203 203 / 30%);
+    box-shadow: -4px 0 32px rgba(0, 0, 0, 0.5);
+}
+
+/* 占卜紀錄：普通居中小 modal（對話框） */
+#historyModal .modal__content {
+    max-width: 620px;
+    max-height: 72vh;
+    border-radius: var(--radius-2xl);
 }================ 響應式 ==================== */
 
 @media (max-width: 768px) {

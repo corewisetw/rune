@@ -22,7 +22,7 @@
 }
 
 .btn:hover {
-    transform: translateY(-2px);
+    /* 移除 translateY，避免 hover 離開時有「收起」動畫 */
 }
 
 .btn:active {
@@ -185,7 +185,6 @@
 }
 
 .btn-start:hover {
-    transform: translateY(-2px);
     box-shadow: var(--shadow-lg), var(--shadow-glow-gold-lg);
 }
 
@@ -200,16 +199,20 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: var(--space-sm);
+    width: 36px;
+    height: 36px;
+    padding: 0;
     background: transparent;
     border: none;
+    border-radius: 50%;   /* 圓形，與 modal__close × 鈕一致 */
     color: var(--color-text-secondary);
     cursor: pointer;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: background var(--duration-fast) var(--easing-ease),
+                color var(--duration-fast) var(--easing-ease);
 }
 
 .btn-back:hover {
-    background: var(--color-bg-hover);
+    background: rgba(255, 255, 255, 0.1);
     color: var(--color-text-primary);
 }
 

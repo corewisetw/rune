@@ -802,7 +802,7 @@ class RuneDivinationApp {
                         canvas,
                         backSrc: RUNE_CARD_BACK_SRC,
                         frontSrc,
-                        speedScale: 0.8,
+                        speedScale: 1.5,
                         opacity: 1
                     });
 
