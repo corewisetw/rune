@@ -23,9 +23,9 @@
     color: #2a2d3e;
 }
 
-/* ── Footer 裡的 Ko-fi 圖示 ─────────────────────────────────────────── */
+/* ── 尚未設定 Ko-fi 前暫時隱藏 Footer 按鈕 ────────────────────────────── */
 .btn-kofi {
-    display: inline-flex;
+    display: none;
     align-items: center;
     justify-content: center;
     min-height: 22px;   /* 配合 footer 35px 高度 */
