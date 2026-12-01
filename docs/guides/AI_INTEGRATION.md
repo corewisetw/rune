@@ -27,7 +27,7 @@
 
 ```bash
 # 1. 複製範例服務器文件
-cp server.example.js server.js
+cp examples/server.example.js server.js
 
 # 2. 安裝依賴
 npm install express cors dotenv openai
@@ -49,7 +49,7 @@ node server.js
 
 ### 3. 修改前端配置
 
-在 `app.js` 中，找到 `getAIInterpretation` 方法並替換為：
+在 `js/services/AIInterpreter.js` 中，找到 `getAIInterpretation` 方法並替換為：
 
 ```javascript
 async getAIInterpretation() {
@@ -223,7 +223,7 @@ async function callOllama(prompt) {
 
 ### 完整的前端修改
 
-在 `app.js` 中添加 API 配置：
+在 `js/app-main.js` 中配置 API URL：
 
 ```javascript
 class RuneDivinationApp {
@@ -354,7 +354,7 @@ git push heroku main
 
 ### 更新前端 API URL
 
-部署後，更新 `app.js` 中的 `API_URL`：
+部署後，更新 `js/app-main.js` 中的 `apiUrl`：
 
 ```javascript
 this.API_URL = 'https://your-api.vercel.app';

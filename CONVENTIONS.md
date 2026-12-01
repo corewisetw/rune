@@ -16,38 +16,48 @@
 
 ---
 
-## 2. 目錄結構規範（目標）
+## 2. 目錄結構規範（現況）
 
 ```
 rune-divination/
-├── index.html                  # 應用入口（唯一 HTML 入口）
+├── index.html                  # 應用入口（唯一 HTML）
+├── runes-data.js               # 符石基礎資料（待移至 js/data/）
+├── pool-run.mjs                # BrowserPool 測試執行入口
+├── robots.txt / sitemap.xml / _redirects  # SEO & 路由
 ├── package.json / .gitignore
-├── README.md                   # 專案概覽（唯一入口文件，指向 docs/）
-├── AGENTS.md                   # 多 agent 協作規範
-├── CONVENTIONS.md              # 本檔：結構與編碼規範
+├── README.md / AGENTS.md / CONVENTIONS.md
 │
-├── js/                         # 前端邏輯（已分層，維持）
-│   ├── models/                 #   資料模型（RuneCard, DivinationSession）
-│   ├── managers/               #   單例管理器（UI/Modal/Theme）
-│   ├── services/               #   服務（AIInterpreter, CacheService）
-│   ├── components/             #   可複用元件（Drawer）
-│   ├── effects/                #   視覺特效（Particle/Effects）
-│   ├── data/                   #   靜態資料（runes-data.js）← 從根目錄歸位
-│   └── app-main.js             #   組裝入口
+├── js/
+│   ├── app-main.js             # 組裝入口
+│   ├── models/                 # RuneCard, DivinationSession
+│   ├── managers/               # UIManager, ModalManager, ThemeManager
+│   ├── services/               # AIInterpreter, CacheService, RateLimiter
+│   ├── components/             # Drawer
+│   ├── effects/
+│   │   └── canvas/             # Canvas 特效包（RuneCardRenderer 等）
+│   └── data/                   # i18n.js, runes-extended.js
 │
-├── css/                        # 樣式（已分層，維持）
-│   └── base/ layout/ components/ pages/ utilities/ effects/
+├── css/
+│   ├── main.css                # 主 CSS（@import 匯總）
+│   └── base/ layout/ components/ pages/ utilities/
 │
-├── assets/                     # 圖片等靜態資源
-├── docs/                       # 所有文件（已分類，維持）
-│   └── analysis/ architecture/ design/ guides/ maintenance/
-├── scripts/                    # 建置/維護腳本（wt.mjs, cleanup, check-assets）
-├── tests/                      # 驗證腳本（pool-run.mjs, *-verify.mjs）← 從根目錄歸位
-├── tools/                      # 開發用 HTML 工具
-└── examples/                   # 範例（server.example.js）← 從根目錄歸位
+├── assets/
+│   ├── icons/                  # favicon, kofi-btn.png, og-image
+│   └── images/
+│       ├── backgrounds/        # 背景圖
+│       ├── card-backs/         # 牌背圖
+│       └── runes/              # 符石圖
+│
+├── runes/                      # 24 個符石 SEO 頁（自動生成，勿手動改）
+├── docs/                       # 所有文件
+│   └── guides/DEPLOY.md        # ⭐ 上架手冊
+├── scripts/                    # wt.mjs, generate-rune-pages.mjs, generate-sitemap.mjs
+├── tests/                      # E2E 測試腳本（24 支）
+├── examples/                   # server.example.js（後端 proxy 範例）
+└── tools/                      # 開發用 HTML 工具
 ```
 
-**根目錄只放**：入口（index.html）、設定（package.json 等）、最上層導覽文件（README / AGENTS / CONVENTIONS）。其餘一律歸位。
+**根目錄只放**：入口、設定、SEO 檔、最上層文件。其餘一律歸位。
 
 ---
 
@@ -84,28 +94,25 @@ rune-divination/
 
 ---
 
-## 5. 當前偏差（待整改，非阻斷）
+## 5. 已知偏差（低優先，非阻斷）
 
-| 偏差 | 現況 | 目標 |
+| 項目 | 現況 | 說明 |
 |---|---|---|
-| 根目錄殘留文件 | `NEW_FLOW_COMPLETE.txt` 仍在根 | 移入 `docs/maintenance/` 或刪除 |
-| 資料/腳本混入根 | `runes-data.js`（資料）、`pool-run.mjs`（測試入口）、`server.example.js`（範例）仍在根 | 分別歸位 `js/data/`、`tests/`、`examples/`；`js/data/` 目錄尚未建立 |
-| 媒體目錄位置 | `screenshots/`、`videos/` 在根目錄 | 可考慮歸入 `assets/` 或 `docs/`（非緊急） |
-
-**已完成整改**（相較前版）：`ASSETS_QUICK_START.md`、`EFFECTS_SUMMARY.txt`、`RECOMMENDATIONS_*` 已從根目錄移除；`START_HERE.md` 已歸入 `docs/`；根目錄 `QUICKSTART.md` 重複版已刪除（`docs/QUICKSTART.md` 為唯一真相）。
-
-> 代碼層（`js/`、`css/`）符合規範。**剩餘整改聚焦**：`runes-data.js` 歸位 `js/data/`（需同步更新 `index.html` 引用）、`pool-run.mjs` 歸位 `tests/`。
+| `runes-data.js` | 根目錄 | 應移至 `js/data/`，需同步更新 `index.html` script src，可開 worktree 安全移動 |
+| `pool-run.mjs` | 根目錄 | 測試執行入口，放根目錄是慣例，可接受 |
+| `screenshots/`、`videos/` | 根目錄（已 gitignore）| 本機產物，不入庫，位置無影響 |
 
 ---
 
-## 6. 整改執行方式（安全、可回滾）
+## 6. 整改執行方式
 
-1. 開 worktree：`node scripts/wt.mjs new refactor/tidy-root "根目錄歸位與文件去重"`。
-2. 用 `git mv` 搬檔（保留歷史），**同步改 `index.html` 引用**（如 `runes-data.js` → `js/data/`）。
-3. `node pool-run.mjs` 對該 worktree 的 port 驗證 app 正常、無 404。
-4. 小步提交 → 合回 `main` → 移除 worktree。
+任何結構改動都依以下流程：
 
-**切記**：此刻專案可能有並行改動，整改前先 `node scripts/wt.mjs list` 看清全局，避免與他人撞車。
+1. `node scripts/wt.mjs new refactor/<name> "<描述>"` 開 worktree
+2. 用 `git mv` 搬檔（保留 git 歷史）
+3. 同步更新所有引用（`index.html` / `import` / 路徑字串）
+4. `node pool-run.mjs tests/<腳本>.mjs` 對 worktree port 驗證無 404、無 JS 錯誤
+5. 小步 commit → merge 回 main → `node scripts/wt.mjs rm <name>`
 
 ---
 **維護者**: han (pig3629@gmail.com)
