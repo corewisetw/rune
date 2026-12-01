@@ -84,15 +84,16 @@
 /* ==================== 模態框主體 ==================== */
 
 .modal__body {
-    flex: 1;
-    min-height: 0;          /* flex item 必填，否則 overflow 無效 */
+    /* 用 max-height 直接限制，不用 flex:1
+       原因：flex:1 需要父層有固定 height，小 modal 父層只有 max-height，
+       導致 mobile 上 flex:1 計算為 0 （body 不渲染）。 */
     overflow-y: auto;
+    max-height: 55vh;       /* 距頂底有足夠空間給 header+footer */
     margin-bottom: var(--space-lg);
-    /* 滚軸實體和顏色（Firefox）*/
     scrollbar-width: thin;
     scrollbar-color: rgba(212, 175, 55, 0.65) rgba(255, 255, 255, 0.06);
-    /* 右側距內容留空，讓滚軸不緊貼文字 */
     padding-right: var(--space-md);
+    -webkit-overflow-scrolling: touch; /* iOS 慣性滚動 */
 }
 /* WebKit 滚軸實體（透明 border trick 空出內容距離） */
 .modal__body::-webkit-scrollbar {
@@ -185,6 +186,10 @@
     /* flex 已由上方 .modal__content 繼承 */
 }
 .modal--full .modal__body {
+    /* full modal 有固定 height:100dvh，可安心用 flex:1 */
+    flex: 1;
+    min-height: 0;
+    max-height: none;        /* 覆寫一般 modal__body 的 55vh */
     padding-bottom: var(--space-3xl);
 }
 
@@ -194,12 +199,12 @@
 }
 /* 圖鑑 drawer：全屏左側貧贴、左邊線強調、气甲內置縮小 */
 #runeLibraryModal .modal__content {
-    background: rgba(8, 12, 28, 0.95);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgb(178 178 178 / 25%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: none;
     border-left: 1px solid rgb(203 203 203 / 30%);
-    box-shadow: -4px 0 32px rgba(0, 0, 0, 0.5);
+    box-shadow: -4px 0 32px rgba(0, 0, 0, 0.3);
     padding: var(--space-lg);
     padding-top: calc(var(--space-lg) + 8px);
 }
