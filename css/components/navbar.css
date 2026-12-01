@@ -204,7 +204,7 @@
 
 .navbar__nav-btn--feature:hover {
     background: rgba(212, 175, 55, 0.18);
-    border-color: rgba(255, 255, 255, 0.85);
+    border-color: rgb(225 223 223 / 59%);
     color: var(--color-accent-light);
 }
 
