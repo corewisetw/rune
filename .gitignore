@@ -1,0 +1,48 @@
+# 依賴
+node_modules/
+
+# 測試 / 錄製產物
+screenshots/
+videos/
+*.log
+tests/shots/
+tests/self-review-shots/
+tests/ui-audit-shots/
+tests/perf/
+tests/diag-*.mjs
+tests/shot-*.mjs
+tests/compare-*.mjs
+tests/verify-after-move.mjs
+
+# BrowserPool 連線端點
+.browser-ws
+
+# 環境變數（保留 .env.example）
+.env
+.env.local
+.env.*.local
+
+# 機密 / 憑證（預防誤提交）
+*.key
+*.pem
+*.pfx
+*.p12
+*.secret
+secrets/
+credentials*.json
+auth.json
+*service-account*.json
+*.credentials
+
+# 編輯器 / 系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+
+# worktree 本地登記（各機器不同）
+.worktrees.json
+
+# worktree 工作目錄（收在專案內，不追蹤內容）
+.wt/

@@ -1,0 +1,167 @@
+/**
+ * 主 CSS 文件
+ * 導入所有模組化的 CSS 文件
+ * 
+ * 架構說明：
+ * - base/      基礎樣式（變數、重置）
+ * - layout/    佈局系統（容器、網格）
+ * - components/組件樣式（按鈕、卡片、表單等）
+ * - pages/     頁面專屬樣式
+ * - utilities/ 工具類（間距、文字等）
+ */
+
+/* ==================== 基礎層 ==================== */
+@import './base/variables.css';
+@import './base/reset.css';
+
+/* ==================== 特效層 ==================== */
+/* starry-background.css 已停用：背景改由 FloatingRunesCanvas 負責 */
+@import './effects/enhanced-hover.css';
+@import './effects/shuffle-animation.css';
+
+/* ==================== 佈局層 ==================== */
+@import './layout/container.css';
+
+/* ==================== 組件層 ==================== */
+@import './components/button.css';
+@import './components/card.css';
+@import './components/modal.css';
+@import './components/navbar.css';
+@import './components/form.css';
+@import './components/drawer.css';
+@import './components/rune-library.css';
+@import './components/history.css';
+@import './components/rune-meaning.css';
+@import './components/rate-limit.css';
+@import './components/footer.css';
+
+/* ==================== 頁面層 ==================== */
+@import './pages/homepage.css';
+@import './pages/draw.css';
+@import './pages/result.css';
+
+/* ==================== 工具層 ==================== */
+@import './utilities/spacing.css';
+@import './utilities/helpers.css';
+@import './utilities/deprecated.css';
+
+/* ==================== 專案特定樣式 ==================== */
+
+/* Toast 通知 */
+.toast {
+    position: fixed;
+    bottom: var(--space-xl);
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+    padding: var(--space-md) var(--space-xl);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-normal) var(--easing-ease);
+    z-index: var(--z-index-tooltip);
+}
+
+.toast--show,
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* 錯誤訊息 */
+.error-message {
+    padding: var(--space-lg);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--color-border-medium);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+.error-message p {
+    margin-bottom: var(--space-sm);
+}
+
+.error-message p:last-child {
+    margin-bottom: 0;
+}
+
+/* 成功訊息 */
+.success-message {
+    padding: var(--space-lg);
+    background: rgba(126, 211, 33, 0.1);
+    border: 1px solid var(--color-success);
+    border-radius: var(--radius-lg);
+    color: var(--color-success);
+    text-align: center;
+}
+
+/* 載入中狀態 */
+.loading {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--color-border-light);
+    border-top-color: var(--color-accent-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* 漸變文字 */
+.gradient-text {
+    background: linear-gradient(135deg, var(--color-accent-primary), var(--color-accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* 發光效果 */
+.glow {
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.glow-lg {
+    box-shadow: var(--shadow-glow-gold-lg);
+}
+
+/* 平滑滾動 */
+html {
+    scroll-behavior: smooth;
+}
+
+/* 選擇文字顏色 */
+::selection {
+    background: var(--color-accent-primary);
+    color: var(--color-bg-primary);
+}
+
+::-moz-selection {
+    background: var(--color-accent-primary);
+    color: var(--color-bg-primary);
+}
+
+/* 滾動條樣式 */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border-medium);
+    border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-border-dark);
+}
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-medium) var(--color-bg-secondary);
+}

@@ -1,0 +1,366 @@
+/**
+ * 模態框組件
+ * 彈出式對話框樣式
+ */
+
+/* ==================== 模態框容器 ==================== */
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-overlay);
+    z-index: var(--z-index-modal-backdrop);
+    padding: var(--space-md);
+    overflow-y: auto;
+    animation: fadeIn var(--duration-normal) var(--easing-ease);
+}
+
+.modal--active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ==================== 模態框內容 ==================== */
+
+.modal__content {
+    position: relative;    /* X 鈕 position:absolute 的參考元 */
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-2xl);
+    border: 1px solid rgb(203 203 203 / 30%);
+    padding: var(--space-2xl);
+    max-width: 500px;
+    width: 100%;
+    box-shadow: var(--shadow-xl);
+    animation: slideUp var(--duration-normal) var(--easing-ease);
+    will-change: transform, opacity;
+    z-index: var(--z-index-modal);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--space-2xl) * 2);
+    /* overflow:visible 讓 X 鈕可浮到框外，body 自行管 scroll */
+    overflow: visible;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==================== 模態框標題 ==================== */
+
+.modal__header {
+    flex-shrink: 0;
+    margin-bottom: var(--space-lg);
+}
+
+.modal__title {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-sm);
+    color: var(--color-text-primary);
+}
+
+.modal__subtitle {
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+}
+
+/* ==================== 模態框主體 ==================== */
+
+.modal__body {
+    /* 用 max-height 直接限制，不用 flex:1
+       原因：flex:1 需要父層有固定 height，小 modal 父層只有 max-height，
+       導致 mobile 上 flex:1 計算為 0 （body 不渲染）。 */
+    overflow-y: auto;
+    max-height: 55vh;       /* 距頂底有足夠空間給 header+footer */
+    contain: layout paint;  /* 隢離 layout 範圍，滚動不觸發全頁 reflow */
+    margin-bottom: var(--space-lg);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.65) rgba(255, 255, 255, 0.06);
+    padding-right: var(--space-md);
+    -webkit-overflow-scrolling: touch; /* iOS 慣性滚動 */
+}
+/* WebKit 滚軸實體（透明 border trick 空出內容距離） */
+.modal__body::-webkit-scrollbar {
+    width: 10px;    /* 包含兩側 2px 透明間距 */
+}
+.modal__body::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 6px 0;
+}
+.modal__body::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.7);
+    border-radius: 10px;
+    border: 2px solid transparent;      /* 左右各 2px 透明間距 */
+    background-clip: padding-box;        /* 背景只填 padding-box，讓 border 透清 */
+}
+.modal__body::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.95);
+    background-clip: padding-box;
+}
+
+/* ==================== 模態框底部 ==================== */
+
+.modal__footer {
+    flex-shrink: 0;
+    display: flex;
+    gap: var(--space-md);
+    justify-content: flex-end;
+}
+
+/* ==================== 關閉按鈕（共用）==================== */
+/* X 在 modal__content 裡，overflow:visible 讓它浮到框外角 */
+.modal__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 47%);
+    border: 1.5px solid rgba(212, 175, 55, 1);
+    border-radius: 50%;
+    color: var(--color-accent-primary);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    z-index: calc(var(--z-index-modal) + 10);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(212, 175, 55, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition:
+        background-color var(--duration-fast) var(--easing-ease),
+        border-color     var(--duration-fast) var(--easing-ease),
+        color            var(--duration-fast) var(--easing-ease),
+        transform        var(--duration-fast) var(--easing-ease),
+        box-shadow       var(--duration-fast) var(--easing-ease);
+}
+
+.modal__close:hover {
+    background: rgb(240 238 231 / 0%);
+    color: var(--color-accent-primary);
+    border-color: rgba(212, 175, 55, 1);
+    /* box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2), 0 0 20px rgba(212, 175, 55, 0.5), 0 0 40px rgba(212, 175, 55, 0.2); */
+    transform: scale(1.1);
+}
+
+/* ==================== 左右切換鈕（共用）==================== */
+/* 無圓圈：純文字箭頭 + 金色光暈，緊貼 modal 兩側 */
+.modal__nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 56px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    color: rgba(212, 175, 55, 0.85);
+    background: rgba(0, 0, 0, 0.18);    /* 極淡黑底，讓箭頭有依附感不漂浮 */
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    z-index: calc(var(--z-index-modal) + 10);
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
+    transition:
+        color       var(--duration-fast) var(--easing-ease),
+        text-shadow var(--duration-fast) var(--easing-ease),
+        transform   var(--duration-fast) var(--easing-ease);
+}
+
+/* 預設位置（fallback）*/
+.modal__nav--prev { left: 20px; }
+.modal__nav--next { right: 20px; }
+
+/* 圖鑑（960px 內容）：緊貼 content 兩側約 48px 外 */
+#runeLibraryModal > .modal__nav--prev {
+    left: max(8px, calc((100vw - min(960px, 92vw)) / 2 - 48px));
+}
+#runeLibraryModal > .modal__nav--next {
+    right: max(8px, calc((100vw - min(960px, 92vw)) / 2 - 48px));
+}
+
+/* 符石含義（440px 內容）：緊貼 content 兩側約 48px 外 */
+#runeMeaningModal > .modal__nav--prev {
+    left: max(8px, calc(50vw - 220px - 48px));
+}
+#runeMeaningModal > .modal__nav--next {
+    right: max(8px, calc(50vw - 220px - 48px));
+}
+
+.modal__nav:hover {
+    color: var(--color-accent-primary);
+    text-shadow:
+        0 0 8px  rgba(212, 175, 55, 0.95),
+        0 0 20px rgba(212, 175, 55, 0.6),
+        0 0 40px rgba(212, 175, 55, 0.3);
+    transform: translateY(-50%) scale(1.2);
+}
+
+.modal__nav:active {
+    transform: translateY(-50%) scale(0.9);
+}
+
+/* 符石含義：modal 開啟時顯示 */
+#runeMeaningModal.modal--active > .modal__nav { display: flex; }
+
+/* 圖鑑：僅詳情視圖時顯示 */
+#runeLibraryModal.modal--active.is-detail > .modal__nav { display: flex; }
+
+@media (max-width: 768px) {
+    .modal__nav { font-size: 1.5rem; }
+    .modal__nav--prev { left: 6px; }
+    .modal__nav--next { right: 6px; }
+}
+
+/* ==================== 模態框變體 ==================== */
+
+.modal--sm .modal__content {
+    max-width: 400px;
+}
+
+.modal--lg .modal__content {
+    max-width: 700px;
+}
+
+.modal--full {
+    background: rgba(4, 4, 14, 0.96);
+    padding: 0;
+    align-items: flex-start;
+}
+
+.modal--full .modal__content {
+    max-width: min(960px, 92vw);
+    height: 100dvh;          /* 固定全高，自身不滚動 */
+    max-height: 100dvh;
+    overflow: hidden;        /* content 不滚，讓 body 滚 */
+    border-radius: 0;
+    margin: 0 auto;
+    padding: var(--space-2xl);
+    padding-top: calc(var(--space-2xl) + 8px);
+    padding-bottom: 0;       /* bottom 空間改到 body 內補 */
+    background: rgba(10, 12, 24, 0.98);
+    /* flex 已由上方 .modal__content 繼承 */
+}
+.modal--full .modal__body {
+    /* full modal 有固定 height:100dvh，可安心用 flex:1 */
+    flex: 1;
+    min-height: 0;
+    max-height: none;        /* 覆寫一般 modal__body 的 55vh */
+    padding-bottom: var(--space-3xl);
+}
+
+/* 圖鑑：居中對話框，不滿版 */
+#runeLibraryModal .modal__content {
+    max-width: 900px;
+    max-height: 82vh;
+    border-radius: var(--radius-2xl);
+    background: rgb(178 178 178 / 25%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgb(203 203 203 / 30%);
+    box-shadow: var(--shadow-xl);
+    padding: var(--space-lg);
+    padding-top: calc(var(--space-lg) + 8px); /* X 鈕讓位 */
+    overflow: hidden;
+}
+#runeLibraryModal .modal__header {
+    margin-bottom: var(--space-xs);
+}
+#runeLibraryModal .modal__title {
+    font-size: var(--font-size-xl);
+    margin-bottom: 2px;
+}
+/* body 給圖鑑格線足夠高度可滾動 */
+#runeLibraryModal .modal__body {
+    max-height: 68vh;
+}
+
+/* 符石含義 modal：減少兩側 padding，讓關鍵字排成一排 */
+#runeMeaningModal .modal__content {
+    padding: var(--space-lg);
+    padding-top: calc(var(--space-lg) + 8px);
+}
+
+/* typeModal/questionModal：小對話框，不需要 flex 滚動佈局 */
+#typeModal .modal__content,
+#questionModal .modal__content {
+    display: block;
+    height: auto;
+    overflow: visible;
+    max-height: calc(100dvh - 2 * var(--space-xl));
+}
+
+/* 占卜紀錄：內容小（5 筆以內），紧湊內置 */
+#historyModal .modal__content {
+    max-width: 620px;
+    max-height: 82vh;
+    border-radius: var(--radius-2xl);
+    background: rgb(178 178 178 / 25%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgb(203 203 203 / 30%);
+    box-shadow: var(--shadow-xl);
+    padding: var(--space-lg);
+    padding-top: calc(var(--space-lg) + 8px); /* X 鈕讓位 */
+    overflow: hidden;
+}
+#historyModal .modal__header {
+    margin-bottom: var(--space-xs);
+}
+#historyModal .modal__title {
+    font-size: var(--font-size-xl); /* 稍小，不用占太大 */
+    margin-bottom: 2px;
+}
+#historyModal .modal__subtitle {
+    font-size: var(--font-size-sm);
+}
+#historyModal .modal__body {
+    margin-bottom: var(--space-xs);
+    max-height: 68vh; /* 覆寫預設 55vh，讓詳情頁內容可完整顯示 */
+}================ 響應式 ==================== */
+
+@media (max-width: 768px) {
+    .modal {
+        padding: var(--space-sm);
+    }
+    
+    .modal__content {
+        padding: var(--space-lg);
+        max-width: 100%;
+    }
+    
+    .modal__title {
+        font-size: var(--font-size-xl);
+    }
+    
+    .modal__footer {
+        flex-direction: column;
+    }
+    
+    .modal__footer .btn {
+        width: 100%;
+    }
+}

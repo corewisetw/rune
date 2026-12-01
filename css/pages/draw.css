@@ -1,0 +1,73 @@
+/**
+ * 抽卡頁面專屬樣式
+ */
+
+/* ==================== 抽卡頁面 ==================== */
+
+.draw-page {
+    min-height: calc(100vh - 70px);
+    padding: var(--space-xl) var(--space-lg);
+}
+
+.draw-page__header {
+    text-align: center;
+    margin-bottom: var(--space-3xl);
+}
+
+.draw-page__title {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-sm);
+}
+
+.draw-page__subtitle {
+    color: var(--color-text-secondary);
+}
+
+/* ==================== 符石容器 ==================== */
+
+.runes-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: var(--space-lg);
+    max-width: 900px;
+    margin: 0 auto;
+    padding: var(--space-xl) 0;
+}
+
+/* ==================== 進度指示器 ==================== */
+
+.draw-progress {
+    text-align: center;
+    margin-top: var(--space-xl);
+    padding: var(--space-md);
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-lg);
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.draw-progress__text {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
+}
+
+.draw-progress__count {
+    color: var(--color-accent-primary);
+    font-weight: var(--font-weight-bold);
+}
+
+/* ==================== 響應式 ==================== */
+
+@media (max-width: 768px) {
+    .runes-container {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: var(--space-md);
+    }
+}
+
+@media (max-width: 480px) {
+    .runes-container {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}

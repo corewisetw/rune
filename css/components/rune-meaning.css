@@ -1,0 +1,127 @@
+/**
+ * 本次占卜 · 符石含義 Modal
+ * 點結果頁符石彈出；左右切換在本次抽到的符石間輪詢。
+ */
+
+.rune-meaning {
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    /* 固定高度：讓不同符石的內容量不影響 modal 大小 */
+    display: flex;
+    flex-direction: column;
+    height: clamp(480px, 80vh, 680px);
+    max-height: 80vh;
+}
+
+.rune-meaning__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-sm) var(--space-xs) 0;
+    /* 細滾動條，金色系 */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.65) rgba(255, 255, 255, 0.06);
+    padding-right: var(--space-sm);
+}
+.rune-meaning__body::-webkit-scrollbar { width: 10px; }
+.rune-meaning__body::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 6px 0;
+}
+.rune-meaning__body::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.7);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+.rune-meaning__body::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.95);
+    background-clip: padding-box;
+}
+
+/* 位置 · 1/4：是導航資訊，不是標籤，不應有 pill 樣式 */
+.rune-meaning__pos {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 1px;
+    color: rgba(212, 175, 55, 0.6);
+    background: none;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: var(--space-lg);
+}
+
+.rune-meaning__symbol {
+    font-size: 4.5rem;
+    line-height: 1;
+    color: var(--color-accent-primary);
+    text-shadow: var(--shadow-glow-gold);
+    margin-bottom: var(--space-sm);
+}
+
+.rune-meaning__name {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+/* 正/逆位：描邊藥丸，與 keyword tag 同語彙但視覺強度更高 */
+.rune-meaning__orient {
+    display: inline-block;
+    margin: var(--space-sm) 0 var(--space-md);
+    padding: 4px var(--space-lg);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+}
+
+/* 正位：金色描邊，低透明金底 */
+.rune-meaning__orient--upright {
+    background: rgba(212, 175, 55, 0.12);
+    border: 1.5px solid var(--color-accent-primary);
+    color: var(--color-accent-primary);
+}
+
+/* 逆位：暗白色描邊，極低透明白底，傳達「蒙蔽/遮蔽」感 */
+.rune-meaning__orient--reversed {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.rune-meaning__keywords {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.rune-meaning__tag {
+    font-size: var(--font-size-sm);
+    color: var(--color-accent-primary);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-full);
+    padding: var(--space-xs) var(--space-md);
+}
+
+.rune-meaning__detail {
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    text-align: left;
+}
+
+/* 左右切換鈕已移至 modal.css 的 .modal__nav（共用），此處不再重複定義 */
+
+/* Canvas 花邊符石卡（取代大符號） */
+.rune-meaning__canvas {
+    display: block;
+    width: 130px;
+    height: auto;
+    margin: 0 auto var(--space-sm);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}

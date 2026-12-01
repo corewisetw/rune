@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">安蘇茲（Ansuz）符石意義｜奧丁智慧的盧恩</title>
+  <meta name="description"  id="page-desc"    content="深入解析安蘇茲（Ansuz）盧恩符石，探索奧丁的智慧象徵、語言與神聖知識的意涵，以及感情、事業、財富的占卜解讀。">
+  <link rel="canonical"     href="https://corewise.me/rune/runes/ansuz.html">
+  <link rel="icon" type="image/svg+xml" href="/rune/assets/icons/favicon.svg">
+  <meta property="og:url"   content="https://corewise.me/rune/runes/ansuz.html">
+  <meta property="og:image" content="https://corewise.me/rune/assets/icons/og-image.png">
+  <meta property="og:title" id="og-title"     content="安蘇茲（Ansuz）符石意義｜奧丁智慧的盧恩">
+  <meta property="og:type"  content="article">
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Article","headline":"安蘇茲（Ansuz）符石意義｜奧丁智慧的盧恩","about":{"@type":"Thing","name":"Ansuz Rune"}}
+  </script>
+
+  <style>
+    /* ── 設計變數 ── */
+    :root {
+      --bg: #0a0a0a; --bg2: #131620; --bg3: #1e2030;
+      --text: #e8e6df; --text2: #b0aaa0;
+      --gold: #d4af37; --gold2: #f4d03f;
+      --purple: #9e8cc8;
+      --border: #2a2d3e; --r: 12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text);
+           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+           line-height: 1.75; }
+
+    /* ── 導覽 ── */
+    .nav { background: var(--bg2); border-bottom: 1px solid var(--border);
+           padding: 14px 24px; display: flex; align-items: center;
+           justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .nav__left { display: flex; align-items: center; gap: 10px; }
+    .nav__logo  { color: var(--gold); font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+    .nav__sep   { color: #3a3d4e; }
+    .nav__crumb { color: var(--text2); font-size: 0.88rem; }
+
+    /* ── 語系切換器 ── */
+    .lang-switcher { display: flex; gap: 6px; }
+    .lang-btn {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text2); border-radius: 6px; padding: 4px 12px;
+      font-size: 0.82rem; cursor: pointer; transition: all .2s;
+    }
+    .lang-btn:hover  { border-color: var(--gold); color: var(--gold); }
+    .lang-btn.active { background: rgba(212,175,55,.12); border-color: var(--gold); color: var(--gold); }
+
+    /* ── 淡入淡出過渡 ── */
+    .fade-wrap {
+      transition: opacity .25s ease;
+    }
+    .fade-wrap.fading { opacity: 0; }
+
+    /* ── 主容器 ── */
+    .container { max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ── 標題卡 ── */
+    .rune-hero {
+      display: flex; align-items: center; gap: 28px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 32px; margin-bottom: 28px;
+    }
+    .rune-symbol {
+      font-size: 5rem; line-height: 1; color: var(--gold); flex-shrink: 0;
+      text-shadow: 0 0 32px rgba(212,175,55,.35);
+    }
+    .rune-hero h1       { font-size: 1.9rem; color: var(--gold2); margin-bottom: 8px; }
+    .rune-hero__meaning { margin-top: 8px; color: var(--text2); }
+    .badges             { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      background: rgba(212,175,55,.1); border: 1px solid rgba(212,175,55,.25);
+      color: var(--gold); border-radius: 20px; padding: 2px 10px; font-size: 0.78rem;
+    }
+
+    /* ── 卡片 ── */
+    .card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 26px; margin-bottom: 16px;
+    }
+    .card-title { color: var(--gold); font-size: 1rem; font-weight: 600; margin-bottom: 14px; }
+    .card p     { color: var(--text2); }
+
+    /* ── 正逆位 ── */
+    .orientations { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 540px) { .orientations { grid-template-columns: 1fr; } }
+    .orient-card {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 20px;
+    }
+    .orient-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+                    letter-spacing: .06em; margin-bottom: 8px; }
+    .orient-card--up  .orient-label { color: var(--gold); }
+    .orient-card--rev .orient-label { color: var(--purple); }
+    .orient-short  { font-weight: 600; margin-bottom: 8px; }
+    .orient-detail { font-size: 0.88rem; color: var(--text2); }
+
+    /* ── 三面向 ── */
+    .aspects { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 540px) { .aspects { grid-template-columns: 1fr; } }
+    .aspect-card {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+    }
+    .aspect-label { font-size: 0.82rem; color: var(--gold); font-weight: 600; margin-bottom: 8px; }
+    .aspect-text  { font-size: 0.87rem; color: var(--text2); }
+
+    /* ── 引用 ── */
+    blockquote {
+      border-left: 3px solid var(--gold);
+      padding: 10px 18px; margin: 0 0 10px;
+      color: var(--text2); font-style: italic;
+      background: rgba(212,175,55,.04); border-radius: 0 8px 8px 0;
+    }
+    blockquote cite { display: block; font-size: 0.78rem; color: #555;
+                      font-style: normal; margin-top: 6px; }
+    .poem-note { font-size: 0.78rem; color: #555; margin-top: 10px; }
+
+    /* ── CTA ── */
+    .cta {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(212,175,55,.07), rgba(212,175,55,.02));
+      border: 1px solid rgba(212,175,55,.22);
+      border-radius: var(--r); padding: 36px; margin: 28px 0;
+    }
+    .cta h2 { color: var(--gold2); margin-bottom: 10px; font-size: 1.25rem; }
+    .cta p  { color: var(--text2); margin-bottom: 20px; }
+    .btn-cta {
+      display: inline-block; background: var(--gold); color: #0a0a0a;
+      font-weight: 700; padding: 13px 30px; border-radius: 8px;
+      text-decoration: none; font-size: 0.95rem; transition: background .2s;
+    }
+    .btn-cta:hover { background: var(--gold2); }
+
+    /* ── 相鄰導航 ── */
+    .rune-nav {
+      display: flex; justify-content: space-between; gap: 10px; margin-top: 28px;
+    }
+    .rune-nav a {
+      flex: 1; display: flex; align-items: center; gap: 10px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+      text-decoration: none; color: var(--text); transition: border-color .2s;
+    }
+    .rune-nav a:hover   { border-color: var(--gold); }
+    .rune-nav a.--next  { justify-content: flex-end; text-align: right; }
+    .rune-nav__sym      { font-size: 1.8rem; color: var(--gold); flex-shrink: 0; }
+    .rune-nav__sub      { font-size: 0.75rem; color: var(--text2); display: block; }
+    .rune-nav__name     { font-size: 0.9rem; font-weight: 600; }
+
+    /* ── 全部符石格 ── */
+    .rune-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .rune-chip {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 11px; text-decoration: none;
+      color: var(--text); font-size: 0.83rem; transition: border-color .15s;
+    }
+    .rune-chip:hover         { border-color: var(--gold); }
+    .rune-chip.--current     { border-color: var(--gold); background: rgba(212,175,55,.08); }
+    .rune-chip__sym          { color: var(--gold); font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+<!-- 導覽 -->
+<nav class="nav">
+  <div class="nav__left">
+    <a class="nav__logo" href="/rune/">🔮 Rune</a>
+    <span class="nav__sep">›</span>
+    <span class="nav__crumb i18n" data-key="breadcrumb"></span>
+    <span class="nav__sep">›</span>
+    <span class="nav__crumb">Ansuz</span>
+  </div>
+  <!-- 語系切換器 -->
+  <div class="lang-switcher" role="group" aria-label="Language">
+    <button class="lang-btn" data-lang="zh-TW">繁中</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+  </div>
+</nav>
+
+<!-- 淡入淡出包裝層 -->
+<div class="fade-wrap" id="fadeWrap">
+<div class="container">
+
+  <!-- 標題卡 -->
+  <div class="rune-hero">
+    <div class="rune-symbol">ᚨ</div>
+    <div>
+      <h1>Ansuz（神諭）</h1>
+      <div class="badges">
+        <span class="badge i18n" data-key="aettBadge"></span>
+        <span class="badge i18n" data-key="elemBadge"></span>
+        <span class="badge">Elder Futhark</span>
+      </div>
+      <p class="rune-hero__meaning">溝通、智慧、神聖知識、啟示</p>
+    </div>
+  </div>
+
+  <!-- 正位 / 逆位 -->
+  <div class="orientations">
+    <div class="orient-card orient-card--up">
+      <div class="orient-label i18n" data-key="upright"></div>
+      <div class="orient-short  i18n" data-key="uptShort"></div>
+      <div class="orient-detail i18n" data-key="uptDetail"></div>
+    </div>
+    <div class="orient-card orient-card--rev">
+      <div class="orient-label i18n" data-key="reversed"></div>
+      <div class="orient-short  i18n" data-key="revShort"></div>
+      <div class="orient-detail i18n" data-key="revDetail"></div>
+    </div>
+  </div>
+
+  <!-- 三面向 -->
+  <div class="aspects">
+    <div class="aspect-card">
+      <div class="aspect-label i18n" data-key="love"></div>
+      <div class="aspect-text  i18n" data-key="love_text"></div>
+    </div>
+    <div class="aspect-card">
+      <div class="aspect-label i18n" data-key="career"></div>
+      <div class="aspect-text  i18n" data-key="career_text"></div>
+    </div>
+    <div class="aspect-card">
+      <div class="aspect-label i18n" data-key="wealth"></div>
+      <div class="aspect-text  i18n" data-key="wealth_text"></div>
+    </div>
+  </div>
+
+  <!-- 詞源 -->
+  <div class="card">
+    <div class="card-title i18n" data-key="etymology"></div>
+    <p class="i18n" data-key="etymology_text"></p>
+  </div>
+
+  <!-- 神話 -->
+  <div class="card">
+    <div class="card-title i18n" data-key="mythology"></div>
+    <p class="i18n" data-key="mythology_text"></p>
+  </div>
+
+  <!-- 古代詩句 -->
+  <div class="card">
+    <div class="card-title i18n" data-key="poem"></div>
+    <blockquote>
+      <p class="i18n" data-key="poem_text"></p>
+      <cite>— Anglo-Saxon Rune Poem</cite>
+    </blockquote>
+    <p class="poem-note i18n" data-key="poemNote"></p>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <h2 class="i18n" data-key="ctaTitle"></h2>
+    <p  class="i18n" data-key="ctaDesc"></p>
+    <a class="btn-cta" href="/rune/"><span class="i18n" data-key="ctaBtn"></span></a>
+  </div>
+
+  <!-- 相鄰符石 -->
+  <div class="rune-nav">
+    <a href="/rune/runes/thurisaz.html">
+      <div class="rune-nav__sym">ᚦ</div>
+      <div>
+        <span class="rune-nav__sub i18n" data-key="prevLabel"></span>
+        <span class="rune-nav__name">Thurisaz（巨人）</span>
+      </div>
+    </a>
+    <a class="--next" href="/rune/runes/raidho.html">
+      <div>
+        <span class="rune-nav__sub i18n" data-key="nextLabel"></span>
+        <span class="rune-nav__name">Raidho（旅程）</span>
+      </div>
+      <div class="rune-nav__sym">ᚱ</div>
+    </a>
+  </div>
+
+  <!-- 全部符石 -->
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title i18n" data-key="allTitle"></div>
+    <div class="rune-grid">
+      <a class="rune-chip" href="/rune/runes/fehu.html"><span class="rune-chip__sym">ᚠ</span><span>Fehu</span></a>
+      <a class="rune-chip" href="/rune/runes/uruz.html"><span class="rune-chip__sym">ᚢ</span><span>Uruz</span></a>
+      <a class="rune-chip" href="/rune/runes/thurisaz.html"><span class="rune-chip__sym">ᚦ</span><span>Thurisaz</span></a>
+      <a class="rune-chip --current" href="/rune/runes/ansuz.html"><span class="rune-chip__sym">ᚨ</span><span>Ansuz</span></a>
+      <a class="rune-chip" href="/rune/runes/raidho.html"><span class="rune-chip__sym">ᚱ</span><span>Raidho</span></a>
+      <a class="rune-chip" href="/rune/runes/kenaz.html"><span class="rune-chip__sym">ᚲ</span><span>Kenaz</span></a>
+      <a class="rune-chip" href="/rune/runes/gebo.html"><span class="rune-chip__sym">ᚷ</span><span>Gebo</span></a>
+      <a class="rune-chip" href="/rune/runes/wunjo.html"><span class="rune-chip__sym">ᚹ</span><span>Wunjo</span></a>
+      <a class="rune-chip" href="/rune/runes/hagalaz.html"><span class="rune-chip__sym">ᚺ</span><span>Hagalaz</span></a>
+      <a class="rune-chip" href="/rune/runes/nauthiz.html"><span class="rune-chip__sym">ᚾ</span><span>Nauthiz</span></a>
+      <a class="rune-chip" href="/rune/runes/isa.html"><span class="rune-chip__sym">ᛁ</span><span>Isa</span></a>
+      <a class="rune-chip" href="/rune/runes/jera.html"><span class="rune-chip__sym">ᛃ</span><span>Jera</span></a>
+      <a class="rune-chip" href="/rune/runes/eihwaz.html"><span class="rune-chip__sym">ᛇ</span><span>Eihwaz</span></a>
+      <a class="rune-chip" href="/rune/runes/perthro.html"><span class="rune-chip__sym">ᛈ</span><span>Perthro</span></a>
+      <a class="rune-chip" href="/rune/runes/algiz.html"><span class="rune-chip__sym">ᛉ</span><span>Algiz</span></a>
+      <a class="rune-chip" href="/rune/runes/sowilo.html"><span class="rune-chip__sym">ᛋ</span><span>Sowilo</span></a>
+      <a class="rune-chip" href="/rune/runes/tiwaz.html"><span class="rune-chip__sym">ᛏ</span><span>Tiwaz</span></a>
+      <a class="rune-chip" href="/rune/runes/berkano.html"><span class="rune-chip__sym">ᛒ</span><span>Berkano</span></a>
+      <a class="rune-chip" href="/rune/runes/ehwaz.html"><span class="rune-chip__sym">ᛖ</span><span>Ehwaz</span></a>
+      <a class="rune-chip" href="/rune/runes/mannaz.html"><span class="rune-chip__sym">ᛗ</span><span>Mannaz</span></a>
+      <a class="rune-chip" href="/rune/runes/laguz.html"><span class="rune-chip__sym">ᛚ</span><span>Laguz</span></a>
+      <a class="rune-chip" href="/rune/runes/ingwaz.html"><span class="rune-chip__sym">ᛜ</span><span>Ingwaz</span></a>
+      <a class="rune-chip" href="/rune/runes/dagaz.html"><span class="rune-chip__sym">ᛞ</span><span>Dagaz</span></a>
+      <a class="rune-chip" href="/rune/runes/othala.html"><span class="rune-chip__sym">ᛟ</span><span>Othala</span></a>
+    </div>
+  </div>
+
+</div><!-- /.container -->
+</div><!-- /#fadeWrap -->
+
+<script>
+// ── 多語言資料 ────────────────────────────────────────────────────────────
+const LANGS = {
+  "zh-TW": {
+    "metaTitle": "安蘇茲（Ansuz）符石意義｜奧丁智慧的盧恩",
+    "metaDesc": "深入解析安蘇茲（Ansuz）盧恩符石，探索奧丁的智慧象徵、語言與神聖知識的意涵，以及感情、事業、財富的占卜解讀。",
+    "uptShort": "智慧降臨，溝通順暢，獲得啟示",
+    "uptDetail": "象徵奧丁的智慧和神聖的溝通。這個符石帶來清晰的思維和有效的溝通。傾聽內在的聲音，真理將會顯現。適合學習、教導和分享知識。",
+    "revShort": "溝通不良，誤解產生",
+    "revDetail": "可能面臨溝通障礙或誤解。需要更清晰地表達，或更仔細地傾聽。避免被謊言或欺騙所迷惑，保持警覺和批判思考。",
+    "etymology": "源自原始日耳曼語 *ansuz，意為「神靈、神祇」，特指萬神之父奧丁（Odin / Woden）。語言、詩歌、智慧皆是奧丁所賜予人類的禮物。",
+    "mythology": "安蘇茲是奧丁符石，代表神聖的智慧與知識。奧丁以九天倒懸在世界之樹尤格德拉希爾（Yggdrasil）上換取盧恩符文的秘密，安蘇茲正是這種犧牲換取啟示的象徵。",
+    "poem": "「口是所有語言的源泉，智慧的支柱，智者的慰藉，每位學者的喜悅與依靠。」",
+    "love": "感情上，安蘇茲強調真誠溝通的重要性。正位帶來清晰的表達和深刻的理解；逆位提示誤解、謊言或單方面無法傾聽對方的困境。",
+    "career": "事業上，安蘇茲是演講、寫作、教學、諮詢等涉及語言工作的吉兆。它也帶來靈感突破——一個想法或一句話可能改變一切。",
+    "wealth": "智慧是最永恆的財富，安蘇茲正是這個道理的體現。投資在教育、知識和人際關係網絡上，將帶來長遠的財富回報。",
+    "aett": "弗雷阿特",
+    "element": "風"
+  },
+  "en": {
+    "metaTitle": "Ansuz Rune Meaning | Odin's Wisdom in Elder Futhark",
+    "metaDesc": "Complete Ansuz rune guide: Odin's wisdom, divine communication, and interpretations for love, career, and wealth.",
+    "uptShort": "智慧降臨，溝通順暢，獲得啟示",
+    "uptDetail": "象徵奧丁的智慧和神聖的溝通。這個符石帶來清晰的思維和有效的溝通。傾聽內在的聲音，真理將會顯現。適合學習、教導和分享知識。",
+    "revShort": "溝通不良，誤解產生",
+    "revDetail": "可能面臨溝通障礙或誤解。需要更清晰地表達，或更仔細地傾聽。避免被謊言或欺騙所迷惑，保持警覺和批判思考。",
+    "etymology": "From Proto-Germanic *ansuz, meaning \"god, deity\"—specifically associated with Odin (Woden), the Allfather.",
+    "mythology": "Ansuz is Odin's rune. Odin hung nine nights on Yggdrasil to receive the runes' secrets. Ansuz represents divine inspiration, the spoken word, and wisdom gained through sacrifice.",
+    "poem": "「口是所有語言的源泉，智慧的支柱，智者的慰藉，每位學者的喜悅與依靠。」",
+    "love": "Upright: clear, honest communication deepens intimacy. Reversed: miscommunication, deception, or failure to truly listen.",
+    "career": "Excellent for communication-based work: writing, speaking, teaching. Upright signals inspired ideas and eloquent expression.",
+    "wealth": "Wealth through wisdom and words. Networking, negotiation, and education bring lasting prosperity.",
+    "aett": "Freyr",
+    "element": "Air"
+  }
+};
+
+const UI = {
+  'zh-TW': {
+    breadcrumb: '盧恩符石圖鑑',
+    upright:    '▲ 正位',
+    reversed:   '▽ 逆位',
+    love:       '💕 感情',
+    career:     '💼 事業',
+    wealth:     '💰 財富',
+    etymology:  '📜 詞源與歷史',
+    mythology:  '⚡ 北歐神話連結',
+    poem:       '📖 古代盧恩詩',
+    poemNote:   '※ 盧恩詩為公共領域歷史文獻（Anglo-Saxon / Norwegian / Icelandic Rune Poems）',
+    ctaTitle:   '🔮 親身體驗 Ansuz 的指引',
+    ctaDesc:    '透過 AI 輔助解讀，探索盧恩符石為你帶來的個人洞見',
+    ctaBtn:     '立即免費占卜',
+    prevLabel:  '上一個符石',
+    nextLabel:  '下一個符石',
+    allTitle:   'Elder Futhark 24 個符石',
+  },
+  'en': {
+    breadcrumb: 'Rune Library',
+    upright:    '▲ Upright',
+    reversed:   '▽ Reversed',
+    love:       '💕 Love',
+    career:     '💼 Career',
+    wealth:     '💰 Wealth',
+    etymology:  '📜 Etymology & History',
+    mythology:  '⚡ Norse Mythology',
+    poem:       '📖 Ancient Rune Poem',
+    poemNote:   '※ Rune poems are public domain historical texts.',
+    ctaTitle:   '🔮 Experience Ansuz\'s Guidance',
+    ctaDesc:    'Receive AI-guided personal insights through rune divination',
+    ctaBtn:     'Free Divination',
+    prevLabel:  'Previous Rune',
+    nextLabel:  'Next Rune',
+    allTitle:   'All 24 Elder Futhark Runes',
+  },
+};
+
+// ── 語系初始化 ────────────────────────────────────────────────────────────
+function detectLang() {
+    const saved  = localStorage.getItem('rune_ui_lang');
+    if (saved && LANGS[saved]) return saved;
+    const sys = (navigator.language || 'zh-TW');
+    if (sys.startsWith('zh')) return 'zh-TW';
+    return LANGS[sys] ? sys : 'en';
+}
+
+// ── 渲染指定語系 ───────────────────────────────────────────────────────────
+function render(lang) {
+    const data = LANGS[lang] || LANGS['zh-TW'];
+    const ui   = UI[lang]   || UI['zh-TW'];
+
+    // 合併渲染用資料
+    const ctx = {
+        ...ui,
+        uptShort:      data.uptShort,
+        uptDetail:     data.uptDetail,
+        revShort:      data.revShort,
+        revDetail:     data.revDetail,
+        etymology_text:  data.etymology,
+        mythology_text:  data.mythology,
+        poem_text:       data.poem,
+        love_text:       data.love,
+        career_text:     data.career,
+        wealth_text:     data.wealth,
+        aettBadge:  lang === 'en' ? data.aett   : data.aett   ,
+        elemBadge:  lang === 'en' ? 'Element: ' + data.element : '元素：' + data.element,
+    };
+
+    // 填入所有 i18n 元素
+    document.querySelectorAll('.i18n[data-key]').forEach(el => {
+        const val = ctx[el.dataset.key];
+        if (val !== undefined) el.textContent = val;
+    });
+
+    // 更新 meta / html lang
+    document.title = data.metaTitle;
+    document.querySelector('meta[name="description"]').content = data.metaDesc;
+    document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant' : lang;
+    document.documentElement.dataset.lang = lang;
+
+    // 更新語系按鈕狀態
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+}
+
+// ── 語系切換（淡出 → 更新 → 淡入）────────────────────────────────────────
+const wrap = document.getElementById('fadeWrap');
+
+function switchLang(lang) {
+    if (!LANGS[lang]) return;
+    wrap.classList.add('fading');
+    setTimeout(() => {
+        render(lang);
+        localStorage.setItem('rune_ui_lang', lang);
+        wrap.classList.remove('fading');
+    }, 240);  // 配合 CSS transition: opacity .25s
+}
+
+// 語系按鈕點擊
+document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchLang(btn.dataset.lang));
+});
+
+// 初始渲染（不需要淡入淡出，直接渲染）
+render(detectLang());
+// 初始標記正確的 active 按鈕
+document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === detectLang());
+});
+</script>
+</body>
+</html>

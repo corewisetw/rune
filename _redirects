@@ -1,0 +1,4 @@
+# Cloudflare Pages 路由設定
+# 讓 /runes/fehu 自動對應 /runes/fehu.html（clean URL）
+
+/runes/:slug  /runes/:slug.html  200

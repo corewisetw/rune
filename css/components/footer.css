@@ -1,0 +1,59 @@
+/* ── 底部固定 Footer ──────────────────────────────────────────────────── */
+.site-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(10, 15, 30, 0.92);
+    border-top: 1px solid #1c2035;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 0.78rem;
+    color: #4a4f65;
+    z-index: 200;
+    letter-spacing: 0.03em;
+}
+
+.site-footer__sep {
+    color: #2a2d3e;
+}
+
+/* ── Footer 裡的 Ko-fi 圖示 ─────────────────────────────────────────── */
+.btn-kofi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 22px;   /* 配合 footer 35px 高度 */
+    padding: 0 5px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+.btn-kofi:hover { opacity: 0.75; }
+
+.btn-kofi__fallback {
+    color: #c8a84b;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ── 側邊選單的 Ko-fi 連結 ───────────────────────────────────────────── */
+.side-menu__link--kofi {
+    color: #c8a84b !important;
+    margin-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    padding-top: 16px !important;
+}
+.side-menu__link--kofi:hover { color: var(--color-accent-primary) !important; }
+
+/* ── 讓內容不被 Footer 遮住 ──────────────────────────────────────────── */
+.container {
+    padding-bottom: 43px;
+}
+
+/* result-page 的 padding-bottom 在 css/pages/result.css 统一管理 */

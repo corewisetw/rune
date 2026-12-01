@@ -1,0 +1,26 @@
+/**
+ * starry-background.css
+ * ⚠️ 此檔案已停用 — 背景動畫由 FloatingRunesCanvas（canvas 背景）接管
+ *
+ * 原本的 body { background: linear-gradient(...) } 與 body::before / body::after 星星
+ * 因為 z-index 蓋住了 FloatingRunesCanvas（z-index:-1），所以全部停用。
+ * 若未來需要純 CSS 星空備案，可從 git history 復原此檔。
+ */
+
+/* .twinkle-star 保留（由 JS 動態加入，z-index:-1 不影響 canvas 蓋層） */
+.twinkle-star {
+    position: fixed;
+    width: 3px;
+    height: 3px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    animation: twinkle 3s ease-in-out infinite;
+    z-index: -2;
+    pointer-events: none;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.5); }
+}

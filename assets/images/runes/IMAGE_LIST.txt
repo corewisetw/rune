@@ -1,0 +1,53 @@
+📋 符石圖片清單
+
+請將生成的 25 張符石圖片放在此目錄，並按照以下命名：
+
+═══════════════════════════════════════════════════════════════
+編號  名稱         中文名稱   檔案名稱
+═══════════════════════════════════════════════════════════════
+01    Fehu         財富       rune-01-fehu.png
+02    Uruz         力量       rune-02-uruz.png
+03    Thurisaz     保護       rune-03-thurisaz.png
+04    Ansuz        智慧       rune-04-ansuz.png
+05    Raidho       旅程       rune-05-raidho.png
+06    Kenaz        火炬       rune-06-kenaz.png
+07    Gebo         禮物       rune-07-gebo.png
+08    Wunjo        喜悅       rune-08-wunjo.png
+09    Hagalaz      破壞       rune-09-hagalaz.png
+10    Nauthiz      需求       rune-10-nauthiz.png
+11    Isa          冰         rune-11-isa.png
+12    Jera         豐收       rune-12-jera.png
+13    Eihwaz       紫杉       rune-13-eihwaz.png
+14    Perthro      命運       rune-14-perthro.png
+15    Algiz        保護       rune-15-algiz.png
+16    Sowilo       太陽       rune-16-sowilo.png
+17    Tiwaz        戰士       rune-17-tiwaz.png
+18    Berkano      成長       rune-18-berkano.png
+19    Ehwaz        馬         rune-19-ehwaz.png
+20    Mannaz       人類       rune-20-mannaz.png
+21    Laguz        水         rune-21-laguz.png
+22    Ingwaz       豐饒       rune-22-ingwaz.png
+23    Dagaz        黎明       rune-23-dagaz.png
+24    Othala       傳承       rune-24-othala.png
+25    Wyrd         空白/命運  rune-25-wyrd.png
+═══════════════════════════════════════════════════════════════
+
+📐 規格要求：
+  - 尺寸：400 × 600 像素（2:3 比例）
+  - 格式：PNG（支援透明背景）
+  - 檔案大小：< 200 KB
+  - 解析度：72 DPI
+
+🎨 設計建議：
+  - 深色背景（深棕到黑色漸層）
+  - 金色符文符號（大、清晰）
+  - Norse 風格裝飾邊框
+  - 符合符石意義的主題圖案
+
+📖 Prompts 位置：
+  docs/design/VISUAL_RESOURCES_GUIDE.md （完整 25 個 Prompts）
+
+🔧 完成後運行：
+  node scripts/update-rune-images.js
+
+✨ 自動更新 runes-data.js 中的圖片路徑！

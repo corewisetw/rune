@@ -1,0 +1,43 @@
+/**
+ * enhanced-hover.css — 保留有效的 hover / focus 效果
+ * 清理後：移除所有死碼（EffectsManager 相關）與 layout 觸發屬性
+ *
+ * 移除項目：
+ *   .card / .rune-card / .type-card（類別不存在或效果過激）
+ *   .nav-link / .navbar a（使用 .navbar__nav-btn，不用這些）
+ *   .modal.active（實際用 .modal--active，永遠不觸發）
+ *   .ripple / .ripple-container（EffectsManager 已移除）
+ *   .pulse / .glow-rotate（EffectsManager 已移除）
+ *   .btn::after width/height transition（隱形但仍做 layout，純浪費）
+ */
+
+/* ===== btn / button hover ===== */
+/* 注意：button.css 已定義基礎 transition；這裡補 box-shadow 層次 */
+
+.btn:hover,
+.button:hover {
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.5),
+        0 0 20px rgba(212, 175, 55, 0.35);
+}
+
+/* ===== 輸入框 focus — 只用 composited 屬性 ===== */
+
+.form-input:focus,
+.form-textarea:focus,
+input[type="text"]:focus,
+textarea:focus {
+    box-shadow:
+        0 0 16px rgba(212, 175, 55, 0.25),
+        inset 0 0 8px rgba(212, 175, 55, 0.08);
+    /* 移除 transform: scale(1.02)，scale 在 input 上觸發 layout */
+}
+
+/* ===== prefers-reduced-motion ===== */
+
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .button {
+        transition: none;
+    }
+}

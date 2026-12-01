@@ -1,0 +1,232 @@
+/**
+ * 導航欄組件
+ * 頂部導航和側邊選單
+ */
+
+/* ==================== 導航欄 ==================== */
+
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: rgba(5, 2, 15, 0.35);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    padding: var(--space-md) 0;
+    z-index: var(--z-index-fixed);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+
+.navbar__content {
+    max-width: var(--container-xl);
+    margin: 0 auto;
+    padding: 0 var(--space-lg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;        /* btn-back 絕對定位的參考元 */
+}
+
+/* Desktop：home 固定左側，feature 按鈕居中，左右平衡 */
+@media (min-width: 769px) {
+    .btn-back[style*="block"] {
+        display: flex !important;
+        position: absolute;
+        left: var(--space-lg);
+    }
+}
+
+/* ==================== Logo ==================== */
+
+.navbar__logo {
+    display: none;
+}
+
+/* ==================== 導航圖標組 ==================== */
+
+.navbar__icons {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
+/* ==================== 側邊選單 ==================== */
+
+.side-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-index-modal);
+    pointer-events: none;
+}
+
+.side-menu--active {
+    pointer-events: auto;
+}
+
+/* 側邊選單遮罩 */
+.side-menu__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-overlay);
+    opacity: 0;
+    transition: opacity var(--duration-normal) var(--easing-ease);
+    z-index: 1;
+}
+
+.side-menu--active .side-menu__overlay {
+    opacity: 1;
+}
+
+/* 側邊選單內容 */
+.side-menu__content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(300px, 80vw);
+    background: var(--color-bg-secondary);
+    box-shadow: var(--shadow-xl);
+    transform: translateX(100%);
+    transition: transform var(--duration-normal) var(--easing-ease);
+    padding: var(--space-2xl);
+    overflow-y: auto;
+    z-index: 2;
+}
+
+.side-menu--active .side-menu__content {
+    transform: translateX(0);
+}
+
+/* 側邊選單關閉按鈕 */
+.side-menu__close {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-3xl);
+    line-height: 1;
+    cursor: pointer;
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
+}
+
+.side-menu__close:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+/* 側邊選單導航 */
+.side-menu__nav {
+    margin-top: var(--space-3xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.side-menu__link {
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
+    display: block;
+}
+
+.side-menu__link:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+.side-menu__link--active {
+    background: var(--color-bg-hover);
+    color: var(--color-accent-primary);
+}
+
+/* ==================== 桌面版導航連結 ==================== */
+
+.navbar__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.navbar__nav-btn {
+    padding: 0.3rem var(--space-md);
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    font-family: var(--font-family-base);
+    cursor: pointer;
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
+    white-space: nowrap;
+    line-height: 1.5;
+}
+
+.navbar__nav-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-text-primary);
+}
+
+/* 「開始占卜」 — 外框色獨立於文字強調色 */
+.navbar__nav-btn--start {
+    border-color: var(--color-border-accent);
+    color: var(--color-accent-primary);
+}
+
+.navbar__nav-btn--start:hover {
+    background: var(--color-accent-primary);
+    border-color: var(--color-accent-primary);
+    color: #000;
+}
+
+/* 「占卜紀錄」「盧恩符石圖鑑」— 有色 + 白邊 */
+.navbar__nav-btn--feature {
+    border-color: rgb(130 130 130 / 41%);
+    color: var(--color-accent-secondary);
+    background: rgba(212, 175, 55, 0.08);
+}
+
+.navbar__nav-btn--feature:hover {
+    background: rgba(212, 175, 55, 0.18);
+    border-color: rgb(225 223 223 / 59%);
+    color: var(--color-accent-light);
+}
+
+/* 首頁時隱藏（由 JS 切換） */
+.navbar__nav-btn--hidden {
+    display: none !important;
+}
+
+/* ==================== 響應式 ==================== */
+
+/* 漢堡選單觸發鈕：已有兩個按鈕直接在 navbar，不需漢堡 */
+#menuBtn {
+    display: none;
+}
+
+/* 手機：縮小按鈕間距和 padding，直接顯示在 navbar */
+@media (max-width: 768px) {
+    .navbar__nav {
+        gap: var(--space-xs);
+    }
+    .navbar__nav-btn {
+        padding: 0.25rem var(--space-sm);
+        font-size: 0.72rem;
+    }
+}

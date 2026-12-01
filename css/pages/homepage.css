@@ -1,0 +1,82 @@
+/**
+ * 首頁專屬樣式
+ */
+
+/* ==================== Hero 區塊 ==================== */
+
+.hero {
+    text-align: center;
+    padding: var(--space-md) 0 0; /* 移除底部 padding，讓 info 緊跟在後 */
+}
+
+.hero__title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-sm);
+    background: linear-gradient(135deg, var(--color-text-primary), var(--color-text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero__subtitle {
+    color: var(--color-text-secondary);
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    margin-bottom: var(--space-xl); /* 剪大：給浮動留足夠緩衝區 */
+}
+
+.hero__card-container {
+    display: flex;
+    justify-content: center;
+    margin: var(--space-lg) 0 var(--space-lg); /* 上下各 24px，距按鈕足夠且不擠住 info section */
+    perspective: 1000px;
+}
+
+.rune-card-large {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* ==================== 資訊區塊 ==================== */
+
+.info-section {
+    margin-top: 0;
+    padding-top: var(--space-md);
+    /* 透明：讓 FloatingRunesCanvas 背景透出 */
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+}
+
+/* ==================== 占卜類型展示 ==================== */
+
+.divination-types {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-lg);
+    margin-top: var(--space-lg);
+}
+
+.divination-type-item {
+    background: var(--color-bg-secondary);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-light);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-normal) var(--easing-ease);
+}
+
+.divination-type-item:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-accent-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.divination-type-item__title {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--space-sm);
+}
+
+.divination-type-item__desc {
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}

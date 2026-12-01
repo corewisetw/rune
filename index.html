@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html style="background-color:#0a0f1e;" lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/rune/">
+
+    <!-- ── 主要 SEO ── -->
+    <title>盧恩符石占卜 | 免費 AI 解讀 · Rune Divination</title>
+    <meta name="description" content="免費線上盧恩符石占卜，結合古老北歐 Elder Futhark 智慧與 AI 輔助解讀，探索感情、事業、人生指引。Free rune divination with AI interpretation.">
+    <meta name="keywords"    content="盧恩符石,盧恩占卜,Elder Futhark,rune divination,rune reading,AI占卜">
+    <meta name="author"      content="corewise">
+    <link rel="canonical"    href="https://corewise.me/rune/">
+
+    <!-- ── Favicon ── -->
+    <link rel="icon"             type="image/svg+xml"  href="/rune/assets/icons/favicon.svg">
+    <link rel="icon"             type="image/png" sizes="32x32" href="/rune/assets/icons/favicon-32x32.png">
+    <link rel="icon"             type="image/png" sizes="16x16" href="/rune/assets/icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180"        href="/rune/assets/icons/apple-touch-icon.png">
+    <link rel="shortcut icon"    href="/rune/assets/icons/favicon.ico">
+
+    <!-- ── 主題色（瀏覽器 UI / Android 狀態列）── -->
+    <meta name="theme-color" content="#0a0f1e">
+
+    <!-- ── Open Graph（FB / LINE / Discord 分享預覽）── -->
+    <meta property="og:type"        content="website">
+    <meta property="og:url"         content="https://corewise.me/rune/">
+    <meta property="og:site_name"   content="盧恩符石占卜">
+    <meta property="og:title"       content="盧恩符石占卜 | 免費 AI 解讀">
+    <meta property="og:description" content="結合古老北歐 Elder Futhark 智慧與 AI，為你的感情、事業、人生提供指引。">
+    <meta property="og:image"       content="https://corewise.me/rune/assets/icons/og-image.png">
+    <meta property="og:image:width"  content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale"      content="zh_TW">
+    <meta property="og:locale:alternate" content="en_US">
+
+    <!-- ── Twitter / X Card ── -->
+    <meta name="twitter:card"        content="summary_large_image">
+    <meta name="twitter:title"       content="盧恩符石占卜 | 免費 AI 解讀">
+    <meta name="twitter:description" content="結合古老北歐 Elder Futhark 智慧與 AI，為你提供感情、事業、人生指引。">
+    <meta name="twitter:image"       content="https://corewise.me/rune/assets/icons/og-image.png">
+
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body style="min-height:100vh;">
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 導航欄 -->
+        <nav class="navbar">
+            <div class="navbar__content">
+                <button class="btn-back" id="backBtn" style="display: none;" title="回首頁">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </button>
+                <div class="navbar__logo">Rune</div>
+
+                <!-- 桌面版導航連結（手機版由漢堡控制） -->
+                <nav class="navbar__nav" id="navbarNav">
+                    <button class="navbar__nav-btn navbar__nav-btn--feature" id="navHistoryBtn">占卜紀錄</button>
+                    <button class="navbar__nav-btn navbar__nav-btn--feature" id="navIntroBtn">盧恩符石圖鑑</button>
+                </nav>
+
+                <div class="navbar__icons">
+                    <button class="btn-icon" id="menuBtn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 首頁 -->
+        <main class="page page--active" id="homepage">
+            <div class="content-wrapper">
+                <div class="hero">
+                    <h1 class="hero__title">盧恩符石占卜</h1>
+                    <p class="hero__subtitle">靜心一念，讓直覺引導</p>
+                    
+                    <div class="hero__card-container">
+                        <div class="rune-card-large">
+                            <div class="rune-card-large__symbol">ᚠ</div>
+                            <div class="rune-card-large__glow"></div>
+                        </div>
+                    </div>
+
+                    <button class="btn-start" id="startBtn">
+                        <span>開始占卜</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 說明文字 -->
+            <div class="content-wrapper info-section">
+                <div class="info-card" id="runeIntro">
+                    <h2>什麼是盧恩符石？</h2>
+                    <p>盧恩符石（Elder Futhark）是古代北歐民族使用的文字系統，同時也是一種神聖的占卜工具。傳說中，北歐主神奧丁為了獲得盧恩的智慧，在世界之樹上倒吊九天九夜。</p>
+                    <p>每個盧恩符號都代表著特定的能量、概念和智慧。透過符石占卜，我們可以與古老的智慧連結，獲得對當下處境的洞察。</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 占卜類型選擇 -->
+        <div class="modal" id="typeModal">
+            <div class="modal__content">
+                <button class="modal__close" id="closeTypeModal">&times;</button>
+                <div class="modal__header">
+                    <h2 class="modal__title">選擇占卜方式</h2>
+                    <p class="modal__subtitle">請選擇適合你的占卜方式</p>
+                </div>
+                
+                <div class="modal__body">
+                    <div class="type-selection">
+                        <button class="type-card" data-type="three-runes">
+                            <span class="type-card__icon">🔮</span>
+                            <span class="type-card__name">三石陣占卜</span>
+                            <span class="type-card__desc">探索過去、現在、未來</span>
+                        </button>
+                        
+                        <button class="type-card" data-type="single-rune">
+                            <span class="type-card__icon">✨</span>
+                            <span class="type-card__name">單石占卜</span>
+                            <span class="type-card__desc">單一符石的指引與建議</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 問題輸入 -->
+        <div class="modal" id="questionModal">
+            <div class="modal__content">
+                <button class="modal__close" id="closeQuestionModal">&times;</button>
+                <div class="modal__header">
+                    <h2 class="modal__title">你想問什麼？</h2>
+                    <p class="modal__subtitle">請輸入你的問題，讓符石為你指引</p>
+                </div>
+                
+                <div class="modal__body">
+                    <div class="form-tabs">
+                        <button class="form-tab form-tab--active" data-category="love">感情</button>
+                        <button class="form-tab" data-category="career">事業</button>
+                        <button class="form-tab" data-category="wealth">財富</button>
+                        <button class="form-tab" data-category="life">人生</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="questionInput">占卜問題（選填）</label>
+                        <textarea 
+                            class="form-textarea"
+                            id="questionInput" 
+                            placeholder="例如：我和他的關係會有發展嗎？"
+                            rows="3"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-checkbox">
+                            <input type="checkbox" id="skipQuestion">
+                            <span>不問問題，直接占卜</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="modal__footer">
+                    <button class="btn btn--primary btn--full" id="submitQuestion">開始占卜</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 盧恩符石圖鑑 -->
+        <div class="modal" id="runeLibraryModal">
+            <button class="modal__nav modal__nav--prev" id="runePrev" aria-label="上一個（←）" title="上一個（←）">❮</button>
+            <div class="modal__content drawer">
+                <button class="modal__close" id="closeRuneLibrary">&times;</button>
+                <div class="modal__header">
+                    <h2 class="modal__title" id="runeLibraryTitle">盧恩符石圖鑑</h2>
+                    <p class="modal__subtitle" id="runeLibrarySubtitle">點擊任一符石，查看詳細介紹</p>
+                </div>
+                <div class="modal__body">
+                    <!-- 網格列表視圖 -->
+                    <div class="rune-library__grid" id="runeLibraryGrid"></div>
+                    <!-- 符石詳情視圖（預設隱藏） -->
+                    <div class="rune-library__detail" id="runeLibraryDetail" style="display: none;"></div>
+                </div>
+            </div>
+            <button class="modal__nav modal__nav--next" id="runeNext" aria-label="下一個（→）" title="下一個（→）">❯</button>
+        </div>
+
+        <!-- 占卜紀錄 -->
+        <div class="modal" id="historyModal">
+            <div class="modal__content drawer">
+                <button class="modal__close" id="closeHistory">&times;</button>
+                <div class="modal__header">
+                    <h2 class="modal__title">占卜紀錄</h2>
+                    <p class="modal__subtitle" id="historySubtitle">最多儲存最近 5 局</p>
+                </div>
+                <div class="modal__body">
+                    <div class="history__list" id="historyList"></div>
+                    <div class="history__detail" id="historyDetail" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 本次占卜·符石含義 -->
+        <div class="modal" id="runeMeaningModal">
+            <button class="modal__nav modal__nav--prev" id="runeMeaningPrev" aria-label="上一個（←）" title="上一個（←）">❮</button>
+            <div class="modal__content rune-meaning">
+                <button class="modal__close" id="closeRuneMeaning">&times;</button>
+                <div class="rune-meaning__body" id="runeMeaningBody"></div>
+            </div>
+            <button class="modal__nav modal__nav--next" id="runeMeaningNext" aria-label="下一個（→）" title="下一個（→）">❯</button>
+        </div>
+
+        <!-- 抽取符石頁面 -->
+        <div class="page draw-page" id="drawPage" style="display: none;">
+            <div class="content-wrapper">
+                <div class="draw-page__header">
+                    <h2 class="draw-page__title" id="drawTitle">請選擇符石</h2>
+                    <p class="draw-page__subtitle" id="drawSubtitle">靜心，讓直覺引導你的選擇</p>
+                </div>
+
+                <div class="runes-container" id="runesContainer">
+                    <!-- 符石將由 JavaScript 動態生成 -->
+                </div>
+
+                <div class="draw-progress" id="drawProgress">
+                    <span class="draw-progress__text">已選擇 <strong class="draw-progress__count" id="selectedCount">0</strong> / <strong class="draw-progress__count" id="totalCount">3</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 結果頁面 -->
+        <div class="page result-page" id="resultPage" style="display: none;">
+            <div class="content-wrapper">
+                <div class="result-page__header">
+                    <h2 class="result-page__title">占卜結果</h2>
+                    <p class="result-page__question" id="resultQuestion"></p>
+                </div>
+
+            <!-- Desktop: 左牌陣右解讀双欄； Mobile: 垂直堆疊 -->
+            <div class="result-page__body">
+
+                <div class="selected-runes" id="selectedRunes">
+                    <!-- 選中的符石 -->
+                </div>
+
+                <div class="result-page__right">
+                    <div class="interpretation">
+                        <div class="interpretation__header">
+                            <h3 class="interpretation__title">AI 智慧解讀</h3>
+                            <div class="interpretation__loading" id="loadingIndicator">
+                                <div class="spinner"></div>
+                                <span>AI 正在為你解讀...</span>
+                            </div>
+                        </div>
+                        <div class="interpretation__content" id="interpretationContent"></div>
+                    </div>
+                </div>
+
+            </div><!-- /result-page__body -->
+
+            <!-- 行動按鈕居中於兩欄下方 -->
+            <div class="result-actions">
+                <button class="btn btn--secondary" id="shareBtn">分享結果</button>
+                <button class="btn btn--primary" id="newDivinationBtn">再次占卜</button>
+            </div>
+
+            </div><!-- /content-wrapper -->
+        </div>
+    </div>
+
+    <!-- 側邊選單 -->
+    <div class="side-menu" id="sideMenu">
+        <div class="side-menu__content">
+            <button class="side-menu__close" id="closeSideMenu">&times;</button>
+            <nav class="side-menu__nav">
+                <a href="#" class="side-menu__link side-menu__link--active" data-action="home">首頁</a>
+                <a href="#" class="side-menu__link" data-action="history">占卜紀錄</a>
+                <a href="#" class="side-menu__link" data-action="intro">盧恩符石介紹</a>
+                <a href="#" class="side-menu__link" data-action="about">關於我們</a>
+                <a href="https://ko-fi.com/corewise" class="side-menu__link side-menu__link--kofi"
+                   target="_blank" rel="noopener noreferrer">☕ 贊助我們</a>
+            </nav>
+        </div>
+        <div class="side-menu__overlay" id="sideMenuOverlay"></div>
+    </div>
+
+    <!-- 數據 -->
+    <script src="runes-data.js" defer></script>
+    <script src="js/data/i18n.js" defer></script>
+    
+    <!-- OOP JavaScript 架構 -->
+    <!-- Models -->
+    <script src="js/models/RuneCard.js" defer></script>
+    <script src="js/models/DivinationSession.js" defer></script>
+    
+    <!-- Managers -->
+    <script src="js/managers/UIManager.js" defer></script>
+    <script src="js/managers/ModalManager.js" defer></script>
+    <script src="js/managers/ThemeManager.js" defer></script>
+
+    <!-- Components -->
+    <script src="js/components/Drawer.js" defer></script>
+    
+    <!-- Effects -->
+    <script src="js/effects/ShuffleAnimation.js" defer></script>
+    
+    <!-- Services -->
+    <script src="js/services/CacheService.js" defer></script>
+    <!-- [perf] RateLimiter + AIInterpreter 只在 AI 呼叫時需要，改由 app-main 動態載入 -->
+
+    <!-- Assets 素材包：Canvas 符石卡渲染器 + 背景/點擊/翻牌/洗牌特效 -->
+    <script src="js/effects/canvas/RuneCardRenderer.js" defer></script>
+    <script src="js/effects/canvas/backgrounds/AuroraNebulaCanvas.js" defer></script>
+    <script src="js/effects/canvas/click-effects/RuneAscendCanvas.js" defer></script>
+    <script src="js/effects/canvas/CanvasEffectsManager.js" defer></script>
+    <script src="js/effects/canvas/card-effects/CardHoverAuraCanvas.js" defer></script>
+    <script src="js/effects/canvas/card-effects/CardMistRevealCanvas.js" defer></script>
+    <script src="js/effects/canvas/card-effects/CardGoldenRiseCanvas.js" defer></script>
+    <script src="js/effects/canvas/shuffle-effects/CardShuffleCanvas.js" defer></script>
+
+    <!-- html2canvas 截圖用：[perf] 改為惰載入，點分享按鈕時才載入，不阻塞首屏渲染 -->
+    <!-- 由 app-main.js shareResult() 動態 import -->
+
+    <!-- Main App -->
+    <script src="js/app-main.js" defer></script>
+
+    <!-- 底部 -->
+    <footer class="site-footer">
+        <span>design by corewise</span>
+        <span class="site-footer__sep">·</span>
+        <a class="btn-kofi" href="https://ko-fi.com/corewise" target="_blank" rel="noopener noreferrer" title="贊助我們">
+            <span class="btn-kofi__fallback">☕ Ko-fi</span>
+        </a>
+    </footer>
+</body>
+</html>

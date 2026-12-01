@@ -1,0 +1,164 @@
+/**
+ * 洗牌動畫樣式
+ */
+
+/* 動畫容器 */
+.shuffle-animation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.shuffle-animation--active {
+    opacity: 1;
+}
+
+.shuffle-animation--complete {
+    opacity: 0;
+}
+
+/* 標題 */
+.shuffle-animation__title {
+    font-size: 32px;
+    color: #d4af37;
+    margin-bottom: 60px;
+    text-align: center;
+    font-weight: 600;
+    letter-spacing: 3px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+/* 卡片容器 */
+.shuffle-animation__cards {
+    position: relative;
+    width: 300px;
+    height: 400px;
+    perspective: 1000px;
+}
+
+/* 單張卡片 */
+.shuffle-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120px;
+    height: 180px;
+    margin-left: -60px;
+    margin-top: -90px;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: cardFloat 2s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes cardFloat {
+    0%, 100% { 
+        transform: 
+            translate(var(--initial-x, 0), var(--initial-y, 0)) 
+            rotate(var(--initial-rotate, 0deg))
+            translateZ(0);
+    }
+    50% { 
+        transform: 
+            translate(var(--initial-x, 0), var(--initial-y, 0)) 
+            rotate(var(--initial-rotate, 0deg))
+            translateZ(20px);
+    }
+}
+
+.shuffle-card--flying {
+    animation: none;
+}
+
+/* 卡片背面 */
+.shuffle-card__back {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+    border: 3px solid #d4af37;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 
+        0 10px 30px rgba(0, 0, 0, 0.5),
+        0 0 20px rgba(212, 175, 55, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 卡片背面圖案 */
+.shuffle-card__pattern {
+    font-size: 48px;
+    color: #d4af37;
+    opacity: 0.6;
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+    animation: rotate 10s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* 卡片背面裝飾線條 */
+.shuffle-card__back::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 8px;
+}
+
+.shuffle-card__back::after {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 6px;
+}
+
+/* 響應式 */
+@media (max-width: 768px) {
+    .shuffle-animation__title {
+        font-size: 24px;
+        margin-bottom: 40px;
+    }
+    
+    .shuffle-animation__cards {
+        width: 200px;
+        height: 300px;
+    }
+    
+    .shuffle-card {
+        width: 90px;
+        height: 135px;
+        margin-left: -45px;
+        margin-top: -67.5px;
+    }
+    
+    .shuffle-card__pattern {
+        font-size: 36px;
+    }
+}
