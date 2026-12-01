@@ -7,10 +7,12 @@ window.RUNE_STONE_ASSET_CONFIG = {
     sets: {
         indigo_sapphire: {
             basePath: 'assets/rune-stones',
-            back: 'back/stone-back-indigo_sapphire.webp',
+            back: 'back/stone-back-indigo_sapphire.webp',  // 保留備用（石頭背面）
+            cardBack: 'assets/images/card-backs/card-back-norse-prosperity.jpg', // 實際卡背
+            cardBackFit: 'cover',   // 矩形卡背：填滿整張卡
             frontPattern: 'front/rune-{number}-{name}.webp',
             surfaceColor: '#101a29',
-            imageScale: 1.22
+            imageScale: 1.22        // 正面符石仍使用 contain 置中
         }
     }
 };

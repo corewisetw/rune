@@ -12,7 +12,9 @@ class RuneStoneAssetService {
         this.surfaceColor = set.surfaceColor || '#101a29';
         this.imageScale = set.imageScale || 1;
         this._imagePromises = new Map();
-        this._backUrl = this._joinPath(set.back);
+        // cardBack（全路徑）優先；無則退回 stone back
+        this._backUrl = set.cardBack ?? this._joinPath(set.back);
+        this._backFit = set.cardBackFit ?? 'contain';
     }
 
     _joinPath(path) {
@@ -47,7 +49,9 @@ class RuneStoneAssetService {
     applyCssVariables() {
         document.documentElement.style.setProperty('--rune-stone-back-image', `url("${this._backUrl}")`);
         document.documentElement.style.setProperty('--rune-stone-surface-color', this.surfaceColor);
-        document.documentElement.style.setProperty('--rune-stone-image-scale', `${this.imageScale * 100}%`);
+        // cover 模式（卡腕图）用 CSS cover；contain 模式（石頭图）保持比例
+        const bgSize = this._backFit === 'cover' ? 'cover' : `${this.imageScale * 100}% auto`;
+        document.documentElement.style.setProperty('--rune-stone-image-scale', bgSize);
     }
 
     _loadImage(url) {
@@ -62,6 +66,7 @@ class RuneStoneAssetService {
         return this._imagePromises.get(url);
     }
 
+    /** 符石正面：置中 + imageScale 縮放（透明邊緩可超出） */
     _drawContained(ctx, image, width, height) {
         const scale = Math.min(width, height) * this.imageScale;
         const drawWidth = scale * (image.naturalWidth / image.naturalHeight);
@@ -71,13 +76,28 @@ class RuneStoneAssetService {
         ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
     }
 
-    async drawToCanvas(canvas, imageUrl) {
+    /** 卡腕背面：object-fit cover（置中裁切，不留白） */
+    _drawCover(ctx, image, width, height) {
+        const imgW = image.naturalWidth, imgH = image.naturalHeight;
+        const scale = Math.max(width / imgW, height / imgH);
+        const drawW = imgW * scale, drawH = imgH * scale;
+        ctx.fillStyle = this.surfaceColor;
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(image, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+    }
+
+    _drawToFit(ctx, image, width, height, fit) {
+        if (fit === 'cover') this._drawCover(ctx, image, width, height);
+        else this._drawContained(ctx, image, width, height);
+    }
+
+    async drawToCanvas(canvas, imageUrl, fit = 'contain') {
         if (!canvas || !imageUrl) return false;
         try {
             const image = await this._loadImage(imageUrl);
             const ctx = canvas.getContext('2d');
             if (!ctx) return false;
-            this._drawContained(ctx, image, canvas.width, canvas.height);
+            this._drawToFit(ctx, image, canvas.width, canvas.height, fit);
             return true;
         } catch (error) {
             console.warn('[RuneStoneAssetService]', error);
@@ -90,15 +110,15 @@ class RuneStoneAssetService {
     }
 
     drawBackToCanvas(canvas) {
-        return this.drawToCanvas(canvas, this._backUrl);
+        return this.drawToCanvas(canvas, this._backUrl, this._backFit);
     }
 
-    async _createCardDataUrl(imageUrl, width, height) {
+    async _createCardDataUrl(imageUrl, width, height, fit = 'contain') {
         const image = await this._loadImage(imageUrl);
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
-        this._drawContained(canvas.getContext('2d'), image, width, height);
+        this._drawToFit(canvas.getContext('2d'), image, width, height, fit);
         return canvas.toDataURL('image/png');
     }
 
@@ -107,7 +127,7 @@ class RuneStoneAssetService {
     }
 
     getBackDataUrl(width, height) {
-        return this._createCardDataUrl(this._backUrl, width, height);
+        return this._createCardDataUrl(this._backUrl, width, height, this._backFit);
     }
 }
 
