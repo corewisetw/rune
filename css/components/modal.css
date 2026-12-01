@@ -193,18 +193,16 @@
     padding-bottom: var(--space-3xl);
 }
 
-/* 圖鑑 modal 特例：透明外框讓浮動符文背景透出 */
-#runeLibraryModal {
-    background: transparent;
-}
-/* 圖鑑 drawer：全屏左側貧贴、左邊線強調、气甲內置縮小 */
+/* 圖鑑：居中對話框，不滿版 */
 #runeLibraryModal .modal__content {
+    max-width: 900px;
+    max-height: 82vh;
+    border-radius: var(--radius-2xl);
     background: rgb(178 178 178 / 25%);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: none;
-    border-left: 1px solid rgb(203 203 203 / 30%);
-    box-shadow: -4px 0 32px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgb(203 203 203 / 30%);
+    box-shadow: var(--shadow-xl);
     padding: var(--space-lg);
     padding-top: calc(var(--space-lg) + 8px);
 }
@@ -214,6 +212,10 @@
 #runeLibraryModal .modal__title {
     font-size: var(--font-size-xl);
     margin-bottom: 2px;
+}
+/* body 給圖鑑格線足夠高度可滾動 */
+#runeLibraryModal .modal__body {
+    max-height: 68vh;
 }
 
 /* 符石含義 modal：減少兩側 padding，讓關鍵字排成一排 */
