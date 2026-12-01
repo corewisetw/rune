@@ -37,6 +37,7 @@ node pool-run.mjs tests/ux-review.mjs
 | `rune-en-orientation-verify.mjs` | 切換英文符石頁，確認正位、逆位文案為英文且繁中切換正常 | PORT
 | `rune-directory-links-verify.mjs` | 點擊圖鑑連結驗證 Fehu / Wyrd 導頁，並確認空白符石內容 | PORT
 | `rune-en-orientation.test.cjs` | 靜態檢查 25 個生成頁都有完整英文正逆位內容 | 無
+| `rune-guide-doc.test.cjs` | 檢查 25 顆符文指南涵蓋意義、正逆位與不硬配的五行參照 | 無
 
 **使用方式**：
 ```bash

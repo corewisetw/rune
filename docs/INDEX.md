@@ -24,6 +24,7 @@
 
 ## 📖 操作指南
 
+- [guides/rune-meanings-and-five-elements.md](guides/rune-meanings-and-five-elements.md) - 25 顆符文的核心意義與五行參照（含 Wyrd 空白符石）
 - [guides/AI_INTEGRATION.md](guides/AI_INTEGRATION.md) - AI API 整合指南（後端 Proxy）
 - [guides/EFFECTS_CHANGELOG.md](guides/EFFECTS_CHANGELOG.md) - 視覺特效更新日誌
 - [guides/QUICKTEST.md](guides/QUICKTEST.md) - 快速測試指南
