@@ -156,11 +156,14 @@
 }
 
 .modal__close:hover {
-    background: rgba(255, 255, 255, 0.95); /* 白底 */
-    color: rgba(10, 10, 22, 0.85);         /* 深色 × */
-    border-color: rgba(255, 255, 255, 1);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15), 0 4px 18px rgba(0, 0, 0, 0.35);
-    transform: scale(1.1);
+    background: rgba(212, 175, 55, 0.22);     /* 淡金底，屬於金色系 */
+    color: var(--color-accent-primary);       /* 金色 × */
+    border-color: rgba(212, 175, 55, 1);
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.2),
+        0 0 20px rgba(212, 175, 55, 0.5),
+        0 0 40px rgba(212, 175, 55, 0.2);
+    transform: scale(1.12);
 }
 
 /* ==================== 左右切換鈕（共用）==================== */
@@ -177,13 +180,13 @@
     font-size: 1.8rem;
     font-weight: var(--font-weight-bold);
     line-height: 1;
-    color: rgba(212, 175, 55, 0.78);
-    background: transparent;
+    color: rgba(212, 175, 55, 0.85);
+    background: rgba(0, 0, 0, 0.18);    /* 極淡黑底，讓箭頭有依附感不漂浮 */
     border: none;
-    border-radius: 0;
+    border-radius: 4px;
     cursor: pointer;
     z-index: calc(var(--z-index-modal) + 10);
-    text-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
     transition:
         color       var(--duration-fast) var(--easing-ease),
         text-shadow var(--duration-fast) var(--easing-ease),
