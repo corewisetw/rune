@@ -20,12 +20,23 @@
     padding: var(--space-sm) var(--space-xs) 0;
     /* 細滾動條，金色系 */
     scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.3) transparent;
+    scrollbar-color: rgba(212, 175, 55, 0.65) rgba(255, 255, 255, 0.06);
+    padding-right: var(--space-sm);
 }
-.rune-meaning__body::-webkit-scrollbar { width: 4px; }
+.rune-meaning__body::-webkit-scrollbar { width: 10px; }
+.rune-meaning__body::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 6px 0;
+}
 .rune-meaning__body::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 55, 0.3);
-    border-radius: 2px;
+    background: rgba(212, 175, 55, 0.7);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+.rune-meaning__body::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.95);
+    background-clip: padding-box;
 }
 
 /* 位置 · 1/4：是導航資訊，不是標籤，不應有 pill 樣式 */
