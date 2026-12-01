@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #080d1a;
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* 背景漸層 */
+  .bg-gradient {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 20% 50%, rgba(16, 24, 48, 0.9) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 50%, rgba(10, 15, 40, 0.8) 0%, transparent 70%),
+      linear-gradient(135deg, #060b18 0%, #0d1830 50%, #07111f 100%);
+  }
+
+  /* 星星背景 */
+  .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 15% 20%, rgba(212,175,55,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 15%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 70%, rgba(212,175,55,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 80%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 10%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 50%, rgba(212,175,55,0.35) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 50%, rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 90%, rgba(212,175,55,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 40%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 35%, rgba(212,175,55,0.25) 0%, transparent 100%);
+  }
+
+  /* 左側光暈 */
+  .glow-left {
+    position: absolute;
+    left: -80px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(212,175,55,0.07) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  /* 主要內容 */
+  .content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    padding: 0 80px;
+    width: 100%;
+  }
+
+  /* 符文圖示 */
+  .symbol-wrap {
+    flex-shrink: 0;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .symbol-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    background: radial-gradient(circle, rgba(212,175,55,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .symbol-img {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 24px rgba(212,175,55,0.5));
+  }
+
+  /* 分隔線 */
+  .divider {
+    width: 1px;
+    height: 180px;
+    background: linear-gradient(to bottom, transparent, rgba(212,175,55,0.3), transparent);
+    flex-shrink: 0;
+  }
+
+  /* 文字區 */
+  .text {
+    flex: 1;
+  }
+  .tag {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(212,175,55,0.7);
+    margin-bottom: 14px;
+  }
+  .title-zh {
+    font-size: 54px;
+    font-weight: 700;
+    color: #f4e8b8;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+  .title-en {
+    font-size: 22px;
+    font-weight: 400;
+    color: rgba(212,175,55,0.75);
+    letter-spacing: 0.08em;
+    margin-bottom: 24px;
+  }
+  .features {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .feat {
+    background: rgba(212,175,55,0.08);
+    border: 1px solid rgba(212,175,55,0.2);
+    color: rgba(212,175,55,0.8);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  .url {
+    font-size: 15px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.06em;
+  }
+
+  /* 底部金線 */
+  .bottom-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(to right, transparent, #d4af37, #f4d03f, #d4af37, transparent);
+  }
+</style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="stars"></div>
+  <div class="glow-left"></div>
+
+  <div class="content">
+    <div class="symbol-wrap">
+      <img class="symbol-img"
+           src="../assets/icons/transparent-symbol/bindrune-gold-512x512.png"
+           alt="Bindrune">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="text">
+      <div class="tag">Elder Futhark · AI Divination</div>
+      <div class="title-zh">盧恩符石占卜</div>
+      <div class="title-en">Rune Divination</div>
+      <div class="features">
+        <span class="feat">🔮 四石陣占卜</span>
+        <span class="feat">🤖 AI 智慧解讀</span>
+        <span class="feat">🌍 多語言</span>
+        <span class="feat">✨ 免費使用</span>
+      </div>
+      <div class="url">corewise.me/rune</div>
+    </div>
+  </div>
+
+  <div class="bottom-line"></div>
+</body>
+</html>
