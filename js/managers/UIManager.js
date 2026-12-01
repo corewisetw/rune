@@ -138,6 +138,12 @@ class UIManager {
         
         // 顯示符石
         this.renderSelectedRunes(session.selectedRunes, isFourSpread);
+
+        // 新展開時清空解讀區並補佔位，避免使用者以為區塊是空的
+        if (this.elements.interpretationContent) {
+            this.elements.interpretationContent.innerHTML =
+                '<p class="interpretation__placeholder">符文解讀中，請稍候片刻…</p>';
+        }
     }
 
     /**

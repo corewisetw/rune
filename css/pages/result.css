@@ -179,6 +179,14 @@
     to { transform: rotate(360deg); }
 }
 
+/* 解讀區佔位提示（讀取中） */
+.interpretation__placeholder {
+    color: var(--color-text-tertiary);
+    font-style: italic;
+    opacity: 0.55;
+    letter-spacing: 0.04em;
+}
+
 .interpretation__content {
     color: var(--color-text-secondary);
     line-height: var(--line-height-relaxed);
