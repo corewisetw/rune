@@ -24,7 +24,7 @@
     border: 1px solid var(--color-border-light);
     border-radius: var(--radius-lg);
     cursor: pointer;
-    will-change: transform;
+    /* [perf] will-change 移到 hover，25 個圖鑑卡不再常駐 GPU 層 */
     transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
@@ -32,6 +32,7 @@
     border-color: var(--color-accent-primary);
     transform: translateY(-3px);
     box-shadow: var(--shadow-glow-gold);
+    will-change: transform; /* [perf] hover 時才提升 GPU 層 */
 }
 
 .rune-library__symbol {

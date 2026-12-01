@@ -19,11 +19,13 @@
     transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-normal) var(--easing-ease);
     text-align: center;
     white-space: nowrap;
-    will-change: transform, background-color;
+    /* [perf] will-change 移除：全站所有 btn 常駐 GPU 層浪費顯存，已移到 :hover */
 }
 
 .btn:hover {
     /* 移除 translateY，避免 hover 離開時有「收起」動畫 */
+    /* [perf] will-change 移到 hover，不在所有 btn 常駐 GPU 層 */
+    will-change: transform;
 }
 
 .btn:active {

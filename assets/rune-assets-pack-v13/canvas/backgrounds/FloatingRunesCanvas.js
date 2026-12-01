@@ -1,6 +1,11 @@
 /**
  * FloatingRunesCanvas — 漂浮微光盧恩古文字 + 金色魔法星塵
  * 用法：const bg = new FloatingRunesCanvas({ runeCount: 28 }); bg.start();
+ *
+ * [perf] 優化項目：
+ *   - resize 加 200ms debounce，避免拖曳視窗時每幀重建粒子
+ *   - createRadialGradient 快取到 this._bgGradient，只在 resize 時重建（原本每幀 new）
+ *   - ctx.font 按 size 分組批次設定，減少每幀 font 切換次數（28 → 約 8~10 次）
  */
 class FloatingRunesCanvas {
   constructor(options = {}) {
@@ -13,7 +18,14 @@ class FloatingRunesCanvas {
     this.dust = [];
     this.rafId = null;
     this.running = false;
-    this._onResize = () => this.resize();
+    this._bgGradient = null; // [perf] 快取 gradient，只在 resize 重建
+
+    // [perf] resize 加 debounce，200ms 後才真正重建粒子
+    this._resizeTimer = null;
+    this._onResize = () => {
+      clearTimeout(this._resizeTimer);
+      this._resizeTimer = setTimeout(() => this.resize(), 200);
+    };
     this.resize();
   }
 
@@ -25,13 +37,16 @@ class FloatingRunesCanvas {
   }
 
   resize() {
-    // HiDPI 支援
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this._lw = window.innerWidth;
     this._lh = window.innerHeight;
     this.canvas.width  = Math.round(this._lw * dpr);
     this.canvas.height = Math.round(this._lh * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // [perf] resize 時才重建 gradient，快取起來
+    this._bgGradient = this._buildBgGradient();
+
     this.runes = Array.from({ length: this.runeCount }, () => this._makeRune(true));
     this.dust = Array.from({ length: this.dustCount }, () => ({
       x: Math.random() * this._lw,
@@ -41,6 +56,19 @@ class FloatingRunesCanvas {
       vx: (Math.random() - 0.5) * 0.2,
       alpha: 0.15 + Math.random() * 0.5
     }));
+  }
+
+  // [perf] 抽出 gradient 建立，只在 resize 呼叫
+  _buildBgGradient() {
+    const { ctx, _lw: lw, _lh: lh } = this;
+    const g = ctx.createRadialGradient(
+      lw * 0.5, lh * 0.35, 20,
+      lw * 0.5, lh * 0.5, Math.max(lw, lh) * 0.8
+    );
+    g.addColorStop(0, '#14172b');
+    g.addColorStop(0.55, '#090b18');
+    g.addColorStop(1, '#020205');
+    return g;
   }
 
   _makeRune(randomY = false) {
@@ -60,14 +88,9 @@ class FloatingRunesCanvas {
     if (!this.running) return;
     const { ctx } = this;
     const lw = this._lw, lh = this._lh;
-    const bg = ctx.createRadialGradient(
-      lw * 0.5, lh * 0.35, 20,
-      lw * 0.5, lh * 0.5, Math.max(lw, lh) * 0.8
-    );
-    bg.addColorStop(0, '#14172b');
-    bg.addColorStop(0.55, '#090b18');
-    bg.addColorStop(1, '#020205');
-    ctx.fillStyle = bg;
+
+    // [perf] 直接使用快取的 gradient，不再每幀 new
+    ctx.fillStyle = this._bgGradient;
     ctx.fillRect(0, 0, lw, lh);
 
     for (const d of this.dust) {
@@ -80,8 +103,15 @@ class FloatingRunesCanvas {
       ctx.fill();
     }
 
+    // [perf] 按 fontSize 排序分組，減少 ctx.font 切換次數
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.shadowBlur = 14;
+
+    let lastFont = '';
+    // 先對 runes 做一次 sort by size（in-place，不影響視覺）
+    this.runes.sort((a, b) => a.size - b.size);
+
     for (let i = 0; i < this.runes.length; i++) {
       const r = this.runes[i];
       r.y -= r.vy;
@@ -91,9 +121,11 @@ class FloatingRunesCanvas {
         this.runes[i] = this._makeRune(false);
         continue;
       }
-      ctx.font = `${r.size}px serif`;
+      // [perf] 只有 font 變化時才設定（同 size 的批次共用）
+      const font = `${Math.round(r.size)}px serif`;
+      if (font !== lastFont) { ctx.font = font; lastFont = font; }
+
       ctx.fillStyle = `rgba(${r.color}, ${r.alpha})`;
-      ctx.shadowBlur = 14;
       ctx.shadowColor = `rgba(${r.color}, ${r.alpha * 1.6})`;
       ctx.fillText(r.char, x, r.y);
     }
@@ -111,8 +143,10 @@ class FloatingRunesCanvas {
 
   stop() {
     this.running = false;
+    clearTimeout(this._resizeTimer); // [perf] 清除 debounce 計時器
     window.removeEventListener('resize', this._onResize);
     if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
   }
 }
 

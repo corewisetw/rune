@@ -2,6 +2,10 @@
  * CardHoverAuraCanvas — Hover 卡片特效：零偏移精準貼齊卡片圓角 border 的金色流光繞邊＋微光星塵
  * 修正：採用 canvas.getBoundingClientRect() + devicePixelRatio，完全消除捲軸寬度造成的位置偏移。
  * 支援：sizeScale（粗細）、opacity（濃淡）、speedScale（速度）、inset（邊距微調 px）、enabled（開關）
+ *
+ * [perf] 優化項目：
+ *   - getBoundingClientRect 從「每幀呼叫 2 次」改為「mouseenter 時快取，scroll/resize 才更新」
+ *   - resize 加 150ms debounce
  */
 class CardHoverAuraCanvas {
   constructor(options = {}) {
@@ -19,8 +23,21 @@ class CardHoverAuraCanvas {
     this.rafId = null;
     this.viewW = 0;
     this.viewH = 0;
-    this._onResize = () => this.resize();
+    // [perf] 快取 rect，避免每幀 getBoundingClientRect
+    this._cachedCanvasRect = null;
+    this._cachedElRect = null;
+    // [perf] resize debounce
+    this._resizeTimer = null;
+    this._onResize = () => {
+      clearTimeout(this._resizeTimer);
+      this._resizeTimer = setTimeout(() => {
+        this.resize();
+        this._invalidateCache();
+      }, 150);
+    };
+    this._onScroll = () => this._invalidateCache();
     window.addEventListener('resize', this._onResize);
+    window.addEventListener('scroll', this._onScroll, { passive: true });
     this.resize();
   }
 
@@ -39,6 +56,13 @@ class CardHoverAuraCanvas {
     this.canvas.width = Math.round(this.viewW * dpr);
     this.canvas.height = Math.round(this.viewH * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this._cachedCanvasRect = null; // [perf] resize 後使快取失效
+  }
+
+  // [perf] 使元素 rect 快取失效（scroll/resize 後呼叫）
+  _invalidateCache() {
+    this._cachedCanvasRect = null;
+    this._cachedElRect = null;
   }
 
   setConfig(opts = {}) {
@@ -65,13 +89,18 @@ class CardHoverAuraCanvas {
       const el = e.target.closest(selector);
       if (el) {
         this.activeEl = el;
-        this.resize(); // 確保與當前可視寬度（扣除捲軸）完全一致
+        // [perf] mouseenter 時就快取 rect，不在每幀 _loop 裡讀
+        this._cachedCanvasRect = this.canvas.getBoundingClientRect();
+        this._cachedElRect = el.getBoundingClientRect();
         if (this.enabled && !this.rafId) this._loop();
       }
     };
     this._boundLeave = (e) => {
       const el = e.target.closest(selector);
-      if (el && el === this.activeEl) this.activeEl = null;
+      if (el && el === this.activeEl) {
+        this.activeEl = null;
+        this._cachedElRect = null;
+      }
     };
     document.addEventListener('pointerover', this._boundEnter);
     document.addEventListener('pointerout', this._boundLeave);
@@ -80,7 +109,12 @@ class CardHoverAuraCanvas {
   detach() {
     if (this._boundEnter) document.removeEventListener('pointerover', this._boundEnter);
     if (this._boundLeave) document.removeEventListener('pointerout', this._boundLeave);
+    window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('scroll', this._onScroll);
+    clearTimeout(this._resizeTimer);
     this.activeEl = null;
+    this._cachedCanvasRect = null;
+    this._cachedElRect = null;
   }
 
   _getBorderRadius(el, w, h) {
@@ -138,8 +172,9 @@ class CardHoverAuraCanvas {
     ctx.clearRect(0, 0, this.viewW, this.viewH);
 
     if (this.enabled && this.activeEl) {
-      const canvasRect = this.canvas.getBoundingClientRect();
-      const rect = this.activeEl.getBoundingClientRect();
+      // [perf] 使用快取的 rect，不再每幀呼叫 getBoundingClientRect
+      const canvasRect = this._cachedCanvasRect || (this._cachedCanvasRect = this.canvas.getBoundingClientRect());
+      const rect = this._cachedElRect || (this._cachedElRect = this.activeEl.getBoundingClientRect());
       const x = rect.left - canvasRect.left + this.inset;
       const y = rect.top - canvasRect.top + this.inset;
       const w = Math.max(4, rect.width - this.inset * 2);

@@ -286,8 +286,8 @@
     <script src="assets/rune-assets-pack-v13/canvas/card-effects/CardGoldenRiseCanvas.js"></script>
     <script src="assets/rune-assets-pack-v13/canvas/shuffle-effects/CardShuffleCanvas.js"></script>
 
-    <!-- html2canvas 截圖用 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- html2canvas 截圖用：[perf] 改為惰載入，點分享按鈕時才載入，不阻塞首屏渲染 -->
+    <!-- 由 app-main.js shareResult() 動態 import -->
 
     <!-- Main App -->
     <script src="js/app-main.js"></script>
