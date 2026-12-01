@@ -59,7 +59,7 @@
     background-color: var(--rune-stone-surface-color, #101a29);
     background-image: var(--rune-stone-back-image, url('../../assets/images/card-backs/card-back-01-norse-gold.jpg'));
     background-position: center;
-    background-size: var(--rune-stone-image-scale, 122%) auto;
+    background-size: var(--rune-stone-image-scale, cover);
     background-repeat: no-repeat;
     border: 2px solid var(--color-border-light);
     border-radius: var(--radius-lg);
@@ -124,7 +124,7 @@
     background-color: var(--rune-stone-surface-color, #101a29);
     background-image: var(--rune-stone-back-image, url('../../assets/images/card-backs/card-back-01-norse-gold.jpg'));
     background-position: center;
-    background-size: var(--rune-stone-image-scale, 122%) auto;
+    background-size: var(--rune-stone-image-scale, cover);
     background-repeat: no-repeat;
     border-radius: var(--radius-2xl);
     display: flex;
