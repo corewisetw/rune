@@ -6,7 +6,7 @@
 
 .hero {
     text-align: center;
-    padding: var(--space-xl) 0;
+    padding: var(--space-md) 0 0; /* 移除底部 padding，讓 info 緊跟在後 */
 }
 
 .hero__title {
@@ -22,13 +22,13 @@
 .hero__subtitle {
     color: var(--color-text-secondary);
     font-size: clamp(0.9rem, 2vw, 1.1rem);
-    margin-bottom: var(--space-2xl);
+    margin-bottom: var(--space-md);
 }
 
 .hero__card-container {
     display: flex;
     justify-content: center;
-    margin: var(--space-xl) 0;
+    margin: var(--space-xs) 0 var(--space-sm);
     perspective: 1000px;
 }
 
@@ -40,7 +40,7 @@
 
 .info-section {
     margin-top: 0;
-    padding-top: var(--space-xl);
+    padding-top: var(--space-md);
     /* 透明：讓 FloatingRunesCanvas 背景透出 */
     background: transparent;
     display: flex;

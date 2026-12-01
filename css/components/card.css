@@ -114,8 +114,8 @@
 
 .rune-card-large {
     position: relative;
-    width: clamp(160px, 22vw, 240px);
-    height: clamp(240px, 33vw, 360px);
+    width: clamp(140px, 18vw, 210px);
+    height: clamp(210px, 27vw, 315px);
     background: url('../../assets/rune-assets-pack-v13/images/card-backs/card-back-01-norse-gold.jpg') center / cover no-repeat;
     border-radius: var(--radius-2xl);
     display: flex;

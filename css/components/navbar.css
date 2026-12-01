@@ -215,19 +215,18 @@
 
 /* ==================== 響應式 ==================== */
 
-/* 桌面：顯示 nav buttons，隱藏漢堡 */
-@media (min-width: 769px) {
-    #menuBtn {
-        display: none;
-    }
+/* 漢堡選單觸發鈕：已有兩個按鈕直接在 navbar，不需漢堡 */
+#menuBtn {
+    display: none;
 }
 
-/* 手機：隱藏 nav buttons，顯示漢堡 */
+/* 手機：縮小按鈕間距和 padding，直接顯示在 navbar */
 @media (max-width: 768px) {
     .navbar__nav {
-        display: none;
+        gap: var(--space-xs);
     }
-    .navbar__logo {
-        font-size: var(--font-size-xl);
+    .navbar__nav-btn {
+        padding: 0.25rem var(--space-sm);
+        font-size: 0.72rem;
     }
 }
