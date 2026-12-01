@@ -156,14 +156,11 @@
 }
 
 .modal__close:hover {
-    background: rgba(212, 175, 55, 0.22);     /* 淡金底，屬於金色系 */
-    color: var(--color-accent-primary);       /* 金色 × */
+    background: rgb(240 238 231 / 0%);
+    color: var(--color-accent-primary);
     border-color: rgba(212, 175, 55, 1);
-    box-shadow:
-        0 0 0 3px rgba(212, 175, 55, 0.2),
-        0 0 20px rgba(212, 175, 55, 0.5),
-        0 0 40px rgba(212, 175, 55, 0.2);
-    transform: scale(1.12);
+    /* box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2), 0 0 20px rgba(212, 175, 55, 0.5), 0 0 40px rgba(212, 175, 55, 0.2); */
+    transform: scale(1.1);
 }
 
 /* ==================== 左右切換鈕（共用）==================== */
