@@ -84,6 +84,37 @@ async (page) => {
   // ── 9. 無 JS 錯誤 ─────────────────────────────────────────────
   results.push({ test: '9. 無JS錯誤', pass: errors.length === 0, detail: errors[0] });
 
+  // ── 10~11. 關鍵路徑：reload 後從 sessionStorage 恢復，再點卡片 ─
+  // （這條路才是 RuneCard.js:64 TypeError 的真實觸發場景）
+  const sessionJson = await page.evaluate(() => sessionStorage.getItem('rune_last_result'));
+  const hasSession = !!sessionJson;
+  results.push({ test: '10. sessionStorage 有 rune_last_result', pass: hasSession });
+
+  if (hasSession) {
+    // 重載頁面（模擬使用者 F5）
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1500);
+
+    // reload 後結果頁應該自動恢復
+    const restoredVisible = await page.locator('#resultPage:not(.page--hidden)').isVisible().catch(() => false);
+    results.push({ test: '11. reload 後結果頁自動恢復', pass: restoredVisible });
+
+    if (restoredVisible) {
+      // 點第一張符石（這是修復前的爆點）
+      const reloadErrors = [];
+      page.on('pageerror', e => reloadErrors.push(e.message));
+
+      await page.locator('#selectedRunes .result-rune-card__canvas').first().click();
+      await page.waitForTimeout(700);
+
+      const modalAfterReload = await page.locator('#runeMeaningModal').evaluate(
+        el => el.classList.contains('modal--active')
+      );
+      const noNewErrors = reloadErrors.filter(e => e.includes('detailed') || e.includes('RuneCard')).length === 0;
+      results.push({ test: '12. reload 後點卡片 modal 開啟（不爆 TypeError）', pass: modalAfterReload && noNewErrors, detail: reloadErrors[0] });
+    }
+  }
+
   const failed = results.filter(r => !r.pass);
   return {
     pass: failed.length === 0,
