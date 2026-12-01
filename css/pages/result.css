@@ -240,7 +240,11 @@
         display: grid;
         grid-template-columns: minmax(300px, 440px) 1fr;
         gap: var(--space-2xl);
-        align-items: start;
+        align-items: stretch;
+    }
+
+    .result-page__right {
+        display: flex;
     }
 
     .selected-runes--four-spread {
@@ -260,10 +264,11 @@
     }
 
     .interpretation {
-        margin: var(--space-lg) 0 0 0;
+        flex: 1;
+        margin: var(--space-lg) 0;
         position: sticky;
-        top: 80px;   /* 紺 navbar 高度 */
-        max-height: calc(100vh - 330px);
+        top: 80px;   /* navbar 高度 */
+        max-height: none;
         overflow-y: auto;
     }
 }
