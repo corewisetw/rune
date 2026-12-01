@@ -36,11 +36,12 @@
     position: relative;    /* X 鈕 position:absolute 的參考元 */
     background: var(--color-bg-secondary);
     border-radius: var(--radius-2xl);
+    border: 1px solid rgba(212, 175, 55, 0.28); /* 金色細邊，讓使用者知道是 modal */
     padding: var(--space-2xl);
     padding-top: calc(var(--space-2xl) + 8px);
     max-width: 500px;
     width: 100%;
-    box-shadow: var(--shadow-xl);
+    box-shadow: var(--shadow-xl), 0 0 0 1px rgba(212, 175, 55, 0.08);
     animation: slideUp var(--duration-normal) var(--easing-ease);
     z-index: var(--z-index-modal);
     /* 內容滝動模式：content 不滚動，小子 body 滚動，讓 X 鈕固定在頂部 */
@@ -175,11 +176,15 @@
 #runeLibraryModal {
     background: transparent;
 }
-#runeLibraryModal .modal__content {
+#runeLibraryModal .modal__content,
+#historyModal .modal__content {
     background: rgba(8, 12, 28, 0.95);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border-left: 1px solid rgba(212, 175, 55, 0.12);
+    /* drawer 只在左側加邊線（右側賭抵準） */
+    border: none;
+    border-left: 1px solid rgba(212, 175, 55, 0.3);
+    box-shadow: -4px 0 32px rgba(0, 0, 0, 0.5), -1px 0 0 rgba(212, 175, 55, 0.1);
 }================ 響應式 ==================== */
 
 @media (max-width: 768px) {

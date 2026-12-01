@@ -518,7 +518,7 @@ class RuneDivinationApp {
         this._isShuffling = true;
         this.currentSession = new DivinationSession('four-runes', 'general');
 
-        // 優先用 CardShuffleCanvas（preset: scatter-gather + spread4）
+        // 優先用 CardShuffleCanvas（preset: orbit 星辰圓陣慢轉）
         if (typeof CardShuffleCanvas !== 'undefined') {
             const shuffleCanvas = this._createFullscreenCanvas();
             // 卡片尺寸：desktop 用 CSS transform 放大，96×144 在螢幕上顯示為 192×288px
@@ -535,7 +535,7 @@ class RuneDivinationApp {
                 cardH: _cardH,
                 speedScale: 1
             });
-            shuffler.playAndSpread4('scatter-gather', () => {
+            shuffler.playAndSpread4('orbit', () => {
                 this._isShuffling = false;
                 shuffleCanvas.remove();
                 this.autoDrawFourRunes();
