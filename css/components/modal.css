@@ -43,6 +43,7 @@
     width: 100%;
     box-shadow: var(--shadow-xl);
     animation: slideUp var(--duration-normal) var(--easing-ease);
+    will-change: transform, opacity; /* slideUp 動畫從 compositor layer 跑 */
     z-index: var(--z-index-modal);
     /* 內容滝動模式：content 不滚動，小子 body 滚動，讓 X 鈕固定在頂部 */
     display: flex;
@@ -146,7 +147,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .modal__close:hover {

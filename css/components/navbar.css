@@ -121,7 +121,7 @@
     font-size: var(--font-size-3xl);
     line-height: 1;
     cursor: pointer;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .side-menu__close:hover {
@@ -141,7 +141,7 @@
     padding: var(--space-md);
     border-radius: var(--radius-md);
     color: var(--color-text-secondary);
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
     display: block;
 }
 
@@ -173,7 +173,7 @@
     font-weight: var(--font-weight-medium);
     font-family: var(--font-family-base);
     cursor: pointer;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
     white-space: nowrap;
     line-height: 1.5;
 }

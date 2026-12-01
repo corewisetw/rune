@@ -42,7 +42,7 @@
     color: var(--color-text-primary);
     font-size: var(--font-size-base);
     font-family: inherit;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .form-input:focus {
@@ -74,7 +74,7 @@
     font-family: inherit;
     resize: vertical;
     min-height: 100px;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .form-textarea:focus {
@@ -95,7 +95,7 @@
     font-size: var(--font-size-base);
     font-family: inherit;
     cursor: pointer;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .form-select:focus {
@@ -151,7 +151,7 @@
     cursor: pointer;
     font-size: var(--font-size-base);
     white-space: nowrap;
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .form-tab:hover {

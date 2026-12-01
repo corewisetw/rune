@@ -9,7 +9,7 @@
 .card,
 .rune-card,
 .type-card {
-    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    transition: color, background-color, border-color, transform, opacity, box-shadow 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
     position: relative;
 }
 
@@ -85,7 +85,7 @@
 .button {
     position: relative;
     overflow: hidden;
-    transition: all 0.3s ease;
+    transition: color, background-color, border-color, transform, opacity, box-shadow 0.3s ease;
 }
 
 /* 多層次陰影 */
@@ -134,7 +134,7 @@
 .nav-link,
 .navbar a {
     position: relative;
-    transition: all 0.3s ease;
+    transition: color, background-color, border-color, transform, opacity, box-shadow 0.3s ease;
 }
 
 /* 底線動畫 */
@@ -174,7 +174,7 @@
 .form-textarea,
 input[type="text"],
 textarea {
-    transition: all 0.3s ease;
+    transition: color, background-color, border-color, transform, opacity, box-shadow 0.3s ease;
     border: 2px solid var(--color-border-medium, #444);
 }
 
@@ -192,7 +192,7 @@ textarea:focus {
 /* ===== 6. 模態框增強 ===== */
 
 .modal {
-    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    transition: color, background-color, border-color, transform, opacity, box-shadow 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 .modal.active {

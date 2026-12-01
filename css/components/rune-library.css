@@ -23,7 +23,8 @@
     border: 1px solid var(--color-border-light);
     border-radius: var(--radius-lg);
     cursor: pointer;
-    transition: all var(--duration-fast) var(--easing-ease);
+    will-change: transform;
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 .rune-library__item:hover {

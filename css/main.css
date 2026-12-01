@@ -57,7 +57,7 @@
     border-radius: var(--radius-full);
     box-shadow: var(--shadow-lg);
     opacity: 0;
-    transition: all var(--duration-normal) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-normal) var(--easing-ease);
     z-index: var(--z-index-tooltip);
 }
 

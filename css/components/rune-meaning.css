@@ -137,7 +137,7 @@
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    transition: all var(--duration-fast) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-fast) var(--easing-ease);
 }
 
 /* 貼近 modal 內容兩側（讓算式更穩健）*/

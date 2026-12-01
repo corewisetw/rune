@@ -62,7 +62,7 @@
     padding: var(--space-lg);
     border-radius: var(--radius-lg);
     border: 1px solid var(--color-border-light);
-    transition: all var(--duration-normal) var(--easing-ease);
+    transition: color, background-color, border-color, transform, opacity, box-shadow var(--duration-normal) var(--easing-ease);
 }
 
 .divination-type-item:hover {

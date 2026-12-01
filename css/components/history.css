@@ -28,7 +28,7 @@
     font-size: var(--font-size-sm);
     font-family: var(--font-family-base);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color, background-color, border-color, transform, opacity, box-shadow 0.2s ease;
     letter-spacing: 0.02em;
 }
 
