@@ -5,6 +5,16 @@ node_modules/
 screenshots/
 videos/
 *.log
+
+# 測試截圖目錄（本機產物，不入庫）
+tests/shots/
+tests/anim-shots/
+tests/issue-shots/
+tests/screenshots/
+tests/self-review-shots/
+tests/ui-audit-shots/
+tests/ux-shots/
+tools/shots/
 tests/shots/
 tests/self-review-shots/
 tests/ui-audit-shots/
