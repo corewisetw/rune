@@ -152,12 +152,22 @@ class CacheService {
         // 立即執行一次清理
         this.cleanup();
         
-        // 設定定時清理
-        setInterval(() => {
+        // [perf] 保存 ID 以便 destroy 時可以 clearInterval
+        this._cleanupTimer = setInterval(() => {
             this.cleanup();
         }, this.AUTO_CLEANUP_INTERVAL);
         
         console.log('✅ 自動清理已啟動（每 24 小時）');
+    }
+
+    /**
+     * 停止自動清理定時器
+     */
+    destroy() {
+        if (this._cleanupTimer) {
+            clearInterval(this._cleanupTimer); // [perf] 防止記憶體洩漏
+            this._cleanupTimer = null;
+        }
     }
 
     /**

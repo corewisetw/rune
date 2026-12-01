@@ -54,6 +54,9 @@ class RuneDivinationApp {
             : null;
         window.runeRenderer = this.runeRenderer;
 
+        // [perf] 卡背圖片預載：app init 時就開始抓，洗牌時不再等待
+        this._preloadCardBack();
+
         // 抽屬（圖鑑 / 紀錄 共用 Drawer）
         this.currentRuneIndex = 0;
         this.libraryDrawer = new Drawer({
@@ -149,6 +152,15 @@ class RuneDivinationApp {
      */
     _initializeRunesLibrary() {
         return RUNES_DATA.map(data => new RuneCard(data));
+    }
+
+    /**
+     * [perf] 卡背圖片預載：在 app init 時就開始拉取，避免第一次洗牌時淡白閃變
+     */
+    _preloadCardBack() {
+        const img = new Image();
+        img.src = RUNE_CARD_BACK_SRC;
+        this._preloadedCardBack = img; // 保存參考防被 GC
     }
 
     /**
@@ -942,6 +954,16 @@ class RuneDivinationApp {
         if (shareBtn) { shareBtn.textContent = '截圖中...'; shareBtn.disabled = true; }
 
         try {
+            // [perf] 惰載入 html2canvas：首次點分享時才發起請求，不阻塞首屏
+            if (typeof html2canvas === 'undefined') {
+                await new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                    s.onload = resolve;
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                });
+            }
             const target = document.getElementById('resultPage');
             const canvas = await html2canvas(target, {
                 backgroundColor: '#0a0a0f',
