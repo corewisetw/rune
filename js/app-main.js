@@ -964,14 +964,18 @@ class RuneDivinationApp {
                     speedScale: 1.2,
                     opacity: 1
                 });
-                // 存實例到 canvas 元素，供 ResizeObserver callback 重新渲染用
-                canvas._flipCard = flipCard;
                 const tid = setTimeout(() => {
                     if (!canvas.isConnected) return;
                     flipCard.flip(() => {
-                        // 保留完成的 Canvas 正面，避免再切到另一套 img 背景造成閃換。
+                        // 1. CSS front face 開始淡入（opacity 0→1, 0.2s）
                         if (slot) slot.classList.add('rune-card-slot--flipped');
                         canvas.dataset.flipComplete = 'true';
+                        // 2. 等 CSS 淡入完成後收起 canvas：
+                        //    CSS front face 有 brightness(1.2) + 响應式佈局，
+                        //    viewport 變化時 CSS 自動跟著，不會變暗
+                        setTimeout(() => {
+                            if (canvas.isConnected) canvas.style.visibility = 'hidden';
+                        }, 320); // 稍長於 opacity transition 0.2s
                     });
                 }, i * 300);
                 this._flipTimerIds.push(tid);

@@ -276,29 +276,25 @@ class UIManager {
         canvas.dataset.runeId = runeId;
         if (rune.isReversed) canvas.dataset.reversed = '1';
 
-        // ResizeObserver：當 canvas CSS 顯示尺寸變化（F12 開/關、視窗縮放）
-        // 同步更新 bitmap 物理尺寸並重新渲染，避免暗色/失焦問題
+        // ResizeObserver：翻牌動畫期間若 viewport 變化，同步更新 bitmap 尺寸
+        // （翻牌完成後 canvas 會被隱藏，趣後 CSS front face 接手，不再需要重繪）
         if (typeof ResizeObserver !== 'undefined') {
             const ro = new ResizeObserver(entries => {
                 const entry = entries[0];
-                if (!entry) return;
+                if (!entry || canvas.style.visibility === 'hidden') return;
                 const { width, height } = entry.contentRect;
                 if (width < 1 || height < 1) return;
                 const newDpr = Math.min(window.devicePixelRatio || 1, 2);
                 const newW = Math.round(width  * newDpr);
                 const newH = Math.round(height * newDpr);
-                // bitmap 大小沒變就跳過（避免多餘 redraw）
                 if (newW === canvas.width && newH === canvas.height) return;
+                // 翻牌完成前更新 bitmap（動畫結束後 canvas 已隱藏，不再進入）
                 canvas.width  = newW;
                 canvas.height = newH;
-                // 有已完成的翻牌實例 → 重新渲染最終狀態
                 const flipInst = canvas._flipCard;
-                if (flipInst && !flipInst.isAnimating) {
-                    flipInst.render(0);
-                }
+                if (flipInst && !flipInst.isAnimating) flipInst.render(0);
             });
             ro.observe(canvas);
-            canvas._resizeObserver = ro; // 存參考供後續 cleanup
         }
 
         // 翻牌完成後展示的分層 img（初始隐藏）
