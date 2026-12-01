@@ -118,7 +118,6 @@
 
 /* 含義 modal 分層疊圖符石卡 */
 .rune-meaning__body .rune-card-slot {
-    display: block;
     margin: 0 auto var(--space-sm);
     box-shadow: var(--shadow-md);
 }

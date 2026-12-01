@@ -252,6 +252,7 @@
     pointer-events: none;
     user-select: none;
     display: block;
+    filter: brightness(var(--rune-card-background-brightness, 1));
 }
 
 /* 上層去背符石 */
