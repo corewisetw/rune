@@ -59,16 +59,17 @@
     justify-content: space-between;
     gap: var(--space-md);
     padding: 8px var(--space-md);
-    background: rgba(16, 16, 28, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    /* 白色疊加（灰階安全）：比 modal glass 亮一階，不依賴色相區分 */
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: var(--radius-md);
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .history__item:hover {
-    border-color: #d4af37;
-    /* background: rgba(212, 175, 55, 0.04); */
+    background: var(--gold-bg-rest);
+    border-color: var(--gold-border-hover);
 }
 
 /* 符文圖示組 */
@@ -86,18 +87,22 @@
     flex-shrink: 0;
 }
 
-/* 🔒 AI 未解讀 badge（統一：靜態解讀 / 無解讀，一律同樣顯示）*/
+/* AI 未解讀 badge（SVG lock icon + 文字）*/
 .history__no-ai {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     font-size: 10px;
     color: var(--color-warning);
-    background: var(--warning-bg);
-    border: 1px solid var(--warning-border);
+    background: rgba(245, 166, 35, 0.1);
+    border: 1px solid rgba(245, 166, 35, 0.3);
     border-radius: var(--radius-full);
     padding: 2px 7px;
     white-space: nowrap;
     letter-spacing: 0.03em;
     flex-shrink: 0;
 }
+.history__no-ai svg { flex-shrink: 0; }
 
 /* 時間標籤 */
 .history__time {
@@ -161,11 +166,12 @@
 
 .hd-question {
     font-size: var(--font-size-base);
-    color: var(--color-text-primary);
+    /* 溫奇奉色：和金色主調融合，不用純白 */
+    color: rgba(235, 218, 185, 0.90);
     font-weight: var(--font-weight-medium);
     padding: var(--space-sm) var(--space-md);
-    background: rgba(212, 175, 55, 0.07);
-    border-left: 2px solid var(--color-accent-primary);
+    background: rgba(255, 255, 255, 0.06);
+    border-left: 2px solid var(--gold-text-rest);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
     margin-bottom: var(--space-sm);
 }
@@ -250,8 +256,8 @@
     text-align: center;
 }
 
-/* 啟用 AI 解讀按鈕區 */
-.hd-ai-unlock {
+/* 啟用 AI 解讀按鈕區 — 已移至 rate-limit.css .interp-ai-gate__unlock，保留發展十 */
+.hd-ai-unlock-legacy {
     display: flex;
     justify-content: center;
     margin-top: var(--space-md);
@@ -287,13 +293,12 @@
     cursor: not-allowed;
 }
 
-/* 解讀區塊 */
+/* 解讀區塊 — 白色薄層（灰階可辨），金邊定義邊界 */
 .hd-interp {
-    background: #1e1e1ecc;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg);
     padding: var(--space-md) var(--space-lg);
-    /* 移除獨立滾軸，由 .modal__body 統一滾動，避免雙滾軸 */
 }
 
 .hd-empty {

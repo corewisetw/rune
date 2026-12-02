@@ -205,6 +205,15 @@
     color: var(--color-accent-primary);
 }
 
+/* 占卜紀錄詳情內的解讀文字：溫奇奉色，和黑金主調融合 */
+.hd-interp .interpretation__content {
+    color: rgba(215, 195, 155, 0.80); /* 溫奉奉奶油色，不是冷灰白 */
+}
+.hd-interp .interpretation__content strong {
+    color: var(--gold-text-rest);     /* 金色標題，和正文有層次 */
+    font-weight: var(--font-weight-semibold);
+}
+
 /* ==================== 操作按鈕區 ==================== */
 
 /* 行動按鈕：固定在底部，不被內容推出視野 */
