@@ -2,21 +2,13 @@
 // 偵測目標：AI 解讀預設關閉、不會載入/呼叫 AI；手動開啟才解讀，並可再次關閉。
 // 跑法：node pool-run.mjs tests/verify-ai-interpretation-toggle.mjs
 async (page) => {
-  const PORT = 'http://localhost:8009';
+  const PORT = 'http://localhost:8000';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.setViewportSize({ width: 320, height: 740 });
-  // 本機站點部署在 /，而正式 base href 指向 /rune/；測試時將資源路徑映射回 worktree 根目錄。
-  await page.route('**/rune/**', route => {
-    const url = new URL(route.request().url());
-    url.pathname = url.pathname.replace(/^\/rune\//, '/');
-    return route.continue({ url: url.href });
-  });
   let configAiEnabled = false;
-  await page.route('**/rune/js/config/app-config.js', async route => {
-    const url = new URL(route.request().url());
-    url.pathname = url.pathname.replace(/^\/rune\//, '/');
-    const response = await route.fetch({ url: url.href });
+  await page.route('**/js/config/app-config.js', async route => {
+    const response = await route.fetch();
     let body = await response.text();
     if (configAiEnabled) body = body.replace('aiInterpretationEnabled: false', 'aiInterpretationEnabled: true');
     await route.fulfill({ response, body });
