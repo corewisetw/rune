@@ -296,7 +296,7 @@
 /* 解讀區塊 — 白色薄層（灰階可辨），金邊定義邊界 */
 .hd-interp {
     background: rgba(255, 255, 255, 0.07);
-    border: 1px solid var(--glass-border);
+    /* border: 1px solid var(--glass-border); */
     border-radius: var(--radius-lg);
     padding: var(--space-md) var(--space-lg);
 }
