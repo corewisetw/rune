@@ -191,3 +191,52 @@ body.light-theme .rate-limit__kofi:hover {
     .rate-limit__kofi,
     .rate-limit__tomorrow { transition: none; }
 }
+
+/* ── 解讀區塊內嵌鎖定（過去/當下/未來正常顯示，總體建議/建議與行動鎖起來）── */
+.interp-locked-section {
+    margin-top: var(--space-md);
+}
+
+.interp-locked-section__title {
+    margin-bottom: var(--space-xs);
+}
+
+.interp-locked {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.interp-locked__icon {
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+.interp-locked__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.interp-locked__countdown {
+    color: var(--color-warning);
+    font-weight: var(--font-weight-semibold);
+}
+
+.interp-locked__kofi {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    text-decoration: underline;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.interp-locked__kofi:hover {
+    color: var(--color-accent-primary);
+}

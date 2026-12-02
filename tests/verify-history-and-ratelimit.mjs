@@ -118,12 +118,17 @@ async (page) => {
   ).catch(() => null);
   await page.waitForTimeout(1500);
 
-  // ── C1：rate limit UI 顯示 ──
+  // ── C1：解讀區有鎖定區塊（總體建議+建議與行動標題 + interp-locked div） ──
+  await page.waitForTimeout(500);
   const rateLimitShown = await page.evaluate(() => {
     const el = document.getElementById('interpretationContent');
-    return (el?.innerHTML || '').includes('rate-limit') || (el?.innerHTML || '').includes('額度');
+    const hasLockedDivs  = el?.querySelectorAll('.interp-locked').length >= 2;
+    const hasOverall     = Array.from(el?.querySelectorAll('strong') || []).some(s => s.textContent.includes('總體建議'));
+    const hasAdvice      = Array.from(el?.querySelectorAll('strong') || []).some(s => s.textContent.includes('建議與行動'));
+    const hasCountdown   = el?.querySelector('[data-rate-limit-countdown]') !== null;
+    return hasLockedDivs && hasOverall && hasAdvice && hasCountdown;
   });
-  results.push({ test: 'C1 rate limit UI 顯示', pass: rateLimitShown });
+  results.push({ test: 'C1 鎖定區塊（總體建議+建議與行動）顯示和倒數', pass: rateLimitShown });
 
   // ── C2：quota 沒有再被消耗（仍是 3）──
   const quotaAtLimit = await page.evaluate(() => {

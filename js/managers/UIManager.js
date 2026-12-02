@@ -7,11 +7,11 @@ class UIManager {
         if (UIManager.instance) {
             return UIManager.instance;
         }
-        
+
         this.currentPage = 'homepage';
         this.elements = this._cacheElements();
         this._rateLimitCountdownTimer = null;
-        
+
         UIManager.instance = this;
     }
 
@@ -34,26 +34,26 @@ class UIManager {
             homepage: document.getElementById('homepage'),
             drawPage: document.getElementById('drawPage'),
             resultPage: document.getElementById('resultPage'),
-            
+
             // 導航
             backBtn: document.getElementById('backBtn'),
-            
+
             // 首頁
             startBtn: document.getElementById('startBtn'),
-            
+
             // 抽卡頁面
             drawTitle: document.getElementById('drawTitle'),
             drawSubtitle: document.getElementById('drawSubtitle'),
             runesContainer: document.getElementById('runesContainer'),
             selectedCount: document.getElementById('selectedCount'),
             totalCount: document.getElementById('totalCount'),
-            
+
             // 結果頁面
             resultQuestion: document.getElementById('resultQuestion'),
             selectedRunes: document.getElementById('selectedRunes'),
             interpretationContent: document.getElementById('interpretationContent'),
             loadingIndicator: document.getElementById('loadingIndicator'),
-            
+
             // 按鈕
             newDivinationBtn: document.getElementById('newDivinationBtn'),
             shareBtn: document.getElementById('shareBtn'),
@@ -71,7 +71,7 @@ class UIManager {
         this.elements.homepage.style.display = 'none';
         this.elements.drawPage.style.display = 'none';
         this.elements.resultPage.style.display = 'none';
-        
+
         // 顯示指定頁面（結果頁加淡入動畫）
         const pageElement = this.elements[pageName];
         if (pageElement) {
@@ -89,7 +89,7 @@ class UIManager {
             }
             this.currentPage = pageName;
         }
-        
+
         // 更新返回按鈕
         this.updateBackButton();
     }
@@ -111,7 +111,7 @@ class UIManager {
      */
     showDrawPage(session) {
         this.showPage('drawPage');
-        
+
         const typeConfig = session.getTypeConfig();
         this.elements.drawTitle.textContent = `請選擇 ${typeConfig.runeCount} 個符石`;
         this.elements.drawSubtitle.textContent = '靜心，讓直覺引導你的選擇';
@@ -124,7 +124,7 @@ class UIManager {
      */
     showResultPage(session) {
         this.showPage('resultPage');
-        
+
         // 顯示問題（空白則隱藏）
         if (session.question && session.question.trim()) {
             this.elements.resultQuestion.textContent = `問題：${session.question}`;
@@ -132,10 +132,10 @@ class UIManager {
         } else {
             this.elements.resultQuestion.style.display = 'none';
         }
-        
+
         // 判斷是否為 4 張卡片佈局
         const isFourSpread = session.type === 'four-runes';
-        
+
         // 顯示符石
         this.renderSelectedRunes(session.selectedRunes, isFourSpread);
 
@@ -159,7 +159,7 @@ class UIManager {
     renderRuneOptions(runes, onSelect) {
         const container = this.elements.runesContainer;
         container.innerHTML = '';
-        
+
         runes.forEach((rune) => {
             const runeItem = this._createRuneElement(rune, onSelect);
             container.appendChild(runeItem);
@@ -174,9 +174,9 @@ class UIManager {
         runeItem.className = 'rune-card';
         runeItem.dataset.runeId = rune.id;
         runeItem.innerHTML = `<div class="rune-card__back">ᚱ</div>`;
-        
+
         runeItem.addEventListener('click', () => onSelect(rune, runeItem));
-        
+
         return runeItem;
     }
 
@@ -220,14 +220,14 @@ class UIManager {
     renderSelectedRunes(runes, isFourSpread = false) {
         const container = this.elements.selectedRunes;
         container.innerHTML = '';
-        
+
         // 如果是 4 張卡片佈局，添加特殊 class
         if (isFourSpread) {
             container.classList.add('selected-runes--four-spread');
         } else {
             container.classList.remove('selected-runes--four-spread');
         }
-        
+
         runes.forEach(rune => {
             const runeDiv = this._createSelectedRuneElement(rune, isFourSpread);
             container.appendChild(runeDiv);
@@ -240,19 +240,19 @@ class UIManager {
     _createSelectedRuneElement(rune, isFourSpread = false) {
         const runeDiv = document.createElement('div');
         runeDiv.className = 'result-rune';
-        
+
         // 如果是 4 張卡片佈局，添加位置 class
         if (isFourSpread && rune.position) {
             runeDiv.classList.add(`result-rune--position-${rune.position}`);
         }
-        
+
         // 位置意義對照
         const positionMeanings = window.POSITION_MEANINGS || { top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢' };
-        
-        const positionLabel = isFourSpread && rune.position 
+
+        const positionLabel = isFourSpread && rune.position
             ? positionMeanings[rune.position] || rune.position
             : rune.position || '';
-        
+
         // ── 分層疊圖卡片結構 ──
         const assets = window.runeStoneAssets;
         const runeId = (rune.name || '').toLowerCase();
@@ -385,12 +385,11 @@ class UIManager {
         this._clearRateLimitCountdown();
         this.hideLoading();
         const kofiBtn = kofiUrl
-            ? `<a class="rate-limit__kofi" href="${kofiUrl}" target="_blank" rel="noopener noreferrer">☕ 支持免費服務</a>`
+            ? `<a class="rate-limit__kofi" href="${kofiUrl}" target="_blank" rel="noopener noreferrer">支持免費服務</a>`
             : '';
         this.elements.interpretationContent.innerHTML = `
             <section class="rate-limit" aria-labelledby="rateLimitTitle">
                 <div class="rate-limit__heading">
-                    <div class="rate-limit__icon" aria-hidden="true">ᚠ</div>
                     <h3 class="rate-limit__title" id="rateLimitTitle">今日 AI 解讀額度已用完</h3>
                 </div>
                 <p class="rate-limit__usage">
@@ -423,12 +422,55 @@ class UIManager {
     }
 
     /**
+     * 在解讀內容內嵌入鎖定區塊（顯示静態解讀 + 2 個鎖定標題 + 個别鎖定 div）
+     * @param {string}   staticHtml          第 1~3 段符文固有含義 HTML
+     * @param {string[]} lockedTitles        要鎖的標題陣列， e.g. ['總體建議', '建議與行動']
+     * @param {string}   kofiUrl
+     * @param {()=>string} getResetCountdown
+     */
+    showInlineRateLimit(staticHtml, lockedTitles, kofiUrl, getResetCountdown) {
+        this._clearRateLimitCountdown();
+        this.hideLoading();
+
+        const kofiBtn = kofiUrl
+            ? `<a class="interp-locked__kofi" href="${kofiUrl}" target="_blank" rel="noopener noreferrer">☕ 支持免費服務</a>`
+            : '';
+
+        const lockedBlock = (title) => `
+            <div class="interp-locked-section">
+                <p class="interp-locked-section__title"><strong>${title}</strong></p>
+                <div class="interp-locked">
+                    <span class="interp-locked__icon">🔒</span>
+                    <span class="interp-locked__text">AI 解讀今日已達上限，將於 <time class="interp-locked__countdown" data-rate-limit-countdown></time> 後重置</span>
+                    ${kofiBtn}
+                </div>
+            </div>`;
+
+        this.elements.interpretationContent.innerHTML =
+            staticHtml + lockedTitles.map(lockedBlock).join('');
+
+        // 啟動兩個鎖定區塊的倒數同步更新
+        const countdowns = this.elements.interpretationContent.querySelectorAll('[data-rate-limit-countdown]');
+        if (!countdowns.length || typeof getResetCountdown !== 'function') return;
+
+        const update = () => {
+            const text = getResetCountdown();
+            countdowns.forEach(el => {
+                if (!el.isConnected) { this._clearRateLimitCountdown(); return; }
+                el.textContent = text;
+            });
+        };
+        update();
+        this._rateLimitCountdownTimer = setInterval(update, 1000);
+    }
+
+    /**
      * 打字機效果顯示文字
      */
     async typeWriter(element, html, speed = 10) {
         // 簡化版本：直接顯示
         element.innerHTML = html;
-        
+
         // 如果需要真正的打字機效果，可以實現逐字顯示
         // 這裡為了用戶體驗，直接顯示完整內容
     }
@@ -441,9 +483,9 @@ class UIManager {
         toast.className = 'toast';
         toast.textContent = message;
         document.body.appendChild(toast);
-        
+
         setTimeout(() => toast.classList.add('show'), 100);
-        
+
         setTimeout(() => {
             toast.classList.remove('show');
             setTimeout(() => toast.remove(), 300);

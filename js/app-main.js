@@ -889,16 +889,26 @@ class RuneDivinationApp {
         try {
             // ── 每日免費次數：前三次允許，第 4 次起鎖定（設定見 js/config/app-config.js）
             if (this.rateLimiter.isExceeded()) {
-                this.ui.showRateLimit(
-                    this.rateLimiter.getStatus(),
+                // 生成靜態符文解讀（過去/當下/未來）
+                let staticInterp = '';
+                try {
+                    staticInterp = this.interpreter.getStaticInterpretation(this.currentSession);
+                } catch (e) { /* 失敗則留空 */ }
+
+                // 決定要鎖的標題（四石陣有總體建議）
+                const lockedTitles = this.currentSession.type === 'four-runes'
+                    ? ['總體建議', '建議與行動']
+                    : ['建議與行動'];
+
+                this.ui.showInlineRateLimit(
+                    staticInterp,
+                    lockedTitles,
                     this.kofiUrl,
                     () => this.rateLimiter.getResetCountdown()
                 );
-                // 生成靜態符文解讀（固有含義，不需 AI）存入歷史紀錄
-                try {
-                    const staticInterp = this.interpreter.getStaticInterpretation(this.currentSession);
-                    this.currentSession.setInterpretation(staticInterp);
-                } catch (e) { /* 靜態解讀失敗就留空 */ }
+
+                // 存入歷史（只存靜態解讀部分）
+                this.currentSession.setInterpretation(staticInterp);
                 const rateData = { ...this.currentSession.toJSON(), isStaticInterp: true };
                 this.cache.save(rateData);
                 sessionStorage.setItem('rune_last_result', JSON.stringify(rateData));
