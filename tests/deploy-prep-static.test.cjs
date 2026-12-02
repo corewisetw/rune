@@ -17,7 +17,7 @@ function localFileForPath(urlPath) {
 test('production SEO URLs stay under /rune while local icon paths remain base-relative', () => {
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     const baseHref = html.match(/<base href="([^"]+)"\s*>/)?.[1];
-    assert.ok(['/', '/rune/'].includes(baseHref), `Unexpected base href: ${baseHref}`);
+    assert.equal(baseHref, './', `Expected relative base href for root and /rune deployments, got: ${baseHref}`);
     assert.match(html, new RegExp(`<link rel="canonical"\\s+href="${siteUrl.replaceAll('.', '\\.')}/">`));
     assert.match(html, new RegExp(`property="og:url"\\s+content="${siteUrl.replaceAll('.', '\\.')}/"`));
     assert.match(html, new RegExp(`property="og:image"\\s+content="${siteUrl.replaceAll('.', '\\.')}/assets/icons/og-image\\.png"`));
