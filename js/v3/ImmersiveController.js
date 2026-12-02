@@ -160,8 +160,8 @@ class ImmersiveController {
 
     this._stoneFx = new FallingStoneCanvas({
       canvas: this.$stoneCvs,
-      onSelect: (idx, imgSrc, pickX, pickY) =>
-        this._onStoneSelected(idx, imgSrc, pickX, pickY),
+      onSelect: (idx, imgSrc, pickX, pickY, isUpright) =>
+        this._onStoneSelected(idx, imgSrc, pickX, pickY, isUpright),
     });
     this._stoneFx.start();
 
