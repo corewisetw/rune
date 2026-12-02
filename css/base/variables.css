@@ -1,206 +1,178 @@
 /**
  * CSS 變數定義
- * 所有顏色、尺寸、動畫時間等變數的集中管理
+ *
+ * ★ 維護說明：
+ *   顏色只有 3 個原始色（gold / bg / warning），其餘全是衍生或別名。
+ *   要改金色 → 只改 --color-gold 與下方 gold-xx rgba 的 212,175,55 數值即可。
+ *   要改背景 → 只改 --color-bg。
  */
 
 :root {
-    /* ==================== 配色系統 ==================== */
-    
-    /* 深色主題 - 背景色 */
-    --color-bg-primary: #0a0a0a;
-    --color-bg-secondary: #1a1a1a;
-    --color-bg-tertiary: #1e1e1e;
-    --color-bg-hover: #2a2a2a;
-    --color-bg-elevated: #2e2e2e;
-    
-    /* 深色主題 - 文字色 */
-    --color-text-primary: #ffffff;
-    --color-text-secondary: #b0b0b0;
-    --color-text-tertiary: #808080;
-    --color-text-disabled: #666666;
-    
-    /* 強調色 - 金色系 */
-    --color-accent-primary: #d4af37;
-    --color-accent-secondary: #f4d03f;
-    --color-accent-dark: #b8941f;
-    --color-accent-light: #ffd700;
-    
-    /* 狀態色 */
-    --color-success: #7ed321;
-    --color-warning: #f5a623;
-    --color-error: #d0021b;
-    --color-info: #4a90e2;
-    
-    /* 邊框色 */
-    --color-border-light: #333333;
-    --color-border-medium: #444444;
-    --color-border-dark: #555555;
-    
-    /* 透明度變數 */
-    --color-overlay: rgba(0, 0, 0, 0.8);
-    --color-overlay-light: rgba(0, 0, 0, 0.6);
-    --color-glow-gold: rgba(212, 175, 55, 0.3);
 
-    /* ==================== 語意 Token 層 ==================== */
+    /* ══════════════════════════════════════════════════════
+       【主色】3 個原始色，所有顏色實際只來自這裡
+       ══════════════════════════════════════════════════════ */
 
-    /* ── 毛玻璃 Modal ── */
-    --glass-bg:          rgba(28, 25, 55, 0.78);   /* 深紫藍玻璃（比頁面底色明顯亮）*/
-    --glass-bg-deep:     rgba(12, 10, 30, 0.90);   /* 更深（全屏 modal）*/
-    --glass-blur:        blur(20px) saturate(1.5);
-    --glass-border:      rgba(212, 175, 55, 0.28); /* 金邊 normal，灰階下仍可辨 */
-    --glass-border-mid:  rgba(212, 175, 55, 0.32); /* 金邊 hover */
+    --color-gold:    #d4af37;   /* 金（全站唯一金色來源） */
+    --color-bg:      #0a0a18;   /* 底（頁面背景）         */
+    --color-warning: #f5a623;   /* 警示橘（唯一語意色）   */
 
-    /* ── 金色互動公式（全站統一 hover 規則）── */
-    --gold-bg-rest:      rgba(212, 175, 55, 0.08);
-    --gold-bg-hover:     rgba(212, 175, 55, 0.18);
-    --gold-bg-active:    rgba(212, 175, 55, 0.28);
-    --gold-border-rest:  rgba(212, 175, 55, 0.25);
-    --gold-border-hover: rgba(212, 175, 55, 0.55);
-    --gold-text-rest:    #d4af37;
+    /* ── 金色透明度梯度（全從 --color-gold 衍生）──
+       hover 公式：bg: 08→18  border: 25→55  text: gold→#f0d060
+       ──────────────────────────────────────────────── */
+    --gold-08:  rgba(212, 175, 55, 0.08); /* 極淡 — bg rest     */
+    --gold-18:  rgba(212, 175, 55, 0.18); /* 淡   — bg hover    */
+    --gold-25:  rgba(212, 175, 55, 0.25); /* 中   — border/glass */
+    --gold-55:  rgba(212, 175, 55, 0.55); /* 強   — border hover */
+    --gold-glow:rgba(212, 175, 55, 0.30); /* 光暈 — shadow/glow  */
+
+    /* ── 玻璃面板 ── */
+    --glass-bg:   rgba(28, 25, 55, 0.78); /* 深紫藍，比頁面底色明顯亮 */
+    --glass-blur: blur(20px) saturate(1.5);
+    /* glass border → 直接用 var(--gold-25) */
+
+    /* ── 文字層次（3 層）── */
+    --text-primary:   #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.60);
+    --text-muted:     rgba(255, 255, 255, 0.38);
+
+    /* ══════════════════════════════════════════════════════
+       【別名】讓舊組件 CSS 不用全改，全部指向上方主色衍生
+       ══════════════════════════════════════════════════════ */
+
+    /* 金色別名 */
+    --color-accent-primary:   var(--color-gold);
+    --color-accent-secondary: var(--color-gold);
+    --color-accent-light:     var(--color-gold);
+    --color-accent-dark:      var(--color-gold);
+    --color-glow-gold:        var(--gold-glow);
+    --color-border-accent:    var(--gold-25);
+    --shadow-glow-gold:       0 0 20px var(--gold-glow);
+    --shadow-glow-gold-lg:    0 0 30px var(--gold-glow);
+
+    /* gold token 別名（新 → 舊相容）*/
+    --gold-text-rest:    var(--color-gold);
     --gold-text-hover:   #f0d060;
+    --gold-bg-rest:      var(--gold-08);
+    --gold-bg-hover:     var(--gold-18);
+    --gold-bg-active:    var(--gold-25);
+    --gold-border-rest:  var(--gold-25);
+    --gold-border-hover: var(--gold-55);
+    --glass-border:      var(--gold-25);
+    --glass-border-mid:  var(--gold-55);
+    --glass-bg-deep:     rgba(10, 8, 25, 0.92);
 
-    /* ── Warning badge ── */
-    --warning-bg:        rgba(245, 166, 35, 0.10);
-    --warning-border:    rgba(245, 166, 35, 0.30);
+    /* 文字別名 */
+    --color-text-primary:   var(--text-primary);
+    --color-text-secondary: var(--text-secondary);
+    --color-text-tertiary:  var(--text-muted);
+    --color-text-disabled:  rgba(255, 255, 255, 0.25);
 
-    /* ── 頁面層次 Surface ── */
-    --surface-page:      #0a0a18;
-    --surface-card:      rgba(14, 14, 28, 0.90);
-    --surface-elevated:  rgba(22, 22, 42, 0.90);
-    --surface-hover:     rgba(30, 30, 55, 0.90);
+    /* 背景別名（白色 overlay，灰階安全）*/
+    --color-bg-primary:   var(--color-bg);
+    --color-bg-secondary: rgba(255, 255, 255, 0.05);
+    --color-bg-tertiary:  rgba(255, 255, 255, 0.07);
+    --color-bg-hover:     rgba(255, 255, 255, 0.10);
+    --color-bg-elevated:  rgba(255, 255, 255, 0.07);
 
-    /* ── 通用邊框 ── */
-    --border-subtle:     rgba(255, 255, 255, 0.07);
-    --border-gold:       rgba(212, 175, 55, 0.25);
-    
-    /* ==================== 間距系統 ==================== */
-    
-    --space-xs: 0.25rem;      /* 4px */
-    --space-sm: 0.5rem;       /* 8px */
-    --space-md: 1rem;         /* 16px */
-    --space-lg: 1.5rem;       /* 24px */
-    --space-xl: 2rem;         /* 32px */
-    --space-2xl: 3rem;        /* 48px */
-    --space-3xl: 4rem;        /* 64px */
-    
-    /* ==================== 字體系統 ==================== */
-    
-    /* 字體家族 */
-    --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', 
-                        'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+    /* 邊框別名（白色 overlay，灰階安全）*/
+    --color-border-light:  rgba(255, 255, 255, 0.12);
+    --color-border-medium: rgba(255, 255, 255, 0.20);
+    --color-border-dark:   rgba(255, 255, 255, 0.28);
+
+    /* 語意色（保留）*/
+    --color-success:       #7ed321;
+    --color-error:         #d0021b;
+    --color-info:          #4a90e2;
+    --color-overlay:       rgba(0, 0, 0, 0.80);
+    --color-overlay-light: rgba(0, 0, 0, 0.60);
+
+    /* warning 衍生 */
+    --warning-bg:     rgba(245, 166, 35, 0.10);
+    --warning-border: rgba(245, 166, 35, 0.30);
+
+    /* surface 別名 */
+    --surface-page:     var(--color-bg);
+    --surface-card:     rgba(255, 255, 255, 0.05);
+    --surface-elevated: rgba(255, 255, 255, 0.07);
+    --surface-hover:    rgba(255, 255, 255, 0.10);
+    --border-subtle:    rgba(255, 255, 255, 0.07);
+    --border-gold:      var(--gold-25);
+
+    /* ══════════════════════════════════════════════════════
+       間距 / 字體 / 圓角 / 陰影 / 動畫 / Z-index / 容器
+       ══════════════════════════════════════════════════════ */
+
+    --space-xs:  0.25rem;
+    --space-sm:  0.5rem;
+    --space-md:  1rem;
+    --space-lg:  1.5rem;
+    --space-xl:  2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 4rem;
+
+    --font-family-base:    -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                           'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
     --font-family-heading: var(--font-family-base);
-    
-    /* 字體大小 */
-    --font-size-xs: 0.75rem;    /* 12px */
-    --font-size-sm: 0.875rem;   /* 14px */
-    --font-size-base: 1rem;     /* 16px */
-    --font-size-lg: 1.125rem;   /* 18px */
-    --font-size-xl: 1.25rem;    /* 20px */
-    --font-size-2xl: 1.5rem;    /* 24px */
-    --font-size-3xl: 2rem;      /* 32px */
-    --font-size-4xl: 2.5rem;    /* 40px */
-    --font-size-5xl: 3rem;      /* 48px */
-    
-    /* 字體粗細 */
-    --font-weight-normal: 400;
-    --font-weight-medium: 500;
+
+    --font-size-xs:   0.75rem;
+    --font-size-sm:   0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg:   1.125rem;
+    --font-size-xl:   1.25rem;
+    --font-size-2xl:  1.5rem;
+    --font-size-3xl:  2rem;
+    --font-size-4xl:  2.5rem;
+    --font-size-5xl:  3rem;
+
+    --font-weight-normal:   400;
+    --font-weight-medium:   500;
     --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-    
-    /* 行高 */
-    --line-height-tight: 1.25;
-    --line-height-normal: 1.6;
+    --font-weight-bold:     700;
+
+    --line-height-tight:   1.25;
+    --line-height-normal:  1.6;
     --line-height-relaxed: 1.8;
-    
-    /* ==================== 圓角系統 ==================== */
-    
-    --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 16px;
-    --radius-2xl: 20px;
+
+    --radius-sm:   4px;
+    --radius-md:   8px;
+    --radius-lg:   12px;
+    --radius-xl:   16px;
+    --radius-2xl:  20px;
     --radius-full: 9999px;
-    
-    /* ==================== 陰影系統 ==================== */
-    
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+    --shadow-sm: 0 2px 8px  rgba(0, 0, 0, 0.3);
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
     --shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.6);
-    
-    /* 特殊陰影 */
-    --shadow-glow-gold: 0 0 20px var(--color-glow-gold);
-    --shadow-glow-gold-lg: 0 0 30px var(--color-glow-gold);
-    
-    /* ==================== 動畫系統 ==================== */
-    
-    /* 持續時間 */
-    --duration-fast: 0.15s;
+
+    --duration-fast:   0.15s;
     --duration-normal: 0.3s;
-    --duration-slow: 0.5s;
+    --duration-slow:   0.5s;
     --duration-slower: 0.8s;
-    
-    /* 緩動函數 */
-    --easing-linear: linear;
-    --easing-ease: ease;
-    --easing-ease-in: ease-in;
-    --easing-ease-out: ease-out;
+
+    --easing-linear:      linear;
+    --easing-ease:        ease;
+    --easing-ease-in:     ease-in;
+    --easing-ease-out:    ease-out;
     --easing-ease-in-out: ease-in-out;
-    
-    /* ==================== Z-index 層級 ==================== */
-    
-    --z-index-base: 1;
-    --z-index-dropdown: 100;
-    --z-index-sticky: 200;
-    --z-index-fixed: 300;
+
+    --z-index-base:           1;
+    --z-index-dropdown:       100;
+    --z-index-sticky:         200;
+    --z-index-fixed:          300;
     --z-index-modal-backdrop: 400;
-    --z-index-modal: 500;
-    --z-index-popover: 600;
-    --z-index-tooltip: 700;
-    
-    /* ==================== 斷點（供 JS 使用）==================== */
-    
+    --z-index-modal:          500;
+    --z-index-popover:        600;
+    --z-index-tooltip:        700;
+
     --breakpoint-sm: 480px;
     --breakpoint-md: 768px;
     --breakpoint-lg: 1024px;
     --breakpoint-xl: 1280px;
-    
-    /* ==================== 容器寬度 ==================== */
-    
+
     --container-sm: 640px;
     --container-md: 768px;
     --container-lg: 1024px;
     --container-xl: 1200px;
-}
-
-/* ==================== 淺色主題變數覆蓋 ==================== */
-
-body.light-theme {
-    /* 背景色 */
-    --color-bg-primary: #f5f5f5;
-    --color-bg-secondary: #ffffff;
-    --color-bg-tertiary: #fafafa;
-    --color-bg-hover: #e8e8e8;
-    --color-bg-elevated: #ffffff;
-    
-    /* 文字色 */
-    --color-text-primary: #1a1a1a;
-    --color-text-secondary: #4a4a4a;
-    --color-text-tertiary: #808080;
-    --color-text-disabled: #cccccc;
-    
-    /* 邊框色 */
-    --color-border-light: #e0e0e0;
-    --color-border-medium: #d0d0d0;
-    --color-border-dark: #c0c0c0;
-    
-    /* 陰影（淺色主題下調整透明度）*/
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
-    --shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.2);
-    
-    /* 透明度 */
-    --color-overlay: rgba(0, 0, 0, 0.5);
-    --color-overlay-light: rgba(0, 0, 0, 0.3);
 }
