@@ -122,15 +122,15 @@
 /* ==================== AI 解讀區塊 ==================== */
 
 .interpretation {
-    background: rgba(8, 10, 24, 0.78); /* 深藏青玻璃，融入星空背景 */
+    background: rgba(22, 28, 58, 0.88); /* 深靛藍，浮於黑色背景之上 */
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--gold-25);  /* 淡金邊框，呼應卡片金飾 */
+    border: 1px solid var(--gold-55);  /* 金邊加強，讓面板邊界清晰 */
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin: var(--space-xl) 0;
     min-height: 160px;
-    box-shadow: 0 4px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212,175,55,0.08);
+    box-shadow: 0 4px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(212,175,55,0.12);
 }
 
 /* Mobile/Tablet: AI 區塊有最大高度，內容可滾動 */

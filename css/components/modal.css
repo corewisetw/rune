@@ -347,7 +347,9 @@
 }
 #historyModal .modal__body {
     margin-bottom: var(--space-xs);
-    max-height: 68vh; /* 覆寫預設 55vh，讓詳情頁內容可完整顯示 */
+    max-height: 68vh;   /* 覆寫預設 55vh，讓詳情頁內容可完整顯示 */
+    overflow-y: auto;   /* 明確聲明，詳情長內容可滾動 */
+    -webkit-overflow-scrolling: touch;
 }================ 響應式 ==================== */
 
 @media (max-width: 768px) {

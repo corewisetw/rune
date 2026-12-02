@@ -317,14 +317,25 @@
 
 @media (max-width: 768px) {
     .history__item {
-        gap: var(--space-md);
+        gap: var(--space-sm);
         padding: var(--space-sm) var(--space-md);
     }
 
+    /* badge + 時間垂直排，避免手機寬度不足被截斷 */
+    .history__meta {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 3px;
+    }
+
+    .history__time {
+        font-size: 10px;
+    }
+
     .history-rune {
-        width: 32px;
-        height: 32px;
-        font-size: 1.1rem;
+        width: 30px;
+        height: 30px;
+        font-size: 1rem;
     }
 
     .hd-runes--four {
@@ -337,6 +348,7 @@
     }
 
     .hd-interp {
-        max-height: 40vh;
+        /* max-height 移除：讓內容自然撐高，由 modal__body 負責 overflow-y scroll */
+        overflow-y: visible;
     }
 }

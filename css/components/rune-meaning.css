@@ -44,8 +44,8 @@
     display: block;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    letter-spacing: 1px;
-    color: rgba(212, 175, 55, 0.6);
+    letter-spacing: 1.5px;
+    color: rgba(240, 232, 214, 0.90);  /* 高對比暖白，牌序清楚易讀 */
     background: none;
     border-radius: 0;
     padding: 0;
@@ -83,10 +83,11 @@
     color: #abccf3;
 }
 
-/* 逆位：極低透明白底，傳達「蒙蔽/遮蔽」感 */
+/* 逆位：微提亮白底 + 描邊，清楚傳達狀態 */
 .rune-meaning__orient--reversed {
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: rgba(235, 215, 170, 0.92);  /* 柔和暖金，次於關鍵字金色標籤 */
 }
 
 .rune-meaning__keywords {
