@@ -131,16 +131,14 @@ class AIInterpreter {
 
     /**
      * 數學草稿 → 後端 AI 潤飾 → 350-480 字散文
-     * 失敗時直接回傳原始草稿（比靜態查表更有脈絡）
+     * 失敗或無後端時回傳 null，讓外層改走查表路徑
      */
     async getMathInterpretation(session) {
         const draft = this._buildMathDraft(session);
         if (!draft) return null;
 
-        // 若無後端，直接回傳結構化草稿（格式轉 HTML 段落）
-        if (this.useBackup) {
-            return this._mathDraftToHtml(draft);
-        }
+        // 無後端：草稿不直接顯示，回傳 null 讓外層走查表
+        if (this.useBackup) return null;
 
         // 有後端：送去 /api/math-interpret 潤飾
         try {
@@ -157,11 +155,9 @@ class AIInterpreter {
             const data = await res.json();
             if (data.success && data.interpretation) return data.interpretation;
         } catch (e) {
-            console.warn('[AIInterpreter] math-interpret API 失敗，改用原始草稿', e.message);
+            console.warn('[AIInterpreter] math-interpret 失敗，改走查表', e.message);
         }
-
-        // API 失敗 fallback：直接顯示結構化草稿
-        return this._mathDraftToHtml(draft);
+        return null; // 失敗 → null → 外層走查表
     }
 
     /**
@@ -190,29 +186,37 @@ class AIInterpreter {
     // ══════════════════════════════════════════════════════════
 
     /**
-     * 獲取解讀（優先 math 引擎，次選靜態查表，最後備用文字）
+     * 獲取解讀
+     *
+     * 無 API：直接走查表（rune-readings.json）
+     * 有 API：數學引擎+AI 潤飾 → 失敗 → 查表（rune-readings.json）
+     * 查表也失敗：最後備用（符文卡內建資料）
      */
     async interpret(session) {
         const lang = (typeof navigator !== 'undefined') ? navigator.language : 'zh-TW';
+
+        // 無後端：跳過數學引擎草稿，直接查表
+        if (this.useBackup) {
+            const tableResult = await this.getTableInterpretation(session);
+            if (tableResult) return tableResult;
+            return await this.getBackupInterpretation(session);
+        }
+
+        // 有後端：1.數學引擎+AI  2.一般 AI  3.失敗則走查表
         try {
-            // 1. 優先：數學通譯（僅当有後端 AI 潤飾時才起作用；無 API 時跳過此路徑，不顯示結構分析草稿）
-            if (session.type === 'four-runes' && !this.useBackup && typeof RuneMathEngine !== 'undefined') {
+            if (session.type === 'four-runes' && typeof RuneMathEngine !== 'undefined') {
                 const mathResult = await this.getMathInterpretation(session);
                 if (mathResult) return mathResult;
             }
-
-            // 2. 次選：靜態查表
-            const tableResult = await this.getTableInterpretation(session);
-            if (tableResult) return tableResult;
-
-            // 3. 有後端：呼叫 AI API
-            if (!this.useBackup) {
-                return await this.getAIInterpretation(session, lang);
-            }
+            const aiResult = await this.getAIInterpretation(session, lang);
+            if (aiResult) return aiResult;
         } catch (error) {
-            console.error('解讀失敗:', error);
+            console.warn('[AIInterpreter] API 失敗，改走 rune-readings.json 查表', error.message);
         }
-        // 3. 備用：內建靜態文字
+
+        // API 完全失敗 → 查表（與無後端路徑相同結果）
+        const tableResult = await this.getTableInterpretation(session);
+        if (tableResult) return tableResult;
         return await this.getBackupInterpretation(session);
     }
 
