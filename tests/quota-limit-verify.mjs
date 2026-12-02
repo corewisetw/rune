@@ -27,6 +27,8 @@ async (page) => {
       }));
 
       app.currentSession = session;
+      app.aiInterpretationAvailable = true;
+      app.aiInterpretationEnabled = true; // 本測試驗證啟用 AI 後的額度鎖定
       app.interpreter.interpret = async () => { aiCalls += 1; return 'should not be called'; };
       await app.showResult();
 

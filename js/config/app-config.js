@@ -1,6 +1,10 @@
-/* Shared browser/server configuration. Change dailyFreeInterpretations here. */
+/* Shared browser/server configuration. Use features.aiInterpretationEnabled as the global AI switch. */
 (function installRuneConfig(global) {
     const config = Object.freeze({
+        features: Object.freeze({
+            // Global AI switch: false disables all AI calls; true enables AI unless the user turns it off in the UI.
+            aiInterpretationEnabled: false,
+        }),
         usageLimits: Object.freeze({
             // Allows the first 3 readings; attempt 4 and later is locked until reset.
             dailyFreeInterpretations: 3,
