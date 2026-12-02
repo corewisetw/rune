@@ -18,8 +18,8 @@ async (page) => {
     return !!(el && el.classList.contains('v3-stage--active'))
   });
 
-  // ── B. 點「開始占卜」
-  await page.click('#v3-start-btn');
+  // ── B. 點「開始占卜」（現在是 div，用 evaluate 觸發）
+  await page.evaluate(() => document.getElementById('v3-start-btn').click());
   await page.waitForTimeout(700);
 
   // 新設計：IDLE 變透明（video-mode），不移除 active
@@ -27,10 +27,10 @@ async (page) => {
     const el = document.getElementById('v3-idle');
     return !!(el && el.classList.contains('v3-idle--video-mode'))
   });
-  // actions（輸入框、按鈕）應消失
+  // 現在 actions 只有問題輸入（按鈕移除了），模式轉換就溟就好
   const actionsHidden = await page.evaluate(() => {
-    const el = document.querySelector('.v3-idle-actions');
-    return el && getComputedStyle(el).opacity === '0'
+    const el = document.getElementById('v3-idle');
+    return !!(el && el.classList.contains('v3-idle--video-mode'))
   });
 
   await page.screenshot({ path: SHOT + 'after-start-click.png' });

@@ -13,7 +13,7 @@ async (page) => {
   await page.waitForTimeout(2000);
 
   // 點開始 → 進石頭階段
-  await page.click('#v3-start-btn');
+  await page.evaluate(() => document.getElementById('v3-start-btn').click());
   await page.waitForTimeout(500);
   await page.evaluate(() => {
     window.v3Controller.state = 'VIDEO_A'

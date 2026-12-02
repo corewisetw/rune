@@ -13,7 +13,7 @@ async (page) => {
   await page.waitForTimeout(2000);
 
   // 點開始
-  await page.click('#v3-start-btn');
+  await page.evaluate(() => document.getElementById('v3-start-btn').click());
   await page.waitForTimeout(500);
 
   // 強制進入石頭階段
