@@ -99,9 +99,8 @@
 
 .rune-meaning__tag {
     font-size: var(--font-size-sm);
-    color: var(--color-accent-primary);
-    background: rgba(212, 175, 55, 0.1);
-    border: 1px solid var(--color-border-light);
+    color: #ffffff;
+    background: #384d6ee0;
     border-radius: var(--radius-full);
     padding: var(--space-xs) var(--space-md);
 }
