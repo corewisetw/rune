@@ -83,6 +83,7 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `verify-rune-fromjson.mjs` | RuneCard.fromJSON 序列化/反序列化正確 | PORT |
 | `verify-manifest-fetch.mjs` | site.webmanifest 本機路徑可正確 fetch（防 404） | PORT |
 | `verify-github-pages-subpath.mjs` | 模擬 GitHub Pages `/rune/` 子路徑，檢查 CSS、JS、符石圖片與手機版溢位 | PORT |
+| `deploy-prep-browser-verify.mjs` | 模擬 `/rune/` 部署，驗證 LINE OG JPG URL、MIME/尺寸及 Rune 頁面 | PORT |
 | `rune-stone-assets-verify.mjs` | 新符石素材集、圖片映射、主畫面使用的圖片 | PORT |
 | `verify-aurora-bg.mjs` | AuroraNebulaCanvas 已載入並運作 | PORT |
 | `interpretation-guard.test.cjs` | 禁用詞、必備牌面關鍵詞、字數／句數／三段格式、重試與純演算法 fallback | `node --test` |
@@ -163,7 +164,6 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `sharp-verify.mjs` | 洗牌清晰度修復 | port 8005，路徑已過期 |
 | `anim-compare.mjs` | 動畫縮放 scale 修復前後對比 | port 8004，路徑已過期 |
 | `visual-verify.mjs` | UI 細節修復驗證（brand rename、色板） | port 8003，路徑已過期 |
-| `deploy-prep-browser-verify.mjs` | 部署前整備驗證 | port 8007，路徑可能過期 |
 | `favicon-bindrune-verify.mjs` | Favicon bindrune 圖示驗證 | port 舊，參考用 |
 | `generate-og-image.mjs` | OG Image 生成 | 工具腳本，非測試 |
 | `verify-after-move.mjs` | 檔案搬移後功能驗證 | 歷史用途 |

@@ -4,6 +4,12 @@ async (page) => {
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
 
   const failures = [];
+  await page.route(`${PORT}/rune/**`, async route => {
+    const target = new URL(route.request().url());
+    target.pathname = target.pathname.replace(/^\/rune(?=\/|$)/, '') || '/';
+    const response = await route.fetch({ url: target.href });
+    await route.fulfill({ response });
+  });
   page.on('pageerror', error => failures.push(`pageerror: ${error.name}: ${error.message} ${String(error.stack || '')}`));
   page.on('console', message => {
     if (message.type() === 'error') failures.push(`console: ${message.text()}`);
@@ -28,17 +34,27 @@ async (page) => {
     base: document.querySelector('base')?.href,
     canonical: document.querySelector('link[rel="canonical"]')?.href,
     favicon: document.querySelector('link[rel="icon"]')?.getAttribute('href'),
+    ogImage: document.querySelector('meta[property="og:image"]')?.content,
+    ogImageType: document.querySelector('meta[property="og:image:type"]')?.content,
+    ogImageWidth: document.querySelector('meta[property="og:image:width"]')?.content,
+    ogImageHeight: document.querySelector('meta[property="og:image:height"]')?.content,
     startVisible: !!document.querySelector('#startBtn') && getComputedStyle(document.querySelector('#startBtn')).display !== 'none',
   }));
 
   const assets = await page.evaluate(async paths => Promise.all(paths.map(async path => {
     const response = await fetch(path);
-    return { path, status: response.status };
+    return { path, status: response.status, contentType: response.headers.get('content-type') };
   })), [
     '/rune/assets/icons/transparent-symbol/bindrune-gold-512x512.png',
     '/rune/assets/icons/apple-touch-icon.png',
-    '/rune/assets/icons/og-image.png',
+    '/rune/assets/og-image/og-image-square-1200x1200.jpg',
   ]);
+  const ogImageDimensions = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = '/rune/assets/og-image/og-image-square-1200x1200.jpg';
+    await image.decode();
+    return { width: image.naturalWidth, height: image.naturalHeight };
+  });
 
   await page.goto(PORT + '/rune/runes/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.rune-card', { timeout: 5000 });
@@ -56,15 +72,22 @@ async (page) => {
   const pass = app.title.includes('盧恩符石占卜')
     && app.base === PORT + '/rune/'
     && app.canonical === 'https://corewise.me/rune/'
-    && app.favicon === 'assets/icons/transparent-symbol/bindrune-gold-512x512.png'
+    && app.favicon === 'favicon.ico'
+    && app.ogImage === 'https://corewise.me/rune/assets/og-image/og-image-square-1200x1200.jpg'
+    && app.ogImageType === 'image/jpeg'
+    && app.ogImageWidth === '1200'
+    && app.ogImageHeight === '1200'
     && app.startVisible
     && runeIndexFavicon === '/rune/assets/icons/transparent-symbol/bindrune-gold-512x512.png'
-    && firstRuneHref === '/rune/runes/fehu.html'
+    && firstRuneHref === './fehu.html'
     && rune.canonical === 'https://corewise.me/rune/runes/fehu.html'
     && rune.favicon === '/rune/assets/icons/transparent-symbol/bindrune-gold-512x512.png'
     && rune.homeHref === '/rune/'
     && assets.every(asset => asset.status === 200)
+    && assets.at(-1)?.contentType === 'image/jpeg'
+    && ogImageDimensions.width === 1200
+    && ogImageDimensions.height === 1200
     && failures.length === 0;
 
-  return { pass, app, assets, runeIndexFavicon, firstRuneHref, rune, failures };
+  return { pass, app, assets, ogImageDimensions, runeIndexFavicon, firstRuneHref, rune, failures };
 }

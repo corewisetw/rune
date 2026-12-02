@@ -55,6 +55,7 @@ function buildMetaHtml(m) {
     <meta property="og:title"            content="${m.og.title}">
     <meta property="og:description"      content="${m.og.description}">
     <meta property="og:image"            content="${m.og.image}">
+    <meta property="og:image:type"       content="${m.og.imageType}">
     <meta property="og:image:width"      content="${m.og.imageWidth}">
     <meta property="og:image:height"     content="${m.og.imageHeight}">
     <meta property="og:locale"           content="${m.og.locale}">

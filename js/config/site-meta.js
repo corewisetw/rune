@@ -40,9 +40,10 @@ const SITE_META = {
         siteName:        '盧恩符石占卜',
         title:           '盧恩符石占卜 | 免費 AI 解讀',
         description:     '結合古老北歐 Elder Futhark 智慧與 AI，為你的感情、事業、人生提供指引。',
-        image:           'https://corewise.me/rune/assets/icons/og-image.png',
+        image:           'https://corewise.me/rune/assets/og-image/og-image-square-1200x1200.jpg',
+        imageType:       'image/jpeg',
         imageWidth:      1200,
-        imageHeight:     630,
+        imageHeight:     1200,
         locale:          'zh_TW',
         localeAlternate: 'en_US',
     },
@@ -52,7 +53,7 @@ const SITE_META = {
         card:        'summary_large_image',
         title:       '盧恩符石占卜 | 免費 AI 解讀',
         description: '結合古老北歐 Elder Futhark 智慧與 AI，為你提供感情、事業、人生指引。',
-        image:       'https://corewise.me/rune/assets/icons/og-image.png',
+        image:       'https://corewise.me/rune/assets/og-image/og-image-square-1200x1200.jpg',
     },
 
     // ── PWA Manifest ────────────────────────────────────────────

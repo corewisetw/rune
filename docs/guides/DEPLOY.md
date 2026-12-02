@@ -26,7 +26,7 @@
 |---|---|---|
 | `transparent-symbol/bindrune-gold-512x512.png` | 512×512 px | 瀏覽器 favicon |
 | `apple-touch-icon.png` | **180×180 px** | iPhone 加入主畫面 |
-| `og-image.png` | **1200×630 px** | LINE / FB / Discord 分享預覽圖 |
+| `og-image-square-1200x1200.jpg` | **1200×1200 px，JPEG** | LINE / FB / Discord 分享預覽圖（`og:image`） |
 
 > `kofi-btn.png` 已在 `assets/icons/`，不需要重新提供。
 
@@ -187,7 +187,7 @@ A：確認 `_redirects` 檔案在根目錄且已部署。內容應為：
 A：確認 `assets/icons/transparent-symbol/bindrune-gold-512x512.png` 存在，且已 commit + push。
 
 **Q：分享 LINE 沒有預覽圖？**
-A：確認 `assets/icons/og-image.png`（1200×630px）已上傳，且 `og:image` URL 是 `https://` 的絕對路徑。
+A：確認 `assets/og-image/og-image-square-1200x1200.jpg`（1200×1200px，JPEG）已上傳，且 `og:image` 指向 `https://corewise.me/rune/assets/og-image/og-image-square-1200x1200.jpg`。LINE 可能快取舊預覽；部署後可用 LINE Page Poker 重新抓取。
 
 **Q：AI 解讀沒有回應？**
 A：目前 AI API 需要後端 proxy。若尚未架設後端，會自動切換到備用解讀，不影響基本功能。
