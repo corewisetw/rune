@@ -671,13 +671,25 @@ class RuneDivinationApp {
             }
             <div class="hd-interp">
                 ${(() => {
-                    // 標准化鎖定區塊（與結果頁相同結構，不需倒數）
+                    // 倒數計算（與結果頁 / _restoreLastResult 相同公式）
+                    const getCountdown = () => {
+                        const now = new Date(), tom = new Date(now);
+                        tom.setDate(tom.getDate() + 1); tom.setHours(0, 0, 0, 0);
+                        const s = Math.max(0, Math.ceil((tom - now) / 1000));
+                        return `${Math.floor(s / 3600)} 小時 ${Math.floor((s % 3600) / 60)} 分鐘 ${s % 60} 秒`;
+                    };
+                    const kofiBtn = this.kofiUrl
+                        ? `<a class="interp-locked__kofi" href="${this.kofiUrl}" target="_blank" rel="noopener noreferrer">☕ 支持免費服務</a>`
+                        : '';
+
+                    // 鎖定區塊（格式與結果頁完全相同）
                     const lockedBlock = (title) =>
                         `<div class="interp-locked-section">
                             <p class="interp-locked-section__title"><strong>${title}</strong></p>
                             <div class="interp-locked">
                                 <span class="interp-locked__icon">🔒</span>
-                                <span class="interp-locked__text">當日 AI 解讀額度已達上限</span>
+                                <span class="interp-locked__text">AI 解讀今日已達上限，將於 <time class="interp-locked__countdown" data-hd-countdown>${getCountdown()}</time> 後重置</span>
+                                ${kofiBtn}
                             </div>
                         </div>`;
 
@@ -718,10 +730,24 @@ class RuneDivinationApp {
             rightHint: this._formatTime(record.timestamp)
         });
 
-        // 啟用 AI 解讀按鈕（如果有的話）
+        // 啟用 AI 解讀按鈕
         const unlockBtn = document.getElementById('hdAiUnlockBtn');
         if (unlockBtn) {
             unlockBtn.addEventListener('click', () => this._unlockHistoryRecord(record));
+        }
+
+        // 啟動歷史詳情鎖定區塊的倒數
+        if (record.isStaticInterp || !record.interpretation) {
+            if (this._hdCountdownTimer) clearInterval(this._hdCountdownTimer);
+            this._hdCountdownTimer = setInterval(() => {
+                const els = document.querySelectorAll('[data-hd-countdown]');
+                if (!els.length) { clearInterval(this._hdCountdownTimer); this._hdCountdownTimer = null; return; }
+                const now = new Date(), tom = new Date(now);
+                tom.setDate(tom.getDate() + 1); tom.setHours(0, 0, 0, 0);
+                const s = Math.max(0, Math.ceil((tom - now) / 1000));
+                const txt = `${Math.floor(s / 3600)} 小時 ${Math.floor((s % 3600) / 60)} 分鐘 ${s % 60} 秒`;
+                els.forEach(el => { if (el.isConnected) el.textContent = txt; });
+            }, 1000);
         }
     }
 
