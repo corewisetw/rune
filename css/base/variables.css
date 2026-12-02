@@ -27,7 +27,7 @@
     --gold-glow:rgba(212, 175, 55, 0.30); /* 光暈 — shadow/glow  */
 
     /* ── 玻璃面板 ── */
-    --glass-bg:   rgba(28, 25, 55, 0.78); /* 深紫藍，比頁面底色明顯亮 */
+    --glass-bg:   rgba(255, 255, 255, 0.12); /* 灰白毛玻璃，清晰且不帶顏色 */
     --glass-blur: blur(20px) saturate(1.5);
     /* glass border → 直接用 var(--gold-25) */
 
