@@ -1426,7 +1426,18 @@ class RuneDivinationApp {
 // 當 DOM 載入完成後初始化應用
 let app;
 document.addEventListener('DOMContentLoaded', () => {
+    // ── V3 沉浸式控制器（若 HTML 中存在 #v3-shell）
+    if (document.getElementById('v3-shell') &&
+        typeof ImmersiveController !== 'undefined') {
+        window.v3Controller = new ImmersiveController();
+    }
+
     app = new RuneDivinationApp();
+
+    // ── 將 app 注入 v3 控制器
+    if (window.v3Controller) {
+        window.v3Controller.attachApp(app);
+    }
 
     // 僅本機開發環境暴露實例供回歸測試；正式網站不掛出內部狀態。
     if (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)) {

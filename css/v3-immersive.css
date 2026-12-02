@@ -1,0 +1,322 @@
+/* ════════════════════════════════════════════════════════════
+   V3 沉浸式體驗 — 完整樣式
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Shell 容器（固定全螢幕，蓋住所有現有 UI）── */
+#v3-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+  overflow: hidden;
+  transition: opacity 0.8s ease;
+}
+#v3-shell.v3-shell--dismissed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── 通用 Stage 切換 ── */
+.v3-stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.v3-stage--active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ══════════════════════════
+   Stage 1：IDLE_STANDBY
+   ══════════════════════════ */
+#v3-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 6vh, 56px);
+  background: #000;
+}
+
+/* 呼吸框容器（整體浮動） */
+.v3-breathing {
+  animation: v3-breathe 3.6s ease-in-out infinite;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+@keyframes v3-breathe {
+  0%, 100% { transform: translateY(-9px); }
+  50%       { transform: translateY(9px);  }
+}
+
+/* 矩形邊框 */
+.v3-breathing__frame {
+  width: clamp(220px, 48vw, 320px);
+  height: clamp(130px, 18vw, 190px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 四個角落菱形裝飾 */
+.v3-breathing__frame::before,
+.v3-breathing__frame::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(45deg);
+}
+.v3-breathing__frame::before { top: -3px;    left: -3px;  }
+.v3-breathing__frame::after  { bottom: -3px; right: -3px; }
+
+/* 文字 */
+.v3-breathing__text {
+  font-family: 'Noto Serif TC', 'Georgia', '宋體', serif;
+  font-size: clamp(14px, 3vw, 19px);
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.5em;
+  text-align: center;
+  margin: 0;
+  padding-right: 0.5em; /* 補充 letter-spacing 右邊空白 */
+  user-select: none;
+}
+
+/* 操作區塊 */
+.v3-idle-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: clamp(200px, 68vw, 320px);
+}
+
+/* 問題輸入框（底線風格） */
+.v3-question-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  padding: 8px 4px;
+  outline: none;
+  font-family: inherit;
+  letter-spacing: 0.08em;
+  text-align: center;
+  caret-color: rgba(255, 255, 255, 0.5);
+  box-sizing: border-box;
+  transition: border-color 0.25s;
+}
+.v3-question-input::placeholder { color: rgba(255, 255, 255, 0.25); }
+.v3-question-input:focus         { border-bottom-color: rgba(255, 255, 255, 0.4); }
+
+/* 開始按鈕 */
+.v3-start-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 11px 48px;
+  font-size: 14px;
+  letter-spacing: 0.35em;
+  font-family: 'Noto Serif TC', serif;
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.v3-start-btn:hover {
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+}
+.v3-start-btn:active  { transform: scale(0.97); }
+.v3-start-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ══════════════════════════
+   影片層（水滴 / 白光展開）
+   ══════════════════════════ */
+.v3-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.v3-video--on {
+  opacity: 1;
+}
+
+/* ══════════════════════════
+   Stage 2：STONE_SELECTION
+   ══════════════════════════ */
+#v3-stones {
+  background: #000;
+}
+
+/* 冥想背景圖 */
+.v3-bg-med {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2.5s ease;
+  z-index: 0;
+}
+.v3-bg-med--on {
+  opacity: 0.6;
+}
+
+/* Canvas 通用覆蓋 */
+.v3-cvs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.v3-cvs--star  {
+  pointer-events: none;
+  z-index: 1;
+}
+.v3-cvs--stone {
+  /* inherit 讓非 active 的 stage 可以封鎖子層指標事件 */
+  pointer-events: inherit;
+  cursor: default;
+  z-index: 2;
+}
+/* stage 活起時才允許 stone canvas 接收事件 */
+.v3-stage--active .v3-cvs--stone {
+  pointer-events: auto;
+}
+
+/* 提示文字 */
+.v3-hint {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.55);
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(13px, 2.8vw, 17px);
+  letter-spacing: 0.3em;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  white-space: nowrap;
+  z-index: 3;
+  padding-right: 0.3em;
+}
+.v3-hint--on { opacity: 1; }
+
+/* 計數 */
+.v3-counter {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  font-family: 'Noto Serif TC', serif;
+  z-index: 3;
+}
+.v3-counter--on { opacity: 1; }
+#v3-count { color: rgba(255, 220, 100, 0.65); font-size: 13px; }
+
+/* 底部位置槽 */
+.v3-slots {
+  position: absolute;
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: clamp(14px, 4vw, 36px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  z-index: 3;
+}
+.v3-slots--on { opacity: 1; }
+
+.v3-slot {
+  min-width: clamp(48px, 11vw, 70px);
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.2);
+  letter-spacing: 0.12em;
+  font-family: 'Noto Serif TC', serif;
+  transition: border-color 0.5s, color 0.5s, background 0.5s;
+}
+.v3-slot--filled {
+  border-color: rgba(255, 210, 70, 0.55);
+  color: rgba(255, 210, 70, 0.85);
+  background: rgba(255, 200, 50, 0.05);
+}
+
+/* ══════════════════════════
+   黑幕 Fade Overlay
+   ══════════════════════════ */
+.v3-fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 998;
+  transition: opacity 0.15s linear;  /* 預設快，透過 JS style 動態覆蓋 */
+}
+.v3-fade--on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ══════════════════════════
+   結果頁卡片：進場 stagger
+   （ImmersiveController 完成後加 class）
+   ══════════════════════════ */
+.v3-result-ready .result-rune {
+  opacity: 0;
+  animation: v3-card-rise 0.65s ease forwards;
+}
+.v3-result-ready .result-rune:nth-child(1) { animation-delay: 0.1s; }
+.v3-result-ready .result-rune:nth-child(2) { animation-delay: 0.35s; }
+.v3-result-ready .result-rune:nth-child(3) { animation-delay: 0.6s;  }
+.v3-result-ready .result-rune:nth-child(4) { animation-delay: 0.85s; }
+
+@keyframes v3-card-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* 解讀區進場 */
+.v3-result-ready .interpretation {
+  opacity: 0;
+  animation: v3-card-rise 0.65s ease 1s forwards;
+}
