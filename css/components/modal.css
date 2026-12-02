@@ -255,7 +255,11 @@
 #historyModal.modal--active.is-detail > .modal__nav          { display: flex; }
 
 @media (max-width: 768px) {
-    .modal__nav { font-size: 1.5rem; }
+    .modal__nav {
+        width: 44px;
+        height: 48px;
+        font-size: 1.3rem;
+    }
     .modal__nav--prev { left: 6px; }
     .modal__nav--next { right: 6px; }
 }
