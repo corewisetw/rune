@@ -9,22 +9,30 @@
     width: min(960px, 92vw);
 }
 
-/* 返回按鈕 */
+/* 返回按鈕 — pill 風格 */
 .drawer__back {
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
-    background: transparent;
-    border: none;
-    color: var(--color-accent-primary);
-    font-size: var(--font-size-base);
+    background: var(--gold-08);
+    border: 1px solid var(--gold-25);
+    border-radius: var(--radius-full);
+    color: var(--color-gold);
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family-base);
     cursor: pointer;
-    padding: var(--space-xs) 0;
-    margin-bottom: var(--space-md);
+    padding: 0.25rem var(--space-md);
+    margin-bottom: 0;
+    transition:
+        background var(--duration-fast) var(--easing-ease),
+        border-color var(--duration-fast) var(--easing-ease),
+        color var(--duration-fast) var(--easing-ease);
 }
 
 .drawer__back:hover {
-    color: var(--color-accent-secondary);
+    background: var(--gold-18);
+    border-color: var(--gold-55);
+    color: var(--gold-text-hover);
 }
 
 /* 詳情頂部工具列：返回 + 計數 */
