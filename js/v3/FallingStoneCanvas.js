@@ -156,9 +156,9 @@ class FallingStoneCanvas {
 
     return {
       x:    drawW / 2 + Math.random() * Math.max(0, W - drawW),
-      y:    randomY ? (Math.random() * H * 0.75) : -drawH,
-      vx:   (Math.random() - 0.5) * 0.6,
-      vy:   0.4 + Math.random() * 0.9,
+      y:    -drawH,  // 始終從畫面上方進入
+      vx:   (Math.random() - 0.5) * 0.4,
+      vy:   0.5 + Math.random() * 0.5,  // 速度 0.5~1 px/frame
       rot:  (Math.random() - 0.5) * 0.2,
       rotV: (Math.random() - 0.5) * 0.001,
       drawW, drawH,
@@ -174,21 +174,27 @@ class FallingStoneCanvas {
     };
   }
 
-  /* ── Spawner ── */
+  /* ── Spawner：全部從頂部落下 ── */
   _startSpawn() {
-    // 初始散佈一批
-    for (let i = 0; i < 8; i++) {
-      const s = this._makeStone(true);
-      if (s) this._stones.push(s);
+    // 初始批：索引越大 y 越高，陶錯進入模擬在飛效果
+    for (let i = 0; i < 7; i++) {
+      setTimeout(() => {
+        if (!this._active) return;
+        const s = this._makeStone(false);
+        if (!s) return;
+        s.y = -s.drawH - (i / 7) * this._H * 0.5;
+        this._stones.push(s);
+      }, i * 300);
     }
+    // 持續生成
     this._spawnId = setInterval(() => {
       if (!this._active) return;
       const alive = this._stones.filter(s => !s.dead).length;
-      if (alive < 14 && this._selected < 3) {
+      if (alive < 12 && this._selected < 3) {
         const s = this._makeStone(false);
         if (s) this._stones.push(s);
       }
-    }, 450);
+    }, 500);
   }
   _stopSpawn() { clearInterval(this._spawnId); this._spawnId = null; }
 

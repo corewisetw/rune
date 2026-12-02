@@ -432,8 +432,8 @@ const DIVINATION_TYPES = {
     'four-runes': {
         name: '四石陣占卜',
         runeCount: 4,
-        positions: ['總體建議', '過去影響', '當下狀況', '未來趋勢'],
-        positionKeys: ['overall', 'past', 'present', 'future'],
+        positions: ['過去', '現在', '未來', '整體'],
+        positionKeys: ['past', 'present', 'future', 'overall'],
         description: '透過四塊符石，綜觀總體建議與過去、現在、未來'
     }
 };
