@@ -46,7 +46,6 @@ class CacheService {
             // 儲存到 localStorage
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(cache));
             
-            console.log('✅ 占卜記錄已儲存:', record.id);
             return true;
             
         } catch (error) {
@@ -113,7 +112,6 @@ class CacheService {
             
             if (cache.length < originalLength) {
                 localStorage.setItem(this.STORAGE_KEY, JSON.stringify(cache));
-                console.log('✅ 記錄已刪除:', id);
                 return true;
             }
             
@@ -131,7 +129,6 @@ class CacheService {
     clear() {
         try {
             localStorage.removeItem(this.STORAGE_KEY);
-            console.log('✅ 快取已清空');
             return true;
         } catch (error) {
             console.error('❌ 清空快取失敗:', error);
@@ -155,7 +152,6 @@ class CacheService {
             if (cache.length < originalLength) {
                 localStorage.setItem(this.STORAGE_KEY, JSON.stringify(cache));
                 const cleaned = originalLength - cache.length;
-                console.log(`✅ 已清理 ${cleaned} 筆過期記錄`);
                 return cleaned;
             }
             
@@ -184,7 +180,6 @@ class CacheService {
             this.cleanup();
         }, this.AUTO_CLEANUP_INTERVAL);
         
-        console.log('✅ 自動清理已啟動（每 24 小時）');
     }
 
     /**
@@ -233,7 +228,6 @@ class CacheService {
             const data = JSON.parse(jsonStr);
             if (Array.isArray(data)) {
                 localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
-                console.log('✅ 快取已匯入');
                 return true;
             }
             return false;

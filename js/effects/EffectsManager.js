@@ -18,8 +18,6 @@ class EffectsManager {
             return;
         }
 
-        console.log('🎨 初始化視覺特效系統...');
-
         // 1. 初始化粒子系統
         this.initParticleSystem();
 
@@ -32,7 +30,6 @@ class EffectsManager {
         // 4. 標記為已初始化
         this.isInitialized = true;
 
-        console.log('✅ 特效系統初始化完成');
     }
 
     /**
@@ -54,8 +51,10 @@ class EffectsManager {
             duration: { min: 500, max: 900 }
         });
 
-        // 立即暴露到全域（在 attachTo 之前）
-        window.particleSystem = this.particleSystem;
+        // 本機開發時才暴露實例，正式網站不掛出內部狀態。
+        if (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)) {
+            window.particleSystem = this.particleSystem;
+        }
 
         // 附加到按鈕
         this.particleSystem.attachTo('.btn', 20);
@@ -66,8 +65,6 @@ class EffectsManager {
         this.particleSystem.attachTo('.rune-card', 30);
         this.particleSystem.attachTo('.type-card', 30);
 
-        console.log('✨ 粒子系統已啟動');
-        console.log('   - window.particleSystem:', typeof window.particleSystem);
     }
 
     /**
@@ -98,7 +95,6 @@ class EffectsManager {
             this.twinkleStars.push(star);
         }
 
-        console.log(`✨ 創建了 ${count} 顆閃爍星星`);
     }
 
     /**
@@ -113,7 +109,6 @@ class EffectsManager {
             }
         });
 
-        console.log('🌊 漣漪效果已啟用');
     }
 
     /**
@@ -163,7 +158,6 @@ class EffectsManager {
         this.particleSystem = null;
 
         this.isInitialized = false;
-        console.log('🧹 特效系統已清理');
     }
 
     /**
