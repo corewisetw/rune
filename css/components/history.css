@@ -249,52 +249,6 @@
     text-align: center;
 }
 
-/* 靜態解讀提示列（詳情頁頂部） */
-.hd-static-notice {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary);
-    text-align: center;
-    padding: var(--space-xs) 0 var(--space-sm);
-    letter-spacing: 0.04em;
-}
-
-/* 解讀鎖定提示（無 AI 解讀時顯示） */
-.hd-no-ai {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-md);
-    padding: var(--space-md) var(--space-lg);
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-md);
-}
-
-.hd-no-ai__icon {
-    font-size: 1.5rem;
-    line-height: 1;
-    flex-shrink: 0;
-    margin-top: 2px;
-}
-
-.hd-no-ai__body {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.hd-no-ai__title {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-warning);
-    letter-spacing: 0.03em;
-}
-
-.hd-no-ai__hint {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    line-height: 1.5;
-}
-
 /* 解讀區塊 */
 .hd-interp {
     background: #1e1e1ecc;

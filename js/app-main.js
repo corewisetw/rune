@@ -617,18 +617,33 @@ class RuneDivinationApp {
                 : `<div class="hd-empty">（此筆為舊紀錄，無牌陣資料）</div>`
             }
             <div class="hd-interp">
-                ${record.interpretation
-                    ? `${record.isStaticInterp
-                        ? `<div class="hd-static-notice">🔒 AI 未解讀</div>`
-                        : ''}
-                       <div class="interpretation__content">${record.interpretation}</div>`
-                    : `<div class="hd-no-ai">
-                        <span class="hd-no-ai__icon">🔒</span>
-                        <div class="hd-no-ai__body">
-                            <strong class="hd-no-ai__title">AI 未解讀</strong>
-                            <span class="hd-no-ai__hint">占卜當日免費次數已達上限，本次未進行 AI 解讀</span>
-                        </div>
-                       </div>`
+                ${(() => {
+                    // 標准化鎖定區塊（與結果頁相同結構，不需倒數）
+                    const lockedBlock = (title) =>
+                        `<div class="interp-locked-section">
+                            <p class="interp-locked-section__title"><strong>${title}</strong></p>
+                            <div class="interp-locked">
+                                <span class="interp-locked__icon">🔒</span>
+                                <span class="interp-locked__text">當日 AI 解讀額度已達上限</span>
+                            </div>
+                        </div>`;
+
+                    if (record.interpretation) {
+                        // 有靜態解讀：顯示內容 + 鎖定標題
+                        const locked = record.isStaticInterp
+                            ? (record.type === 'four-runes'
+                                ? lockedBlock('總體建議') + lockedBlock('建議與行動')
+                                : lockedBlock('建議與行動'))
+                            : '';
+                        return `<div class="interpretation__content">${record.interpretation}</div>${locked}`;
+                    } else {
+                        // 舊版空白紀錄：用同樣的鎖定樣式
+                        return `<div class="interp-locked">
+                            <span class="interp-locked__icon">🔒</span>
+                            <span class="interp-locked__text">AI 解讀未提供（當日額度已達上限）</span>
+                        </div>`;
+                    }
+                })()
                 }
             </div>
         `;
