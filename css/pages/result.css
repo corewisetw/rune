@@ -102,7 +102,7 @@
 }
 
 .result-rune__meaning {
-    color: var(--color-text-primary);  /* 枔金色，較位置標簽稍淡 */
+    color: ##e4e3e3de;  /* 灰白色 */
     font-size: var(--font-size-base); /* sm 升到 base */
     font-weight: var(--font-weight-medium);
     max-width: 160px;
