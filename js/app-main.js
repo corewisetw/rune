@@ -142,9 +142,45 @@ class RuneDivinationApp {
             this.ui.showResultPage(this.currentSession);
             this.bindResultRuneClicks();
             const content = document.getElementById('interpretationContent');
+
             if (content && this.currentSession.interpretation) {
-                content.innerHTML = this.currentSession.interpretation;
+                if (json.isStaticInterp) {
+                    // 恢復 rate-limited 結果：檢查 quota 是否仍超限
+                    const quotaKey  = window.RUNE_CONFIG?.usageLimits?.storageKey || 'rune_quota';
+                    const limit     = window.RUNE_CONFIG?.usageLimits?.dailyFreeInterpretations || 3;
+                    const quotaRaw  = localStorage.getItem(quotaKey);
+                    const quota     = quotaRaw ? JSON.parse(quotaRaw) : null;
+                    const today     = new Date().toLocaleDateString('sv-SE');
+                    const exceeded  = quota?.date === today && quota?.count >= limit;
+
+                    if (exceeded) {
+                        // 額度仍超限：重建 inline lock（直接計算倒數，不需要 AI 服務）
+                        const getCountdown = () => {
+                            const now = new Date();
+                            const tom = new Date(now);
+                            tom.setDate(tom.getDate() + 1);
+                            tom.setHours(0, 0, 0, 0);
+                            const s = Math.max(0, Math.ceil((tom - now) / 1000));
+                            return `${Math.floor(s / 3600)} 小時 ${Math.floor((s % 3600) / 60)} 分鐘 ${s % 60} 秒`;
+                        };
+                        const lockedTitles = json.type === 'four-runes'
+                            ? ['總體建議', '建議與行動']
+                            : ['建議與行動'];
+                        this.ui.showInlineRateLimit(
+                            this.currentSession.interpretation,
+                            lockedTitles,
+                            this.kofiUrl,
+                            getCountdown
+                        );
+                    } else {
+                        // 額度已重置（隔天），只顯示靜態解讀
+                        content.innerHTML = this.currentSession.interpretation;
+                    }
+                } else {
+                    content.innerHTML = this.currentSession.interpretation;
+                }
             }
+
             this.ui.hideLoading();
             // 恢復後直接渲染符石正面（使用者已看過翻牌，不重跑）
             this._renderResultCanvasesDirectly();

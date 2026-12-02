@@ -189,9 +189,13 @@ async (page) => {
       hasStatic: !html.includes('稼候片刻') && (el?.innerText?.length || 0) > 30
     };
   });
-  results.push({ test: 'D2 重整後顯示靜態解讀（非 rate-limit UI）',
-    pass: d2Interp.hasStatic && !d2Interp.hasRateLimit,
-    detail: `len=${d2Interp.len} rateLimit=${d2Interp.hasRateLimit}` });
+  // D2：重整後應顯示靜定區塊（interp-locked）而非第一版整頁 rate-limit UI
+  const hasInlineLock = await page.evaluate(() =>
+    document.querySelectorAll('.interp-locked').length >= 2
+  );
+  results.push({ test: 'D2 重整後 interp-locked 區塊保留',
+    pass: hasInlineLock,
+    detail: `len=${d2Interp.len} hasInlineLock=${hasInlineLock}` });
   results.push({ test: 'D3 重整後解讀內容 >30 字',
     pass: d2Interp.len > 30, detail: `len=${d2Interp.len}` });
 
