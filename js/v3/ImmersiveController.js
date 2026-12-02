@@ -509,8 +509,14 @@ class ImmersiveController {
     // 恢復呼吸框
     this.$idle.querySelector('.v3-breathing')?.classList.remove('v3-breathing--gone');
 
-    try { this.$vidW.pause(); this.$vidW.currentTime = 0; } catch (_) {}
+    // 完整重置影片狀態：load() 確保第二次 play() 能正常啟動
+    try {
+      this.$vidW.pause();
+      this.$vidW.currentTime = 0;
+      this.$vidW.load(); // 重置媒體狀態機，避免二次 play() 失敗
+    } catch (_) {}
     this.$vidW.classList.remove('v3-video--on');
+    clearTimeout(this._videoTextTimer);  // 清掉舊的文字 timer
 
     this.$stones.classList.remove('v3-stage--active');
     this.$bgMed.classList.remove('v3-bg-med--on');
@@ -532,10 +538,16 @@ class ImmersiveController {
     const $vtR = document.getElementById('v3-video-text');
     if ($vtR) { $vtR.classList.remove('v3-video-text--on'); $vtR.style.transition = ''; }
 
-    this.$shell.style.display = '';
-    this.$shell.style.transition = '';
-    this.$shell.style.opacity = '';
+    // shell 立即顯示（不走 0.9s fade transition，避免使用者在半透明狀態下操作）
+    this.$shell.style.transition = 'none';
+    this.$shell.style.opacity    = '1';
+    this.$shell.style.display    = '';
     this.$shell.style.pointerEvents = '';
+    // 下一幀後恢復 CSS transition，讓下一次 _goToResult() 的淡出動畫正常
+    requestAnimationFrame(() => { this.$shell.style.transition = ''; });
+
+    // 清除 v3-result-ready（第二次占卜結果頁卡片進場動畫再觸發）
+    document.getElementById('resultPage')?.classList.remove('v3-result-ready');
 
     // 恢復 IDLE 狀態
     this.$idle.classList.remove('v3-idle--video-mode');
@@ -544,8 +556,11 @@ class ImmersiveController {
     this.$idle.classList.add('v3-stage--active');
 
     if (this._app) {
-      this._app._isShuffling    = false;
-      this._app._isInterpreting = false;
+      this._app._isShuffling           = false;
+      this._app._isInterpreting        = false;
+      this._app._aiInterpretationRunId += 1;         // 讓舊 AI 任務失效
+      this._app._aiInterpretationAbortController?.abort();
+      this._app._aiInterpretationAbortController = null;
       this._app.ui?.showPage('homepage');
     }
 

@@ -1148,6 +1148,11 @@ class RuneDivinationApp {
 
         if (!this.aiInterpretationEnabled) {
             this._showStaticRuneMeanings(session);
+            // AI 關閉時也要存入歷史（只有 AI 路徑會跟存）
+            try {
+                this.cache.save(session.toJSON());
+                sessionStorage.setItem('rune_last_result', JSON.stringify(session.toJSON()));
+            } catch (e) { console.warn('[history] 儲存失敗', e); }
             return;
         }
         if (session.interpretation && !session.isStaticInterp) {
