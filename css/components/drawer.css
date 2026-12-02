@@ -9,19 +9,19 @@
     width: min(960px, 92vw);
 }
 
-/* 返回按鈕 — pill 風格 */
+/* 返回按鈕 — ghost button：靜態純文字，hover 才浮現底色，不與 tag 混淡 */
 .drawer__back {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xs);
-    background: var(--gold-08);
-    border: 1px solid var(--gold-25);
-    border-radius: var(--radius-full);
+    gap: 4px;
+    background: transparent;
+    border: 1px solid transparent;      /* 占位避免 hover 時排版偏移 */
+    border-radius: var(--radius-md);    /* 方角圓＝ button，full pill ＝ tag */
     color: var(--color-gold);
     font-size: var(--font-size-sm);
     font-family: var(--font-family-base);
     cursor: pointer;
-    padding: 0.25rem var(--space-md);
+    padding: 0.25rem var(--space-sm);
     margin-bottom: 0;
     transition:
         background var(--duration-fast) var(--easing-ease),
@@ -30,8 +30,8 @@
 }
 
 .drawer__back:hover {
-    background: var(--gold-18);
-    border-color: var(--gold-55);
+    background: var(--gold-08);
+    border-color: var(--gold-25);
     color: var(--gold-text-hover);
 }
 
