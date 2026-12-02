@@ -101,34 +101,25 @@ class ImmersiveController {
       return;
     }
 
-    /* 5. 在指定時間點觸發石頭 & 淡出呼吸框 */
-    const STONE_CUE   = 2.5;  // 秒：石頭開始落下
-    const FRAME_FADE  = 2.0;  // 秒：呼吸框開始淡出
-
-    const onTimeUpdate = () => {
-      const ct = this.$vidW.currentTime;
-
-      // 呼吸框開始淡出
-      if (ct >= FRAME_FADE) {
-        this.$idle.querySelector('.v3-breathing')?.classList.add('v3-breathing--fade');
-      }
-
-      // 石頭落下開始
-      if (ct >= STONE_CUE && this.state === 'VIDEO_A') {
-        this.$vidW.removeEventListener('timeupdate', onTimeUpdate);
-        this.state = 'STONES_ENTER';
-        this._startStonePhase();
-      }
-    };
-    this.$vidW.addEventListener('timeupdate', onTimeUpdate);
-
-    /* 6. 影片播完 → 冥想背景浮現 + fallback */
+    /* 5. 影片播完後：2s 延遲再展示石頭 + 呼吸框淡出 */
     this.$vidW.addEventListener('ended', () => {
+
+      // 影片結束：冥想背景立即渐現
       this.$bgMed.classList.add('v3-bg-med--on');
-      this.$vidW.removeEventListener('timeupdate', onTimeUpdate);
-      if (this.state === 'VIDEO_A' || this.state === 'STONES_ENTER') {
-        this._startStonePhase();
-      }
+
+      // 1s 後：呼吸框淡出
+      setTimeout(() => {
+        this.$idle.querySelector('.v3-breathing')?.classList.add('v3-breathing--fade');
+      }, 1000);
+
+      // 2s 後：石頭階段開始
+      setTimeout(() => {
+        if (this.state === 'VIDEO_A') {
+          this.state = 'STONES_ENTER';
+          this._startStonePhase();
+        }
+      }, 2000);
+
     }, { once: true });
   }
 

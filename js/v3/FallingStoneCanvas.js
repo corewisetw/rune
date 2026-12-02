@@ -1,11 +1,11 @@
 /**
  * FallingStoneCanvas — 落石動畫 + 點擊互動（真實石頭圖片版）
  *
- * 使用 assets/stones/rune-xx-name.webp 作為石頭外觀。
- * 點選 3 顆後觸發 onSelect(index, imgSrc) 回調。
+ * - 只用 assets/stones/ 的真實 webp 圖片，圖片未載入前不生成石頭
+ * - hover 只改 cursor，不加白圈
+ * - 選中：金光閃一下即消失
  */
 class FallingStoneCanvas {
-  /* ── 25 顆石頭的路徑清單 ── */
   static STONE_SRCS = [
     'assets/stones/rune-01-fehu.webp',
     'assets/stones/rune-02-uruz.webp',
@@ -37,7 +37,7 @@ class FallingStoneCanvas {
   constructor({ canvas, onSelect }) {
     this.canvas   = canvas;
     this.ctx      = canvas.getContext('2d');
-    this.onSelect = onSelect; // callback(index: 0/1/2, imgSrc: string)
+    this.onSelect = onSelect;
 
     this._dpr      = Math.min(window.devicePixelRatio || 1, 2);
     this._W        = 0;
@@ -50,9 +50,8 @@ class FallingStoneCanvas {
     this._mx       = -9999;
     this._my       = -9999;
 
-    // 預載圖片池（全部 25 張，分配給落石）
+    // 圖片池：隨機打亂順序，載入完才放入池
     this._imgPool  = [];
-    this._imgsReady = false;
     this._preload();
 
     this._onResize = () => this._resize();
@@ -61,28 +60,21 @@ class FallingStoneCanvas {
     this._bindInput();
   }
 
-  /* ── 預載石頭圖片 ── */
+  /* ── 預載（全部 25 張，打亂順序） ── */
   _preload() {
     const srcs = [...FallingStoneCanvas.STONE_SRCS];
-    // Fisher-Yates 打亂順序（確保每次落石組合不同）
     for (let i = srcs.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [srcs[i], srcs[j]] = [srcs[j], srcs[i]];
     }
-    let loaded = 0;
     srcs.forEach(src => {
       const img = new Image();
-      img.onload = () => {
-        this._imgPool.push(img);
-        loaded++;
-        if (loaded === srcs.length) this._imgsReady = true;
-      };
-      img.onerror = () => { loaded++; if (loaded === srcs.length) this._imgsReady = true; };
+      img.onload  = () => this._imgPool.push(img);
+      img.onerror = () => {};   // 失敗就跳過，不加入池
       img.src = src;
     });
   }
 
-  /* ── DPR-aware resize ── */
   _resize() {
     const dpr  = this._dpr;
     const rect = this.canvas.getBoundingClientRect();
@@ -95,7 +87,6 @@ class FallingStoneCanvas {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  /* ── Input ── */
   _bindInput() {
     const cv = this.canvas;
     this._evMove = e => {
@@ -141,34 +132,41 @@ class FallingStoneCanvas {
   _hits(s, mx, my) {
     const dx = mx - s.x;
     const dy = my - s.y;
-    // 以石頭顯示半徑做橢圓碰撞（觸控擴大 1.4x）
-    return (dx * dx) / (s.rx * s.rx * 1.4) + (dy * dy) / (s.ry * s.ry * 1.4) <= 1;
+    // 以石頭圖片顯示半徑做橢圓碰撞（觸控適度放大）
+    const rxH = s.drawW / 2 * 0.75; // 只算石頭本體（排除透明邊緣）
+    const ryH = s.drawH / 2 * 0.75;
+    return (dx * dx) / (rxH * rxH) + (dy * dy) / (ryH * ryH) <= 1.3;
   }
 
-  /* ── Stone factory ── */
+  /* ── Stone factory：只用已載入的圖片 ── */
   _makeStone(randomY = false) {
+    if (this._imgPool.length === 0) return null; // 無圖片就不生成
+
     const W   = this._W;
     const H   = this._H;
-    // 石頭尺寸：依螢幕寬度縮放，限制 50–90px
-    const r   = Math.min(Math.max(W * 0.065, 50), 90);
-    const rx  = r * (0.9 + Math.random() * 0.3);
-    const ry  = r * (0.75 + Math.random() * 0.25); // 略偏扁
+    const img = this._imgPool[Math.floor(Math.random() * this._imgPool.length)];
 
-    // 從圖片池隨機挑一張
-    const img = this._imgPool.length
-      ? this._imgPool[Math.floor(Math.random() * this._imgPool.length)]
-      : null;
+    // 顯示尺寸：依螢幕寬度縮放
+    const targetSize = Math.min(Math.max(W * 0.11, 80), 130);
+    const iw = img.naturalWidth  || 512;
+    const ih = img.naturalHeight || 512;
+    const sc = targetSize / Math.max(iw, ih);
+    const drawW = iw * sc;
+    const drawH = ih * sc;
 
     return {
-      x:    rx + Math.random() * Math.max(0, W - rx * 2),
-      y:    randomY ? (Math.random() * H * 0.75) : -ry,
+      x:    drawW / 2 + Math.random() * Math.max(0, W - drawW),
+      y:    randomY ? (Math.random() * H * 0.75) : -drawH,
       vx:   (Math.random() - 0.5) * 0.6,
-      vy:   0.5 + Math.random() * 0.9,
-      rot:  (Math.random() - 0.5) * 0.25,
+      vy:   0.4 + Math.random() * 0.9,
+      rot:  (Math.random() - 0.5) * 0.2,
       rotV: (Math.random() - 0.5) * 0.001,
-      rx, ry,
+      drawW, drawH,
+      // rx/ry 保留給碰撞（不再用）
+      rx: drawW / 2,
+      ry: drawH / 2,
       img,
-      imgSrc: img?.src || '',
+      imgSrc:    img.src,
       hovered:   false,
       selecting: false,
       selStart:  0,
@@ -178,18 +176,44 @@ class FallingStoneCanvas {
 
   /* ── Spawner ── */
   _startSpawn() {
-    // 初始散佈 8 顆
-    for (let i = 0; i < 8; i++) this._stones.push(this._makeStone(true));
+    // 初始散佈一批
+    for (let i = 0; i < 8; i++) {
+      const s = this._makeStone(true);
+      if (s) this._stones.push(s);
+    }
     this._spawnId = setInterval(() => {
+      if (!this._active) return;
       const alive = this._stones.filter(s => !s.dead).length;
-      if (alive < 16 && this._selected < 3) this._stones.push(this._makeStone(false));
-    }, 400);
+      if (alive < 14 && this._selected < 3) {
+        const s = this._makeStone(false);
+        if (s) this._stones.push(s);
+      }
+    }, 450);
   }
   _stopSpawn() { clearInterval(this._spawnId); this._spawnId = null; }
 
   /* ── Main loop ── */
-  start() { this._active = true; this._startSpawn(); this._tick(); }
-  stop()  { this._active = false; this._stopSpawn(); cancelAnimationFrame(this._rafId); }
+  start() {
+    this._active = true;
+    this._tick();
+
+    // 等圖片載入後再生成石頭（最多等 3s）
+    const trySpawn = (deadline) => {
+      if (!this._active) return;
+      if (this._imgPool.length >= 5 || Date.now() >= deadline) {
+        this._startSpawn();
+      } else {
+        setTimeout(() => trySpawn(deadline), 100);
+      }
+    };
+    trySpawn(Date.now() + 3000);
+  }
+
+  stop() {
+    this._active = false;
+    this._stopSpawn();
+    cancelAnimationFrame(this._rafId);
+  }
 
   _tick() {
     this._rafId = requestAnimationFrame(() => {
@@ -211,7 +235,7 @@ class FallingStoneCanvas {
       if (s.dead) continue;
 
       if (s.selecting) {
-        s._selT = (now - s.selStart) / 650;
+        s._selT = (now - s.selStart) / 500; // 500ms 動畫
         if (s._selT > 1) s.dead = true;
         continue;
       }
@@ -220,9 +244,11 @@ class FallingStoneCanvas {
       s.y   += s.vy;
       s.rot += s.rotV;
 
-      if (s.x - s.rx < 0)  { s.x = s.rx;     s.vx =  Math.abs(s.vx); }
-      if (s.x + s.rx > W)  { s.x = W - s.rx; s.vx = -Math.abs(s.vx); }
-      if (s.y - s.ry > H + 10) { s.dead = true; continue; }
+      // 牆壁彈回（以圖片半寬計算）
+      const hw = s.drawW / 2;
+      if (s.x - hw < 0)  { s.x = hw;     s.vx =  Math.abs(s.vx); }
+      if (s.x + hw > W)  { s.x = W - hw; s.vx = -Math.abs(s.vx); }
+      if (s.y - s.drawH / 2 > H + 10) { s.dead = true; continue; }
 
       s.hovered = this._hits(s, this._mx, this._my);
       if (s.hovered) hov = true;
@@ -238,6 +264,7 @@ class FallingStoneCanvas {
     ctx.clearRect(0, 0, this._W, this._H);
 
     for (const s of this._stones) {
+      if (!s.img) continue;  // 無圖片跳過
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(s.rot);
@@ -245,58 +272,37 @@ class FallingStoneCanvas {
       let sc = 1, al = 1;
       if (s.selecting) {
         const t = s._selT || 0;
-        if (t < 0.22) {
-          sc = 1 + (t / 0.22) * 0.6;
+        // 0–20%: 金光爆炸放大；20–100%: 縮小消失
+        if (t < 0.20) {
+          sc = 1 + (t / 0.20) * 0.4;
           al = 1;
         } else {
-          const p = (t - 0.22) / 0.78;
-          sc = 1.6 - p * 1.6;
+          const p = (t - 0.20) / 0.80;
+          sc = 1.4 * (1 - p);
           al = 1 - p;
         }
       }
       ctx.scale(sc, sc);
       ctx.globalAlpha = al;
 
-      // ── 石頭陰影 / 輝光 ──
+      // ── 只有選中時才加金色輝光，hover / 一般不加任何 shadow ──
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 0;
       if (s.selecting) {
-        ctx.shadowColor = 'rgba(255, 210, 60, 1)';
-        ctx.shadowBlur  = 60;
-      } else if (s.hovered) {
-        ctx.shadowColor = 'rgba(255, 248, 180, 0.95)';
-        ctx.shadowBlur  = 35;
+        ctx.shadowColor = 'rgba(255, 200, 50, 0.9)';
+        ctx.shadowBlur  = 45;
       } else {
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-        ctx.shadowBlur  = 18;
+        // 不加任何 shadow，保持石頭清晰，不出現白圈
+        ctx.shadowBlur = 0;
       }
 
-      if (s.img) {
-        // ── 使用真實石頭圖片 ──
-        const iw = s.img.naturalWidth  || 512;
-        const ih = s.img.naturalHeight || 512;
-        const sc2 = (s.rx * 2) / Math.max(iw, ih);
-        const dw  = iw * sc2;
-        const dh  = ih * sc2;
-        ctx.drawImage(s.img, -dw / 2, -dh / 2, dw, dh);
-      } else {
-        // ── Fallback：canvas 繪製橢圓 ──
-        const grd = ctx.createRadialGradient(
-          -s.rx * 0.18, -s.ry * 0.22, s.rx * 0.04, 0, 0, s.rx * 0.95
-        );
-        grd.addColorStop(0, s.selecting ? '#ffe87c' : '#8fa0ad');
-        grd.addColorStop(1, s.selecting ? '#c89010' : '#4b5e6c');
-        ctx.beginPath();
-        ctx.ellipse(0, 0, s.rx, s.ry, 0, 0, Math.PI * 2);
-        ctx.fillStyle = grd;
-        ctx.fill();
-      }
+      // ── 繪製石頭圖片 ──
+      ctx.drawImage(s.img, -s.drawW / 2, -s.drawH / 2, s.drawW, s.drawH);
 
       ctx.restore();
     }
   }
 
-  /* ── Cleanup ── */
   destroy() {
     this.stop();
     this.canvas.removeEventListener('mousemove', this._evMove);

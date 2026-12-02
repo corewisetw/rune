@@ -49,10 +49,13 @@
 /* 影片播放時：背景透明，呼吸框懸浮在影片上方 */
 #v3-idle.v3-idle--video-mode {
   background: transparent;
+  pointer-events: none !important; /* 不抓石頭點擊（重要！） */
+}
+#v3-idle.v3-idle--video-mode * {
+  pointer-events: none !important;
 }
 #v3-idle.v3-idle--video-mode .v3-idle-actions {
   opacity: 0;
-  pointer-events: none;
   transition: opacity 0.3s ease;
 }
 
