@@ -1,9 +1,14 @@
 /**
- * ImmersiveController — v3 沉浸式流程狀態機
+ * ImmersiveController — v3 沉浸式流程狀態機（完整版）
  *
- * 流程：
- *   IDLE → 黑幕淡入/框消/文字消 → 影片播（文字淡入懸浮）→ 影片結束
- *       → 2s 後石頭從天落 → 用戶選3+系統選1 → 淡出 → 結果頁（石頭圖案）
+ * 改動：
+ *   1. IDLE 標題「請靜心沉思」(大) + 框內「開始占卜」
+ *   2. video-mode 標題懸浮在影片上（框消）
+ *   3. 石頭槽位可點擊移除（重選）
+ *   4. 拾取的石頭 = 實際 rune（image 對應 rune ID）
+ *   5. 整體（系統）從未選過的石頭中隨機取
+ *   6. 拾取時顯示小金色光環，不觸發全局特效
+ *   7. 結果頁十字佈局：整體上，過去左，現在中，未來右
  */
 class ImmersiveController {
   constructor() {
@@ -27,7 +32,10 @@ class ImmersiveController {
     this._stoneFx = null;
     this._starFx  = null;
     this._pendingQuestion = '';
-    this._v3Labels = ['過去', '現在', '未來', '整體'];
+
+    // 追蹤用戶選的 rune ID（3個）及系統選的
+    this._selectedRuneIds = [null, null, null];
+    this._systemRuneId    = null;
 
     this.$idle.classList.add('v3-stage--active');
     this.$startBtn.addEventListener('click', () => this._onStart());
@@ -38,7 +46,6 @@ class ImmersiveController {
 
   attachApp(app) {
     this._app = app;
-    // 再次占卜 → 重回 IDLE
     document.getElementById('newDivinationBtn')
       ?.addEventListener('click', e => {
         e.stopImmediatePropagation();
@@ -47,10 +54,10 @@ class ImmersiveController {
   }
 
   /* ── Fade helpers ── */
-  _fade(toOpacity, ms) {
+  _fade(to, ms) {
     return new Promise(resolve => {
       this.$fade.style.transition = `opacity ${ms}ms linear`;
-      this.$fade.classList.toggle('v3-fade--on', toOpacity >= 1);
+      this.$fade.classList.toggle('v3-fade--on', to >= 1);
       setTimeout(resolve, ms + 15);
     });
   }
@@ -59,7 +66,8 @@ class ImmersiveController {
 
   /* ══════════════════════════════════════
      Step 1：點擊「開始占卜」
-     新轉場：黑幕→框消/文字消→影片→文字淡入→影片結束→2s→石頭
+     新轉場：黑幕→框消/「開始占卜」消→影片→
+             「請靜心沉思」標題淡入→影片結束→2s→石頭
      ══════════════════════════════════════ */
   async _onStart() {
     if (this.state !== 'IDLE') return;
@@ -69,42 +77,37 @@ class ImmersiveController {
     this.$startBtn.disabled = true;
     this._pendingQuestion = this.$qInput?.value.trim() || '';
 
-    // 1. 黑幕淡入（500ms）
+    // ── 1. 黑幕淡入
     await this._fadeIn(500);
 
-    // 2. IDLE 切 video-mode：框框消失、actions 消失
+    // ── 2. IDLE 切 video-mode（框消、「開始占卜」消）
     this.$idle.classList.add('v3-idle--video-mode');
 
-    // 3. 文字設透明，準備在影片上淡入
-    const breathText = this.$idle.querySelector('.v3-breathing__text');
-    if (breathText) {
-      breathText.style.transition = 'none';
-      breathText.style.opacity = '0';
-    }
+    // 標題文字設透明（稍後在影片上方淡入）
+    const titleEl = this.$idle.querySelector('.v3-idle-title');
+    if (titleEl) { titleEl.style.transition = 'none'; titleEl.style.opacity = '0'; }
 
-    // 4. 影片就位
+    // ── 3. 影片就位，淡回（影片可見）
     this.$vidW.classList.add('v3-video--on');
-
-    // 5. 淡回黑幕（影片可見，呼吸框消失，文字尚不可見）
     await this._fadeOut(500);
 
     this.state = 'VIDEO_A';
 
-    // 6. 播影片
+    // ── 4. 播影片（有聲音）
     try { await this.$vidW.play(); } catch (e) {
       console.warn('[v3] 影片播放失敗，直接進入石頭階段', e);
-      if (breathText) { breathText.style.transition = ''; breathText.style.opacity = ''; }
+      if (titleEl) { titleEl.style.transition = ''; titleEl.style.opacity = ''; }
       this._startStonePhase();
       return;
     }
 
-    // 7. 文字在影片上方淡入（1.5s）
-    if (breathText) {
-      breathText.style.transition = 'opacity 1.5s ease';
-      breathText.style.opacity = '1';
+    // ── 5. 標題「請靜心沉思」在影片上方淡入
+    if (titleEl) {
+      titleEl.style.transition = 'opacity 1.5s ease';
+      titleEl.style.opacity = '1';
     }
 
-    // 8. 影片結束：冥想背景浮現 → 1s 後文字淡出 → 2s 後石頭登場
+    // ── 6. 影片結束 → 冥想背景浮現 → 1s後標題淡出 → 2s後石頭登場
     this.$vidW.addEventListener('ended', () => {
       this.$bgMed.classList.add('v3-bg-med--on');
 
@@ -130,20 +133,36 @@ class ImmersiveController {
     if (!['VIDEO_A', 'STONES_ENTER', 'STARTING'].includes(this.state)) return;
     this.state = 'STONES';
 
-    // 石頭 stage 淡入（石頭同時開始從頂部落）
+    // 重置選取狀態
+    this._selectedRuneIds = [null, null, null];
+    this._systemRuneId    = null;
+
+    // 石頭 stage 淡入（同時開始物理）
     this.$stones.classList.add('v3-stage--active');
 
-    // 啟動特效
     this._starFx = new StarfieldCanvas(this.$starCvs);
     this._starFx.start();
 
     this._stoneFx = new FallingStoneCanvas({
       canvas: this.$stoneCvs,
-      onSelect: (idx, imgSrc) => this._onStoneSelected(idx, imgSrc),
+      onSelect: (idx, imgSrc, pickX, pickY) =>
+        this._onStoneSelected(idx, imgSrc, pickX, pickY),
     });
     this._stoneFx.start();
 
-    // UI 文字延遲出現（配合 stage 淡入）
+    // 綁定槽位點擊移除
+    for (let i = 0; i < 3; i++) {
+      const slot = this.$picked.querySelector(`[data-slot="${i}"]`);
+      if (slot) {
+        slot.addEventListener('click', () => {
+          if (slot.classList.contains('v3-picked__item--filled')) {
+            this._removeStone(i, slot);
+          }
+        });
+      }
+    }
+
+    // UI 文字延遲出現
     setTimeout(() => {
       this.$hint.classList.add('v3-hint--on');
       this.$counter.classList.add('v3-counter--on');
@@ -151,56 +170,129 @@ class ImmersiveController {
     }, 800);
   }
 
-  /* 石頭被點選（index 0,1,2） */
-  _onStoneSelected(idx, imgSrc) {
-    this.$count.textContent = idx + 1;
+  /* ── 石頭被點選（来自 FallingStoneCanvas） ── */
+  _onStoneSelected(idx, imgSrc, pickX, pickY) {
+    // 找第一個空槽
+    let targetSlot = -1;
+    for (let i = 0; i < 3; i++) {
+      const el = this.$picked.querySelector(`[data-slot="${i}"]`);
+      if (!el?.classList.contains('v3-picked__item--filled')) {
+        targetSlot = i;
+        break;
+      }
+    }
+    if (targetSlot === -1) return;
 
-    const item = this.$picked.querySelector(`[data-slot="${idx}"]`);
+    // 儲存 rune ID（從圖片檔名解析）
+    this._selectedRuneIds[targetSlot] = this._extractRuneId(imgSrc);
+
+    // 填充槽位圖片
+    const item = this.$picked.querySelector(`[data-slot="${targetSlot}"]`);
     if (item) {
       const img = item.querySelector('.v3-picked__img');
       if (img && imgSrc) img.src = imgSrc;
       requestAnimationFrame(() => item.classList.add('v3-picked__item--filled'));
     }
 
-    if (idx + 1 >= 3) {
-      // 選完 3 顆 → 500ms 後顯示整體石頭感應
+    // 更新計數（直接用 canvas 的選取計數，避免 rAF 競態）
+    const filled = this._stoneFx._selected;
+    this.$count.textContent = filled;
+
+    // 拾取特效（小金色光環）
+    this._triggerPickEffect(pickX, pickY);
+
+    // 3 顆都選完 → 500ms 後整體石頭感應
+    if (filled >= 3) {
+      this._stoneFx?._stopSpawn();
       setTimeout(() => this._revealSystemStone(), 500);
     }
   }
 
-  /* 整體（系統隨機）石頭登場 */
+  /* ── 移除槽位石頭（重選） ── */
+  _removeStone(slotIdx, item) {
+    item.classList.remove('v3-picked__item--filled');
+    const img = item.querySelector('.v3-picked__img');
+    if (img) img.src = '';
+
+    this._selectedRuneIds[slotIdx] = null;
+
+    // 恢復石頭 canvas 計數
+    if (this._stoneFx) {
+      this._stoneFx._selected = Math.max(0, this._stoneFx._selected - 1);
+      this._stoneFx.restartSpawn();
+      this._stoneFx.canvas.style.cursor = 'default';
+    }
+
+    this.$count.textContent = this._stoneFx ? this._stoneFx._selected : 0;
+  }
+
+  /* ── 計算已填槽數 ── */
+  _getFilledCount() {
+    return [0,1,2].filter(i => {
+      const el = this.$picked.querySelector(`[data-slot="${i}"]`);
+      return el?.classList.contains('v3-picked__item--filled');
+    }).length;
+  }
+
+  /* ── 從圖片路徑解析 rune ID ── */
+  _extractRuneId(imgSrc) {
+    if (!imgSrc) return null;
+    const m = (imgSrc || '').match(/rune-(\d+)-/);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  /* ── 拾取特效：小金色光環（position:fixed） ── */
+  _triggerPickEffect(canvasX, canvasY) {
+    if (canvasX == null) return;
+    const rect = this.$stoneCvs?.getBoundingClientRect();
+    if (!rect) return;
+    const ring = document.createElement('div');
+    ring.className = 'v3-pick-ring';
+    ring.style.left = `${rect.left + canvasX}px`;
+    ring.style.top  = `${rect.top  + canvasY}px`;
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 1300);
+  }
+
+  /* ══════════════════════════════════════
+     整體（系統）石頭登場
+     ══════════════════════════════════════ */
   _revealSystemStone() {
     if (this.state !== 'STONES') return;
 
     const slot3 = this.$picked.querySelector('[data-slot="3"]');
     if (!slot3) {
-      // 無第 4 槽就直接開始揭曉
       setTimeout(() => this._startReveal(), 800);
       return;
     }
 
-    // 感應動畫
     slot3.classList.add('v3-picked__item--sensing');
 
     setTimeout(() => {
-      // 從石頭圖片池隨機挑一張
+      // 從圖片池中排除已選的
       const pool = this._stoneFx?._imgPool || [];
-      const rndImg = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+      const usedIds = new Set(this._selectedRuneIds.filter(Boolean));
+      const avail = pool.filter(img => {
+        const id = this._extractRuneId(img.src);
+        return id && !usedIds.has(id);
+      });
+      const pool2 = avail.length ? avail : pool;
+      const rndImg = pool2[Math.floor(Math.random() * pool2.length)];
 
       if (rndImg) {
+        this._systemRuneId = this._extractRuneId(rndImg.src);
         const img = slot3.querySelector('.v3-picked__img');
         if (img) img.src = rndImg.src;
       }
       slot3.classList.remove('v3-picked__item--sensing');
       requestAnimationFrame(() => slot3.classList.add('v3-picked__item--filled'));
 
-      // 1.2s 後開始轉場
       setTimeout(() => this._startReveal(), 1200);
-    }, 1200); // 感應 1.2s
+    }, 1200);
   }
 
   /* ══════════════════════════════════════
-     Step 3：簡單淡出轉場（選完石頭後）
+     Step 3：簡單淡出轉場
      ══════════════════════════════════════ */
   async _startReveal() {
     if (this.state !== 'STONES') return;
@@ -208,25 +300,20 @@ class ImmersiveController {
 
     this._stoneFx?.stop();
     this._starFx?.stop();
-
-    // 建立 session（趁黑幕前）
     this._setupSession();
 
-    // 淡出（500ms）
     await this._fadeIn(500);
 
-    // 收起石頭舞台
     this.$stones.classList.remove('v3-stage--active');
     this.$bgMed.classList.remove('v3-bg-med--on');
     try { this.$vidW.pause(); } catch (_) {}
     this.$vidW.classList.remove('v3-video--on');
 
-    // 進結果頁
     await this._goToResult();
   }
 
   /* ══════════════════════════════════════
-     建立 four-runes Session（3 user + 1 system）
+     建立 Session：用戶 3 顆 + 系統 1 顆
      ══════════════════════════════════════ */
   _setupSession() {
     const app = this._app;
@@ -236,32 +323,55 @@ class ImmersiveController {
     app._isInterpreting = false;
     app._preloadedRuneFronts?.clear();
 
-    // 使用 four-runes（positions 已在 runes-data.js 改為 過去/現在/未來/整體）
     app.currentSession = new DivinationSession('four-runes', 'general');
     if (this._pendingQuestion) app.currentSession.setQuestion(this._pendingQuestion);
 
-    // 隨機抽 4 顆
-    const runes = secureShuffle(app.runesLibrary).slice(0, 4).map(rd => {
+    // 用戶選的 3 顆（rune ID → RuneCard）
+    const usedIds = new Set();
+    const userRunes = this._selectedRuneIds.map(id => {
+      if (!id) return null;
+      const rd = app.runesLibrary.find(r => r.id === id);
+      if (!rd) return null;
+      usedIds.add(id);
       const r = rd.clone();
       r.randomizeOrientation();
       app._preloadRuneFront?.(r).catch(() => {});
       return r;
     });
 
-    // addRune 會依 session.positions 分配：過去/現在/未來/整體
-    runes.forEach(r => app.currentSession.addRune(r));
+    // 系統選的整體（排除用戶已選）
+    if (this._systemRuneId) usedIds.add(this._systemRuneId);
+    const remaining = secureShuffle(app.runesLibrary.filter(r => !usedIds.has(r.id)));
+    const sysRd = this._systemRuneId
+      ? app.runesLibrary.find(r => r.id === this._systemRuneId) ?? remaining[0]
+      : remaining[0];
+    const sysRune = sysRd?.clone();
+    if (sysRune) {
+      sysRune.randomizeOrientation();
+      app._preloadRuneFront?.(sysRune).catch(() => {});
+    }
 
-    // 覆蓋 CSS layout positions（供 renderSelectedRunes 的 class 名）
-    ['top', 'left', 'center', 'right'].forEach((pos, i) => {
-      if (app.currentSession.selectedRunes[i]) {
-        app.currentSession.selectedRunes[i]._v3Position =
-          app.currentSession.selectedRunes[i].position;  // 儲存中文位置
-        app.currentSession.selectedRunes[i].position = pos; // CSS 用
-      }
+    // 加入 session：過去、現在、未來、整體
+    const allRunes = [...userRunes.slice(0, 3), sysRune].filter(Boolean);
+    if (allRunes.length < 4) {
+      // fallback：補充隨機石頭
+      const extra = secureShuffle(remaining).slice(0, 4 - allRunes.length);
+      extra.forEach(rd => {
+        const r = rd.clone(); r.randomizeOrientation(); allRunes.push(r);
+      });
+    }
+    allRunes.forEach(r => app.currentSession.addRune(r));
+
+    // CSS 佈局 positions（十字用 top/left/center/right）
+    // 整體(index 3) → top；過去(0) → left；現在(1) → center；未來(2) → right
+    const CSS_POS = ['left', 'center', 'right', 'top'];
+    CSS_POS.forEach((pos, i) => {
+      if (app.currentSession.selectedRunes[i])
+        app.currentSession.selectedRunes[i].position = pos;
     });
 
-    console.log('[v3] session 建立：',
-      runes.map((r, i) => `${this._v3Labels[i]}=${r.name}`).join(' / '));
+    console.log('[v3] session:', allRunes.map((r,i) =>
+      `${['過去','現在','未來','整體'][i]}=${r.name}`).join(' / '));
   }
 
   /* ══════════════════════════════════════
@@ -270,27 +380,24 @@ class ImmersiveController {
   async _goToResult() {
     this.state = 'RESULT';
 
-    // 設 stagger class
     document.getElementById('resultPage')?.classList.add('v3-result-ready');
 
-    // showResult（非同步，含 AI）
     if (this._app) await this._app.showResult();
 
-    // 以 v3 石頭圖案取代卡片
     this._renderResultStones();
 
-    // 淡出黑幕 + shell
     await this._fadeOut(800);
 
-    this.$shell.style.transition = 'opacity 0.9s ease';
-    this.$shell.style.opacity    = '0';
+    this.$shell.style.transition    = 'opacity 0.9s ease';
+    this.$shell.style.opacity       = '0';
     this.$shell.style.pointerEvents = 'none';
 
     setTimeout(() => { this.$shell.style.display = 'none'; }, 1100);
   }
 
   /* ══════════════════════════════════════
-     結果頁：渲染石頭圖案（替換卡片 canvas）
+     結果頁：十字石頭圖案
+     整體在上，過去左，現在中，未來右
      ══════════════════════════════════════ */
   _renderResultStones() {
     const session = this._app?.currentSession;
@@ -299,17 +406,22 @@ class ImmersiveController {
     const container = document.getElementById('selectedRunes');
     if (!container) return;
 
-    // 覆寫 selectedRunes div 為 v3-spread 佈局
     container.innerHTML = '';
     container.className = 'v3-spread';
 
+    // labels[i] 對應 session.selectedRunes[i]
+    const LABELS = ['過去', '現在', '未來', '整體'];
+    // grid-area 對應 CSS template
+    const AREAS  = ['past', 'present', 'future', 'overall'];
+
     session.selectedRunes.forEach((rune, i) => {
-      const label    = this._v3Labels[i] || rune._v3Position || rune.position;
+      const label    = LABELS[i] || rune.position;
       const imgUrl   = window.runeStoneAssets?.getFrontUrl(rune) || '';
       const reversed = rune.isUpright === false;
 
       const item = document.createElement('div');
-      item.className = 'v3-spread__item';
+      item.className   = 'v3-spread__item';
+      item.style.gridArea = AREAS[i] || '';
       item.innerHTML = `
         <div class="v3-spread__stone-wrap">
           <img class="v3-spread__stone-img${reversed ? ' v3-spread__stone-img--reversed' : ''}"
@@ -321,7 +433,6 @@ class ImmersiveController {
           <span class="v3-spread__orient">${reversed ? '逆位' : '正位'}</span>
         </div>`;
 
-      // 點擊顯示符石含義
       item.addEventListener('click', () => {
         this._app?._showRuneMeaningFromResult?.(i);
       });
@@ -338,19 +449,18 @@ class ImmersiveController {
 
     this._stoneFx?.destroy();  this._stoneFx = null;
     this._starFx?.destroy();   this._starFx  = null;
+    this._selectedRuneIds = [null, null, null];
+    this._systemRuneId    = null;
 
-    // 影片
     try { this.$vidW.pause(); this.$vidW.currentTime = 0; } catch (_) {}
     this.$vidW.classList.remove('v3-video--on');
 
-    // 石頭 stage
     this.$stones.classList.remove('v3-stage--active');
     this.$bgMed.classList.remove('v3-bg-med--on');
     this.$hint.classList.remove('v3-hint--on');
     this.$counter.classList.remove('v3-counter--on');
     this.$picked.classList.remove('v3-picked--on');
 
-    // 計數 & 圖片槽
     if (this.$count) this.$count.textContent = '0';
     this.$picked.querySelectorAll('.v3-picked__item').forEach(el => {
       el.classList.remove('v3-picked__item--filled', 'v3-picked__item--sensing');
@@ -358,25 +468,22 @@ class ImmersiveController {
       if (img) img.src = '';
     });
 
-    // 問題
     if (this.$qInput) this.$qInput.value = '';
     this._pendingQuestion = '';
 
-    // Shell
-    this.$shell.style.display      = '';
-    this.$shell.style.transition   = '';
-    this.$shell.style.opacity      = '';
+    this.$shell.style.display = '';
+    this.$shell.style.transition = '';
+    this.$shell.style.opacity = '';
     this.$shell.style.pointerEvents = '';
 
-    // IDLE 復原
+    // 恢復 IDLE 狀態（標題文字、呼吸框）
     this.$idle.classList.remove('v3-idle--video-mode');
-    const breathText = this.$idle.querySelector('.v3-breathing__text');
-    if (breathText) { breathText.style.transition = ''; breathText.style.opacity = ''; }
+    const titleEl = this.$idle.querySelector('.v3-idle-title');
+    if (titleEl) { titleEl.style.transition = ''; titleEl.style.opacity = ''; }
     this.$idle.querySelector('.v3-breathing')?.classList.remove('v3-breathing--fade');
     this.$startBtn.disabled = false;
     this.$idle.classList.add('v3-stage--active');
 
-    // App
     if (this._app) {
       this._app._isShuffling    = false;
       this._app._isInterpreting = false;

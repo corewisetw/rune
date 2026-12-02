@@ -95,6 +95,7 @@ class FallingStoneCanvas {
       this._my = e.clientY - r.top;
     };
     this._evClick = e => {
+      e.stopPropagation(); // 不觸發全局點擊特效
       if (!this._active || this._selected >= 3) return;
       const r = cv.getBoundingClientRect();
       this._tryPick(e.clientX - r.left, e.clientY - r.top);
@@ -119,7 +120,8 @@ class FallingStoneCanvas {
         s.selecting = true;
         s.selStart  = performance.now();
         const idx   = this._selected++;
-        if (this.onSelect) this.onSelect(idx, s.imgSrc);
+        // 傳継座標給 controller（拾取特效 + 第一空槽定位）
+        if (this.onSelect) this.onSelect(idx, s.imgSrc, s.x, s.y);
         if (this._selected >= 3) {
           this._stopSpawn();
           this.canvas.style.cursor = 'default';
@@ -197,6 +199,19 @@ class FallingStoneCanvas {
     }, 500);
   }
   _stopSpawn() { clearInterval(this._spawnId); this._spawnId = null; }
+
+  /** 窗位移除後重新啟動生成器 */
+  restartSpawn() {
+    if (!this._active || this._spawnId) return;
+    this._spawnId = setInterval(() => {
+      if (!this._active) return;
+      const alive = this._stones.filter(s => !s.dead).length;
+      if (alive < 12 && this._selected < 3) {
+        const s = this._makeStone(false);
+        if (s) this._stones.push(s);
+      }
+    }, 500);
+  }
 
   /* ── Main loop ── */
   start() {
