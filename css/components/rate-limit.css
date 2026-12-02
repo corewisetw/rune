@@ -196,8 +196,8 @@ body.light-theme .rate-limit__kofi:hover {
 .interp-ai-gate {
     margin-top: var(--space-md);
     padding: var(--space-md) var(--space-lg);
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border-light);
+    background: var(--gold-08);              /* 金色底：讓 AI 區塊跟一般解讀文字有規化區別 */
+    border: 1px solid var(--gold-25);        /* 金色邊框：強調此區與眼前的區別 */
     border-radius: var(--radius-lg);
 }
 
@@ -207,7 +207,7 @@ body.light-theme .rate-limit__kofi:hover {
     gap: var(--space-xs);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-secondary);
+    color: var(--color-gold);               /* 金色標題，與區块調性一致 */
     margin-bottom: var(--space-sm);
 }
 
