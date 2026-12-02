@@ -219,13 +219,32 @@ class ImmersiveController {
 
   /* ── 移除槽位石頭（重選） ── */
   _removeStone(slotIdx, item) {
-    item.classList.remove('v3-picked__item--filled');
+    // 1. 設定視覺重置前先取得原始 imgSrc
     const img = item.querySelector('.v3-picked__img');
-    if (img) img.src = '';
+    const oldSrc = img?.src || '';
+
+    // 2. 移除 filled 類別
+    item.classList.remove('v3-picked__item--filled');
+
+    // 3. 重置 ring 動畫（防止殘留動畫造成破圖）
+    const ring = item.querySelector('.v3-picked__ring');
+    if (ring) {
+      ring.style.animation = 'none';
+      void ring.offsetWidth; // force reflow
+      ring.style.animation = '';
+    }
+
+    // 4. 清除圖片（removeAttribute 避免空字串進行網路請求造成破圖）
+    if (img) img.removeAttribute('src');
 
     this._selectedRuneIds[slotIdx] = null;
 
-    // 恢復石頭 canvas 計數
+    // 5. 解鎖此圖片，讓石頭可唘再出現
+    if (this._stoneFx && oldSrc) {
+      this._stoneFx._usedSrcs?.delete(oldSrc);
+    }
+
+    // 6. 恢復石頭 canvas 計數和生成
     if (this._stoneFx) {
       this._stoneFx._selected = Math.max(0, this._stoneFx._selected - 1);
       this._stoneFx.restartSpawn();
@@ -473,8 +492,10 @@ class ImmersiveController {
     if (this.$count) this.$count.textContent = '0';
     this.$picked.querySelectorAll('.v3-picked__item').forEach(el => {
       el.classList.remove('v3-picked__item--filled', 'v3-picked__item--sensing');
+      const ring = el.querySelector('.v3-picked__ring');
+      if (ring) { ring.style.animation = 'none'; void ring.offsetWidth; ring.style.animation = ''; }
       const img = el.querySelector('.v3-picked__img');
-      if (img) img.src = '';
+      if (img) img.removeAttribute('src');
     });
 
     if (this.$qInput) this.$qInput.value = '';

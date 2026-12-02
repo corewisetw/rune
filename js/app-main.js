@@ -111,8 +111,7 @@ class RuneDivinationApp {
         if (typeof CanvasEffectsManager !== 'undefined') {
             this.canvasFx = new CanvasEffectsManager({ clickSpeedScale: 0.7, clickSizeScale: 0.8, clickOpacity: 0.40 });
             this.canvasFx.setBackground('aurora');
-            this.canvasFx.setClickEffect('rune-ascend'); // v3: 移除六芒星，改用符文昇起
-            this.canvasFx.bindClickSelector(null);
+            // v3: 移除全局點擊特效
             if (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)) {
                 window.canvasFx = this.canvasFx;
             }

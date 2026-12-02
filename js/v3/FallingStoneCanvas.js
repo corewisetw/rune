@@ -40,6 +40,7 @@ class FallingStoneCanvas {
     this.onSelect = onSelect;
 
     this._dpr      = Math.min(window.devicePixelRatio || 1, 2);
+    this._usedSrcs = new Set(); // 追蹤已選圖片，避免重複
     this._W        = 0;
     this._H        = 0;
     this._stones   = [];
@@ -261,23 +262,19 @@ class FallingStoneCanvas {
         continue;
       }
 
+      // hover BEFORE physics — stone stops when mouse is over it
+      s.hovered = this._hits(s, this._mx, this._my);
+      if (s.hovered) { hov = true; continue; }
+
       s.x   += s.vx;
       s.y   += s.vy;
       s.rot += s.rotV;
 
-      // 牆壁彈回（以圖片半寬計算）
+      // 牆壁彈回
       const hw = s.drawW / 2;
       if (s.x - hw < 0)  { s.x = hw;     s.vx =  Math.abs(s.vx); }
       if (s.x + hw > W)  { s.x = W - hw; s.vx = -Math.abs(s.vx); }
       if (s.y - s.drawH / 2 > H + 10) { s.dead = true; continue; }
-
-      const wasHovered = s.hovered;
-      s.hovered = this._hits(s, this._mx, this._my);
-      if (s.hovered) {
-        hov = true;
-        // 懸停：滑鼠停在石頭上時不更新位置
-        continue;
-      }
     }
 
     this.canvas.style.cursor = (hov && this._selected < 3) ? 'pointer' : 'default';

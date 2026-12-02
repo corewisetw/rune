@@ -390,23 +390,30 @@
    畫面中央下方 margin+1rem
    ══════════════ */
 .v3-video-text {
-  /* 絕對定位在 #v3-idle 內：畫面中心下方外距 */
   position: absolute;
   top: calc(50% + clamp(75px,12vw,105px) + 1rem);
   left: 50%; transform: translateX(-50%);
   font-family: 'Noto Serif TC','Georgia','宋體',serif;
-  font-size: clamp(15px,3.5vw,20px);
-  color: rgba(255,255,255,0); /* 初始透明 */
-  letter-spacing: 0.5em;
-  padding-left: 0.5em; /* letter-spacing 補倵 */
+  /* 大字、字距寬 */
+  font-size: clamp(24px, 5vw, 36px);
+  letter-spacing: 1.2em;
+  padding-left: 1.2em; /* 補倵 letter-spacing 偏移 */
+  color: rgba(255,255,255,0);
   pointer-events: none;
   opacity: 0;
   transition: opacity 1.5s ease;
-  z-index: 11; /* 高於影片層 */
+  z-index: 11;
   white-space: nowrap;
-  text-shadow: 0 2px 16px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.7);
+  text-shadow: 0 2px 20px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.8);
 }
 .v3-video-text--on {
   opacity: 1;
-  color: rgba(255,255,255,0.72);
+  color: rgba(255,255,255,0.75);
+}
+
+/* 隐藏尚未載入圖片的 img（防止移除後出現破圖） */
+.v3-picked__img:not([src]),
+.v3-picked__img[src=''],
+.v3-picked__img[src='data:,'] {
+  visibility: hidden;
 }
