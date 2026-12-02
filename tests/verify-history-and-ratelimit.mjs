@@ -118,17 +118,19 @@ async (page) => {
   ).catch(() => null);
   await page.waitForTimeout(1500);
 
-  // ── C1：解讀區有鎖定區塊（總體建議+建議與行動標題 + interp-locked div） ──
+  // ── C1：解讀區有統一 interp-ai-gate（含總體建議+建議與行動標題 + 倒數） ──
   await page.waitForTimeout(500);
   const rateLimitShown = await page.evaluate(() => {
     const el = document.getElementById('interpretationContent');
-    const hasLockedDivs  = el?.querySelectorAll('.interp-locked').length >= 2;
-    const hasOverall     = Array.from(el?.querySelectorAll('strong') || []).some(s => s.textContent.includes('總體建議'));
-    const hasAdvice      = Array.from(el?.querySelectorAll('strong') || []).some(s => s.textContent.includes('建議與行動'));
-    const hasCountdown   = el?.querySelector('[data-rate-limit-countdown]') !== null;
-    return hasLockedDivs && hasOverall && hasAdvice && hasCountdown;
+    const gate = el?.querySelector('.interp-ai-gate');
+    const header = gate?.querySelector('.interp-ai-gate__header')?.textContent || '';
+    const hasGate      = !!gate;
+    const hasOverall   = header.includes('總體建議');
+    const hasAdvice    = header.includes('建議與行動');
+    const hasCountdown = !!gate?.querySelector('[data-rate-limit-countdown]');
+    return hasGate && hasOverall && hasAdvice && hasCountdown;
   });
-  results.push({ test: 'C1 鎖定區塊（總體建議+建議與行動）顯示和倒數', pass: rateLimitShown });
+  results.push({ test: 'C1 interp-ai-gate 顯示（含總體建議+建議與行動+倒數）', pass: rateLimitShown });
 
   // ── C2：quota 沒有再被消耗（仍是 3）──
   const quotaAtLimit = await page.evaluate(() => {
@@ -157,12 +159,12 @@ async (page) => {
   // ── C7：點進詳情有靜態解讀 + notice ──
   await page.locator('#historyList .history__item').first().click();
   await page.waitForTimeout(500);
-  const lockedInDetail = await page.locator('#historyDetail .interp-locked').count();
+  const gateInDetail = await page.locator('#historyDetail .interp-ai-gate').count();
   const detailInterp = await page.evaluate(() => {
     const el = document.querySelector('#historyDetail .interpretation__content');
     return el?.innerText?.length || 0;
   });
-  results.push({ test: 'C7 詳情有 interp-locked 區塊', pass: lockedInDetail >= 1, detail: `lockedCount=${lockedInDetail}` });
+  results.push({ test: 'C7 詳情有 interp-ai-gate 區塊', pass: gateInDetail >= 1, detail: `gateCount=${gateInDetail}` });
   results.push({ test: 'C8 詳情有靜態解讀文字', pass: detailInterp > 20, detail: `len=${detailInterp}` });
 
   await page.click('#closeHistory').catch(() => page.keyboard.press('Escape'));
@@ -189,13 +191,11 @@ async (page) => {
       hasStatic: !html.includes('稼候片刻') && (el?.innerText?.length || 0) > 30
     };
   });
-  // D2：重整後應顯示靜定區塊（interp-locked）而非第一版整頁 rate-limit UI
-  const hasInlineLock = await page.evaluate(() =>
-    document.querySelectorAll('.interp-locked').length >= 2
-  );
-  results.push({ test: 'D2 重整後 interp-locked 區塊保留',
-    pass: hasInlineLock,
-    detail: `len=${d2Interp.len} hasInlineLock=${hasInlineLock}` });
+  // D2：重整後應顯示統一 AI 閘隕區塊
+  const hasAiGate = await page.evaluate(() => !!document.querySelector('.interp-ai-gate'));
+  results.push({ test: 'D2 重整後 interp-ai-gate 區塊保留',
+    pass: hasAiGate,
+    detail: `len=${d2Interp.len} hasAiGate=${hasAiGate}` });
   results.push({ test: 'D3 重整後解讀內容 >30 字',
     pass: d2Interp.len > 30, detail: `len=${d2Interp.len}` });
 

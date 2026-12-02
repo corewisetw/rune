@@ -192,15 +192,94 @@ body.light-theme .rate-limit__kofi:hover {
     .rate-limit__tomorrow { transition: none; }
 }
 
-/* ── 解讀區塊內嵌鎖定（過去/當下/未來正常顯示，總體建議/建議與行動鎖起來）── */
-.interp-locked-section {
+/* ── 統一 AI 閘隕區塊（結果頁 + 歷史詳情共用一套）── */
+.interp-ai-gate {
     margin-top: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
 }
 
-.interp-locked-section__title {
-    margin-bottom: var(--space-xs);
+.interp-ai-gate__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-sm);
 }
 
+.interp-ai-gate__header svg { flex-shrink: 0; }
+
+.interp-ai-gate__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+}
+
+.interp-ai-gate__countdown {
+    color: var(--color-warning);
+    font-weight: var(--font-weight-semibold);
+}
+
+.interp-ai-gate__kofi {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px var(--space-sm);
+    border: 1px solid rgba(244, 208, 63, 0.35);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-accent-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        color var(--duration-fast) ease,
+        border-color var(--duration-fast) ease,
+        background-color var(--duration-fast) ease;
+}
+.interp-ai-gate__kofi:hover {
+    background: rgba(244, 208, 63, 0.1);
+    border-color: rgba(244, 208, 63, 0.6);
+    color: var(--color-accent-light);
+}
+
+.interp-ai-gate__unlock {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+    padding: var(--space-xs) var(--space-md);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: var(--radius-full);
+    color: var(--color-accent-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    font-family: var(--font-family-base);
+    cursor: pointer;
+    transition:
+        background var(--duration-fast) ease,
+        border-color var(--duration-fast) ease,
+        transform var(--duration-fast) ease;
+}
+.interp-ai-gate__unlock:hover:not(:disabled) {
+    background: rgba(212, 175, 55, 0.2);
+    border-color: rgba(212, 175, 55, 0.7);
+    transform: translateY(-1px);
+}
+.interp-ai-gate__unlock:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 舊版備用（空白紀錄 fallback）— 保留不刪 */
 .interp-locked {
     display: flex;
     align-items: center;
@@ -212,42 +291,4 @@ body.light-theme .rate-limit__kofi:hover {
     border-radius: var(--radius-md);
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-}
-
-.interp-locked__icon {
-    flex-shrink: 0;
-    font-size: 1rem;
-}
-
-.interp-locked__text {
-    flex: 1;
-    min-width: 0;
-}
-
-.interp-locked__countdown {
-    color: var(--color-warning);
-    font-weight: var(--font-weight-semibold);
-}
-
-.interp-locked__kofi {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px var(--space-sm);
-    border: 1px solid var(--gold-border-rest);
-    border-radius: var(--radius-full);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
-    color: var(--gold-text-rest);
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-        color var(--duration-fast) var(--easing-ease),
-        border-color var(--duration-fast) var(--easing-ease),
-        background-color var(--duration-fast) var(--easing-ease);
-}
-
-.interp-locked__kofi:hover {
-    background: var(--gold-bg-hover);
-    border-color: var(--gold-border-hover);
-    color: var(--gold-text-hover);
 }

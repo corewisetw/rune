@@ -422,48 +422,35 @@ class UIManager {
     }
 
     /**
-     * 在解讀內容內嵌入鎖定區塊（顯示静態解讀 + 2 個鎖定標題 + 個别鎖定 div）
-     * @param {string}   staticHtml          第 1~3 段符文固有含義 HTML
-     * @param {string[]} lockedTitles        要鎖的標題陣列， e.g. ['總體建議', '建議與行動']
-     * @param {string}   kofiUrl
+     * 在解讀區顯示靜態解讀 + 統一 AI 閘道區塊（含總體建議、建議與行動）
+     * @param {string}     staticHtml        符文固有含義 HTML
+     * @param {string}     kofiUrl
      * @param {()=>string} getResetCountdown
      */
-    showInlineRateLimit(staticHtml, lockedTitles, kofiUrl, getResetCountdown) {
+    showInlineRateLimit(staticHtml, kofiUrl, getResetCountdown) {
         this._clearRateLimitCountdown();
         this.hideLoading();
 
+        const IC = {
+            lock:   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+            clock:  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+            coffee: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>',
+        };
         const kofiBtn = kofiUrl
-            ? `<a class="interp-locked__kofi" href="${kofiUrl}" target="_blank" rel="noopener noreferrer">☕ 支持免費服務</a>`
+            ? '<a class="interp-ai-gate__kofi" href="' + kofiUrl + '" target="_blank" rel="noopener noreferrer">' + IC.coffee + ' 支持免費服務</a>'
             : '';
 
-        const lockedBlock = (title) => `
-            <div class="interp-locked-section">
-                <p class="interp-locked-section__title"><strong>${title}</strong></p>
-                <div class="interp-locked">
-                    <span class="interp-locked__icon">🔒</span>
-                    <span class="interp-locked__text">AI 解讀今日已達上限，將於 <time class="interp-locked__countdown" data-rate-limit-countdown></time> 後重置</span>
-                    ${kofiBtn}
-                </div>
-            </div>`;
+        this.elements.interpretationContent.innerHTML = staticHtml + '<div class="interp-ai-gate"><div class="interp-ai-gate__header">' + IC.lock + '<span>AI 智慧解讀（含總體建議、建議與行動）</span></div><div class="interp-ai-gate__meta">' + IC.clock + '今日已達上限，將於 <time class="interp-ai-gate__countdown" data-rate-limit-countdown></time> 後重置' + kofiBtn + '</div></div>';
 
-        this.elements.interpretationContent.innerHTML =
-            staticHtml + lockedTitles.map(lockedBlock).join('');
-
-        // 啟動兩個鎖定區塊的倒數同步更新
-        const countdowns = this.elements.interpretationContent.querySelectorAll('[data-rate-limit-countdown]');
-        if (!countdowns.length || typeof getResetCountdown !== 'function') return;
-
+        const countdown = this.elements.interpretationContent.querySelector('[data-rate-limit-countdown]');
+        if (!countdown || typeof getResetCountdown !== 'function') return;
         const update = () => {
-            const text = getResetCountdown();
-            countdowns.forEach(el => {
-                if (!el.isConnected) { this._clearRateLimitCountdown(); return; }
-                el.textContent = text;
-            });
+            if (!countdown.isConnected) { this._clearRateLimitCountdown(); return; }
+            countdown.textContent = getResetCountdown();
         };
         update();
         this._rateLimitCountdownTimer = setInterval(update, 1000);
     }
-
     /**
      * 打字機效果顯示文字
      */
