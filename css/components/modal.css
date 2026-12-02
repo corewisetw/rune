@@ -286,22 +286,27 @@
     padding-bottom: var(--space-3xl);
 }
 
-/* 圖鑑：居中對話框，不滿版 */
+/* 圖鑑：固定高度，body 捲動 */
 #runeLibraryModal .modal__content {
     max-width: 900px;
-    max-height: 82vh;
+    height: clamp(480px, 82vh, 700px);  /* 固定高度，不隨內容增長 */
+    max-height: none;
     overflow: hidden;
 }
 #runeLibraryModal .modal__header {
     margin-bottom: var(--space-xs);
+    flex-shrink: 0;
 }
 #runeLibraryModal .modal__title {
     font-size: var(--font-size-xl);
     margin-bottom: 2px;
 }
-/* body 給圖鑑格線足夠高度可滾動 */
+/* body 佔滿 modal 剩餘空間，溢出捲動 */
 #runeLibraryModal .modal__body {
-    max-height: 68vh;
+    flex: 1;
+    min-height: 0;    /* flex 子層縮小必要條件 */
+    max-height: none;
+    overflow-y: auto;
 }
 
 /* typeModal/questionModal：小對話框，不需要 flex 滚動佈局 */
