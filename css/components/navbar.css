@@ -215,13 +215,12 @@
 
 /* 「占卜紀錄」「盧恩符石圖鑑」— 有色 + 白邊 */
 .navbar__nav-btn--feature {
-    border-color: rgb(130 130 130 / 41%);
-    color: var(--color-accent-secondary);
-    background: rgba(212, 175, 55, 0.08);
+    color: #ffffff;
+    background: #384d6ee0;
 }
 
 .navbar__nav-btn--feature:hover {
-    background: rgba(212, 175, 55, 0.18);
+    background: #384d6ef5;
     border-color: rgb(225 223 223 / 59%);
     color: var(--color-accent-light);
 }
