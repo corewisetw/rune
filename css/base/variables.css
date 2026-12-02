@@ -84,7 +84,7 @@
     --color-success:       #7ed321;
     --color-error:         #d0021b;
     --color-info:          #4a90e2;
-    --color-overlay:       rgba(5, 8, 18, 0.42);  /* 輕透，讓星空與牌卡保持存在感 */
+    --color-overlay:       rgba(4, 7, 15, 0.72);  /* 沉穩深色，壓低後方干擾，抜出抽屼內容 */
     --color-overlay-light: rgba(0, 0, 0, 0.60);
 
     /* warning 衍生 */

@@ -13,6 +13,8 @@
     right: 0;
     bottom: 0;
     background: var(--color-overlay);
+    backdrop-filter: blur(6px);        /* 抽屼內容更突出，後方暴露調低 */
+    -webkit-backdrop-filter: blur(6px);
     z-index: var(--z-index-modal-backdrop);
     padding: var(--space-md);
     overflow-y: auto;
