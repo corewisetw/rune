@@ -31,8 +31,12 @@ const POSITION_MEANINGS = {
 
 class RuneDivinationApp {
     constructor() {
-        // 當前會話
+        // 當前會話與 AI 解讀偏好（新使用者預設關閉）
         this.currentSession = null;
+        this._aiInterpretationPreferenceKey = 'rune_ai_interpretation_enabled';
+        this.aiInterpretationEnabled = this._loadAIInterpretationPreference();
+        this._aiInterpretationRunId = 0;
+        this._aiInterpretationAbortController = null;
 
         // 符石素材服務統一管理圖片集、路徑與 Canvas 繪製
         this.stoneAssets = new RuneStoneAssetService();
@@ -45,7 +49,7 @@ class RuneDivinationApp {
         this.theme = ThemeManager.getInstance();
         this.cache = new CacheService();
         
-        // 服務（[perf] AIInterpreter / RateLimiter 惰載入，showResult() 才初始化）
+        // 服務（[perf] AIInterpreter / RateLimiter 惰載入，啟用 AI 解讀時才初始化）
         this.interpreter  = null;
         this.rateLimiter  = null;
         this.kofiUrl      = 'https://ko-fi.com/corewise';
@@ -124,6 +128,55 @@ class RuneDivinationApp {
         this._restoreLastResult();
     }
 
+    /** 讀取 AI 解讀偏好；未設定時一律預設關閉。 */
+    _loadAIInterpretationPreference() {
+        try {
+            return localStorage.getItem(this._aiInterpretationPreferenceKey) === 'true';
+        } catch {
+            return false;
+        }
+    }
+
+    _syncAIInterpretationToggle() {
+        const toggle = document.getElementById('aiInterpretationToggle');
+        const status = document.getElementById('aiInterpretationStatus');
+        if (toggle) toggle.checked = this.aiInterpretationEnabled;
+        if (status) status.textContent = this.aiInterpretationEnabled ? '已開啟' : '已關閉';
+    }
+
+    _showAIInterpretationDisabled() {
+        this.ui.hideLoading();
+        const content = document.getElementById('interpretationContent');
+        if (content) {
+            content.innerHTML = '<p class="interpretation__placeholder">AI 智慧解讀目前已關閉。你可以先依符石自行判讀，或請老師協助解義；需要 AI 時再開啟上方開關。</p>';
+        }
+    }
+
+    setAIInterpretationEnabled(enabled) {
+        this.aiInterpretationEnabled = Boolean(enabled);
+        this._syncAIInterpretationToggle();
+        try {
+            localStorage.setItem(this._aiInterpretationPreferenceKey, String(this.aiInterpretationEnabled));
+        } catch {}
+
+        if (!this.aiInterpretationEnabled) {
+            this._aiInterpretationRunId += 1;
+            this._aiInterpretationAbortController?.abort();
+            this._aiInterpretationAbortController = null;
+            this._isInterpreting = false;
+            this._showAIInterpretationDisabled();
+            return;
+        }
+
+        if (!this.currentSession) return;
+        if (this.currentSession.interpretation && !this.currentSession.isStaticInterp) {
+            this.ui.hideLoading();
+            this.ui.showInterpretation(this.currentSession.interpretation);
+            return;
+        }
+        void this._runAIInterpretation(this.currentSession);
+    }
+
     /**
      * 重整頁面後恢復上次占卜結果（存於 sessionStorage）
      */
@@ -133,11 +186,15 @@ class RuneDivinationApp {
             if (!raw) return;
             const json = JSON.parse(raw);
             this.currentSession = DivinationSession.fromJSON(json);
+            this.currentSession.isStaticInterp = Boolean(json.isStaticInterp);
             this.ui.showResultPage(this.currentSession);
             this.bindResultRuneClicks();
+            this._syncAIInterpretationToggle();
             const content = document.getElementById('interpretationContent');
 
-            if (content && this.currentSession.interpretation) {
+            if (!this.aiInterpretationEnabled) {
+                this._showAIInterpretationDisabled();
+            } else if (content && this.currentSession.interpretation) {
                 if (json.isStaticInterp) {
                     // 恢復 rate-limited 結果：檢查 quota 是否仍超限
                     const quotaKey  = window.RUNE_CONFIG?.usageLimits?.storageKey || 'rune_quota';
@@ -200,7 +257,7 @@ class RuneDivinationApp {
     }
 
     /**
-     * [perf] 惰載入 AI 服務：首次 showResult() 時才載入
+     * [perf] 惰載入 AI 服務：使用者首次開啟 AI 解讀時才載入
      */
     async _ensureAIServices() {
         if (this.interpreter && this.rateLimiter) return;
@@ -306,6 +363,10 @@ class RuneDivinationApp {
         // 再次占卜
         document.getElementById('newDivinationBtn')?.addEventListener('click', () => {
             this.reset();
+        });
+
+        document.getElementById('aiInterpretationToggle')?.addEventListener('change', (e) => {
+            this.setAIInterpretationEnabled(e.currentTarget.checked);
         });
 
         // 分享按鈕
@@ -1020,10 +1081,10 @@ class RuneDivinationApp {
     }
 
     /**
-     * 顯示結果
+     * 顯示占卜結果；只有使用者開啟 AI 解讀時才載入 AI 服務或消耗額度。
      */
     async showResult() {
-        if (this._isInterpreting) return; // 防重入：解讀中不重複觸發
+        if (this._isInterpreting) return; // 防止重複開啟結果頁
         this._isInterpreting = true;
         const session = this.currentSession;
         const selectedRunes = session?.selectedRunes || [];
@@ -1035,25 +1096,49 @@ class RuneDivinationApp {
             this._isInterpreting = false;
             return;
         }
-        this.ui.showResultPage(this.currentSession);
+
+        this.ui.showResultPage(session);
         this.bindResultRuneClicks();
-        this.ui.showLoading();
+        this._syncAIInterpretationToggle();
+        this.ui.hideLoading();
         this.ui.scrollToTop();
-
-        // 翻牌動畫（preset: mist）
         this._applyFlipToResultCards();
+        this._isInterpreting = false;
 
-        // [perf] 惰載入 AI 服務（首次呼叫才載入）
-        await this._ensureAIServices();
+        if (!this.aiInterpretationEnabled) {
+            this._showAIInterpretationDisabled();
+            return;
+        }
+        if (session.interpretation && !session.isStaticInterp) {
+            this.ui.showInterpretation(session.interpretation);
+            return;
+        }
+        await this._runAIInterpretation(session);
+    }
 
+    async _runAIInterpretation(session = this.currentSession) {
+        if (!this.aiInterpretationEnabled || !session || this._isInterpreting) return;
+        const runId = ++this._aiInterpretationRunId;
+        const abortController = new AbortController();
+        this._aiInterpretationAbortController = abortController;
+        const isCurrentRun = () => this.aiInterpretationEnabled
+            && this._aiInterpretationRunId === runId
+            && this.currentSession === session;
+
+        this._isInterpreting = true;
+        this.ui.showLoading();
         try {
-            // ── 每日免費次數：前三次允許，第 4 次起鎖定（設定見 js/config/app-config.js）
+            // [perf] 只有使用者明確開啟時才惰載入 AI 服務。
+            await this._ensureAIServices();
+            if (!isCurrentRun()) return;
+
+            // ── 每日免費次數：前三次允許，第 4 次起鎖定。
             if (this.rateLimiter.isExceeded()) {
-                // 生成靜態符文解讀（過去/當下/未來）
                 let staticInterp = '';
                 try {
-                    staticInterp = this.interpreter.getStaticInterpretation(this.currentSession);
+                    staticInterp = this.interpreter.getStaticInterpretation(session);
                 } catch (e) { /* 失敗則留空 */ }
+                if (!isCurrentRun()) return;
 
                 this.ui.showInlineRateLimit(
                     staticInterp,
@@ -1061,38 +1146,38 @@ class RuneDivinationApp {
                     () => this.rateLimiter.getResetCountdown()
                 );
 
-                // 存入歷史（只存靜態解讀部分）
-                this.currentSession.setInterpretation(staticInterp);
-                const rateData = { ...this.currentSession.toJSON(), isStaticInterp: true };
+                session.setInterpretation(staticInterp);
+                session.isStaticInterp = true;
+                const rateData = { ...session.toJSON(), isStaticInterp: true };
                 this.cache.save(rateData);
                 sessionStorage.setItem('rune_last_result', JSON.stringify(rateData));
                 return;
             }
-            this.rateLimiter.consume(); // 預扣：解讀前先扣，防止重複觸發
+            const interpretation = await this.interpreter.interpret(session, { signal: abortController.signal });
+            if (!isCurrentRun()) return;
+            this.rateLimiter.consume();
 
-            // 獲取 AI 解讀
-            const interpretation = await this.interpreter.interpret(this.currentSession);
-            
-            // 儲存解讀到會話
-            this.currentSession.setInterpretation(interpretation);
-            
-            // 顯示解讀
+            session.setInterpretation(interpretation);
+            session.isStaticInterp = false;
             await this.ui.typeWriter(
                 document.getElementById('interpretationContent'),
                 interpretation
             );
-            
-            // 儲存到快取
-            this.cache.save(this.currentSession.toJSON());
-            // 記住本次結果：重整頁面時可恢復，避免手誤回首頁
-            sessionStorage.setItem('rune_last_result', JSON.stringify(this.currentSession.toJSON()));
-            
+            if (!isCurrentRun()) return;
+
+            this.cache.save(session.toJSON());
+            sessionStorage.setItem('rune_last_result', JSON.stringify(session.toJSON()));
         } catch (error) {
-            console.error('解讀失敗:', error);
-            this.ui.showError('解讀失敗，請稍後再試');
+            if (isCurrentRun()) {
+                console.error('解讀失敗:', error);
+                this.ui.showError('解讀失敗，請稍後再試');
+            }
         } finally {
-            this.ui.hideLoading();
-            this._isInterpreting = false;
+            if (this._aiInterpretationRunId === runId) {
+                this._aiInterpretationAbortController = null;
+                this.ui.hideLoading();
+                this._isInterpreting = false;
+            }
         }
     }
 
@@ -1223,6 +1308,9 @@ class RuneDivinationApp {
         // [fix] 清理所有占用中的狀態，避免二次占卜時被舊狀態綁架
         this._flipTimerIds.forEach(id => clearTimeout(id)); // 取消任何尚未觸發的翻牌 timer
         this._flipTimerIds = [];           // 清空，下次占卜重新累積
+        this._aiInterpretationRunId += 1; // 讓舊的 AI 回應失效
+        this._aiInterpretationAbortController?.abort();
+        this._aiInterpretationAbortController = null;
         this._isInterpreting = false;      // 斷開 AI 解讀防重入旗標，不然第二次 showResult() 一進去就 return
         this._isShuffling = false;
         this.currentSession = null;

@@ -134,7 +134,7 @@ class AIInterpreter {
      * 數學草稿 → 後端 AI 潤飾 → 350-480 字散文
      * 失敗或無後端時回傳 null，讓外層改走查表路徑
      */
-    async getMathInterpretation(session) {
+    async getMathInterpretation(session, signal) {
         const draft = this._buildMathDraft(session);
         if (!draft) return null;
 
@@ -149,6 +149,9 @@ class AIInterpreter {
 
         const requestPolish = async (sourceDraft) => {
             const controller = new AbortController();
+            const abortFromCaller = () => controller.abort();
+            if (signal?.aborted) abortFromCaller();
+            else signal?.addEventListener('abort', abortFromCaller, { once: true });
             const tid = setTimeout(() => controller.abort(), this.timeout);
             try {
                 const res = await fetch(`${this.apiUrl}/api/math-interpret`, {
@@ -163,6 +166,7 @@ class AIInterpreter {
                 return data.interpretation;
             } finally {
                 clearTimeout(tid);
+                signal?.removeEventListener('abort', abortFromCaller);
             }
         };
 
@@ -180,7 +184,9 @@ class AIInterpreter {
 
             console.warn('[AIInterpreter] 二次潤飾仍未通過機械檢查，退回純演算法解讀', checked.issues);
         } catch (e) {
-            console.warn('[AIInterpreter] math-interpret 失敗，退回純演算法解讀', e.message);
+            if (e.name !== 'AbortError') {
+                console.warn('[AIInterpreter] math-interpret 失敗，退回純演算法解讀', e.message);
+            }
         }
         return this._algorithmicFallback(session);
     }
@@ -224,12 +230,13 @@ class AIInterpreter {
      * 有 API：數學引擎+AI 潤飾 → 失敗 → 查表（rune-readings.json）
      * 查表也失敗：最後備用（符文卡內建資料）
      */
-    async interpret(session) {
+    async interpret(session, { signal } = {}) {
         const lang = (typeof navigator !== 'undefined') ? navigator.language : 'zh-TW';
 
         // 無後端：跳過數學引擎草稿，直接查表
         if (this.useBackup) {
             const tableResult = await this.getTableInterpretation(session);
+            if (signal?.aborted) return '';
             if (tableResult) return tableResult;
             return await this.getBackupInterpretation(session);
         }
@@ -237,15 +244,18 @@ class AIInterpreter {
         // 有後端：1.數學引擎+AI  2.一般 AI  3.失敗則走查表
         try {
             if (session.type === 'four-runes' && typeof RuneMathEngine !== 'undefined') {
-                const mathResult = await this.getMathInterpretation(session);
+                const mathResult = await this.getMathInterpretation(session, signal);
                 if (mathResult) return mathResult;
             }
-            const aiResult = await this.getAIInterpretation(session, lang);
+            const aiResult = await this.getAIInterpretation(session, lang, signal);
             if (aiResult) return aiResult;
         } catch (error) {
-            console.warn('[AIInterpreter] API 失敗，改走 rune-readings.json 查表', error.message);
+            if (error.name !== 'AbortError') {
+                console.warn('[AIInterpreter] API 失敗，改走 rune-readings.json 查表', error.message);
+            }
         }
 
+        if (signal?.aborted) return '';
         // API 完全失敗 → 查表（與無後端路徑相同結果）
         const tableResult = await this.getTableInterpretation(session);
         if (tableResult) return tableResult;
@@ -276,10 +286,13 @@ class AIInterpreter {
     /**
      * 調用 AI API 獲取解讀，解析 JSON 後用 i18n 渲染
      */
-    async getAIInterpretation(session, lang) {
+    async getAIInterpretation(session, lang, signal) {
         const prompt = session.generatePrompt(lang);
         
         const controller = new AbortController();
+        const abortFromCaller = () => controller.abort();
+        if (signal?.aborted) abortFromCaller();
+        else signal?.addEventListener('abort', abortFromCaller, { once: true });
         const timeoutId = setTimeout(() => controller.abort(), this.timeout);
         
         try {
@@ -318,7 +331,10 @@ class AIInterpreter {
             
         } catch (error) {
             clearTimeout(timeoutId);
+            signal?.removeEventListener('abort', abortFromCaller);
             throw error;
+        } finally {
+            signal?.removeEventListener('abort', abortFromCaller);
         }
     }
 

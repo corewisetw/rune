@@ -19,7 +19,9 @@ async (page) => {
   await page.evaluate(() => {
     localStorage.removeItem('rune_divination_cache');
     localStorage.removeItem('rune_quota');
+    localStorage.setItem('rune_ai_interpretation_enabled', 'true');
     sessionStorage.removeItem('rune_last_result');
+    window.RuneApp.aiInterpretationEnabled = true;
   });
 
   // ════════════════════════════════════════════════════════════

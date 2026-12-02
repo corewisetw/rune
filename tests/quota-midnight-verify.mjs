@@ -33,6 +33,7 @@ async (page) => {
     localStorage.setItem(storageKey, JSON.stringify({ date: beforeDate, count: 0 }));
 
     const app = window.RuneApp;
+    app.aiInterpretationEnabled = true; // 本測試涵蓋 AI 開啟後的跨日額度重置
     await app._ensureAIServices();
     const originalInterpret = app.interpreter.interpret;
     let aiCalls = 0;

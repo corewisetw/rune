@@ -261,7 +261,14 @@
                 <div class="result-page__right">
                     <div class="interpretation">
                         <div class="interpretation__header">
-                            <h3 class="interpretation__title">AI 智慧解讀</h3>
+                            <div class="interpretation__header-main">
+                                <h3 class="interpretation__title">AI 智慧解讀</h3>
+                                <label class="ai-interpretation-toggle" for="aiInterpretationToggle">
+                                    <span class="ai-interpretation-toggle__status" id="aiInterpretationStatus" aria-live="polite">已關閉</span>
+                                    <input type="checkbox" id="aiInterpretationToggle" role="switch" aria-label="AI 智慧解讀">
+                                    <span class="ai-interpretation-toggle__switch" aria-hidden="true"></span>
+                                </label>
+                            </div>
                             <div class="interpretation__loading" id="loadingIndicator">
                                 <div class="spinner"></div>
                                 <span>AI 正在為你解讀...</span>
