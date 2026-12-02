@@ -21,7 +21,7 @@
 /* navbar feature 按鈕風格 */
 .history__clear {
     background: rgba(212, 175, 55, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.55);
+   
     color: var(--color-accent-secondary);
     border-radius: var(--radius-full);
     padding: 0.3rem var(--space-md);
