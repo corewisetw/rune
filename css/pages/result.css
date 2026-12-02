@@ -122,8 +122,8 @@
 /* ==================== AI 解讀區塊 ==================== */
 
 .interpretation {
-    background: rgba(255, 255, 255, 0.07);  /* 和 Modal 內嵌卡片一致 */
-    border: 1px solid rgba(212, 175, 55, 0.25);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.35);
     border-radius: var(--radius-lg);            /* 12px */
     padding: var(--space-xl);
     margin: var(--space-xl) 0;

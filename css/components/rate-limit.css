@@ -8,7 +8,7 @@
     padding: clamp(1rem, 3vw, 1.4rem);
     border: 1px solid rgba(212, 175, 55, 0.25); /* 和其他卡片一致 */
     border-radius: var(--radius-xl);
-    background: rgba(255, 255, 255, 0.05);       /* 低彩度半透明，不突允塊狀感 */
+    background: rgba(255, 255, 255, 0.12);
     color: var(--color-text-primary);
     text-align: center;
     animation: rate-limit-enter .35s ease-out both;

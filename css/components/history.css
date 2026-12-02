@@ -60,16 +60,16 @@
     gap: var(--space-md);
     padding: 8px var(--space-md);
     /* 白色疊加（灰階安全）：比 modal glass 亮一階，不依賴色相區分 */
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: var(--radius-md);
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .history__item:hover {
-    background: rgba(255, 255, 255, 0.11); /* 白色微亮，灰階安全 */
-    border-color: rgba(212, 175, 55, 0.42); /* 柔和金邊 */
+    background: rgba(255, 255, 255, 0.20);
+    border-color: rgba(212, 175, 55, 0.50);
 }
 
 /* 符文圖示組 */
@@ -175,8 +175,8 @@
     color: rgba(245, 236, 218, 0.95);     /* 更亮暖白，提升深色框內對比 */
     font-weight: var(--font-weight-medium);
     padding: var(--space-sm) var(--space-md);
-    background: rgba(255, 255, 255, 0.08);
-    border-left: 2px solid rgba(212, 175, 55, 0.45); /* 柔和金邊，不刺眼 */
+    background: rgba(255, 255, 255, 0.15);
+    border-left: 2px solid rgba(212, 175, 55, 0.55); /* 柔和金邊，不刺眼 */
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
     margin-bottom: var(--space-sm);
 }
@@ -300,8 +300,8 @@
 
 /* 解讀區塊 — 白色薄層（灰階可辨），金邊定義邊界 */
 .hd-interp {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(212, 175, 55, 0.32);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.40);
     border-radius: var(--radius-lg);
     padding: var(--space-md) var(--space-lg);
 }
