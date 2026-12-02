@@ -1,8 +1,8 @@
 // tests/verify-ai-interpretation-toggle.mjs
-// 偵測目標：開關只控制 AI API；關閉仍顯示符石牌義，開啟才呼叫 AI，並可中止請求。
+// 偵測目標：開關只控制 AI API；關閉仍顯示符石牌義且歷史頁隱藏 AI 閘門，開啟才呼叫 AI。
 // 跑法：node pool-run.mjs tests/verify-ai-interpretation-toggle.mjs
 async (page) => {
-  const PORT = 'http://localhost:8000';
+  const PORT = 'http://localhost:8021';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.setViewportSize({ width: 320, height: 740 });
@@ -55,6 +55,38 @@ async (page) => {
     interpreterLoaded: !!window.RuneApp.interpreter,
     quotaServiceLoaded: !!window.RuneApp.rateLimiter,
   }));
+
+  const historyOffState = await page.evaluate(() => {
+    const app = window.RuneApp;
+    const record = {
+      id: 'history-ai-off-static-test',
+      type: 'four-runes',
+      category: 'general',
+      timestamp: new Date().toISOString(),
+      selectedRunes: [],
+      interpretation: '<p>歷史靜態牌義保留</p>',
+      isStaticInterp: true,
+    };
+    const checkGate = (available, enabled) => {
+      app.aiInterpretationAvailable = available;
+      app.aiInterpretationEnabled = enabled;
+      app.historyDrawer.open();
+      app.showHistoryDetail(record);
+      const detail = document.getElementById('historyDetail');
+      return {
+        gateCount: detail.querySelectorAll('.interp-ai-gate').length,
+        titleVisible: detail.textContent.includes('AI 智慧解讀（含總體建議、建議與行動）'),
+        unlockCount: detail.querySelectorAll('#hdAiUnlockBtn').length,
+        savedMeaningVisible: detail.textContent.includes('歷史靜態牌義保留'),
+      };
+    };
+    const aiOn = checkGate(true, true);
+    const configOff = checkGate(false, false);
+    const userToggleOff = checkGate(true, false);
+    app.historyDrawer.showList();
+    app.modal.hide('historyModal');
+    return { aiOn, configOff, userToggleOff };
+  });
 
   const fourRuneState = await page.evaluate(async () => {
     const app = window.RuneApp;
@@ -192,6 +224,18 @@ async (page) => {
     && !defaultState.message.includes('功能目前')
     && !defaultState.interpreterLoaded
     && !defaultState.quotaServiceLoaded
+    && historyOffState.aiOn.gateCount === 1
+    && historyOffState.aiOn.titleVisible
+    && historyOffState.aiOn.unlockCount === 1
+    && historyOffState.aiOn.savedMeaningVisible
+    && historyOffState.configOff.gateCount === 0
+    && !historyOffState.configOff.titleVisible
+    && historyOffState.configOff.unlockCount === 0
+    && historyOffState.configOff.savedMeaningVisible
+    && historyOffState.userToggleOff.gateCount === 0
+    && !historyOffState.userToggleOff.titleVisible
+    && historyOffState.userToggleOff.unlockCount === 0
+    && historyOffState.userToggleOff.savedMeaningVisible
     && fourRuneState.title === '符石牌義'
     && fourRuneState.labelOrder.every((index, position, order) =>
       index >= 0 && (position === 0 || index > order[position - 1])
@@ -232,5 +276,5 @@ async (page) => {
     && apiRequests.length === 0
     && pageErrors.length === 0;
 
-  return { defaultState, fourRuneState, enabledState, disabledAgain, cancelledState, configOnState, apiRequests, pageErrors, pass };
+  return { defaultState, historyOffState, fourRuneState, enabledState, disabledAgain, cancelledState, configOnState, apiRequests, pageErrors, pass };
 }

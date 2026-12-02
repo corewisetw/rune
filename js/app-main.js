@@ -698,6 +698,7 @@ class RuneDivinationApp {
      * 用戶主動發起：對歷史紀錄啟用 AI 解讀（用 1 次額度，解讀整筆）
      */
     async _unlockHistoryRecord(record) {
+        if (!this.aiInterpretationAvailable || !this.aiInterpretationEnabled) return;
         const btn = document.getElementById('hdAiUnlockBtn');
         if (btn) { btn.disabled = true; btn.textContent = 'AI 解讀中…'; }
 
@@ -756,6 +757,7 @@ class RuneDivinationApp {
         if (idx >= 0) this.currentHistoryIndex = idx;
 
         const isFour = record.type === 'four-runes';
+        const canUseAI = this.aiInterpretationAvailable && this.aiInterpretationEnabled;
 
         const runesHtml = (record.selectedRunes || []).map(r => {
             const posLabel = posMeanings[r.position] || r.position || '';
@@ -781,56 +783,55 @@ class RuneDivinationApp {
                 ? `<div class="${runesClass}">${runesHtml}</div>`
                 : `<div class="hd-empty">（此筆為舊紀錄，無牌陣資料）</div>`
             }
-            <div class="hd-interp">
-                ${(() => {
-                    // 倒數計算（與結果頁 / _restoreLastResult 相同公式）
-                    const getCountdown = () => {
-                        const now = new Date(), tom = new Date(now);
-                        tom.setDate(tom.getDate() + 1); tom.setHours(0, 0, 0, 0);
-                        const s = Math.max(0, Math.ceil((tom - now) / 1000));
-                        return `${Math.floor(s / 3600)} 小時 ${Math.floor((s % 3600) / 60)} 分鐘 ${s % 60} 秒`;
-                    };
-                    const SVG_LOCK    = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-                    const SVG_SPARKLE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`;
-                    const SVG_COFFEE  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>`;
-                    const SVG_CLOCK   = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+            ${(() => {
+                // 倒數計算（與結果頁 / _restoreLastResult 相同公式）
+                const getCountdown = () => {
+                    const now = new Date(), tom = new Date(now);
+                    tom.setDate(tom.getDate() + 1); tom.setHours(0, 0, 0, 0);
+                    const s = Math.max(0, Math.ceil((tom - now) / 1000));
+                    return `${Math.floor(s / 3600)} 小時 ${Math.floor((s % 3600) / 60)} 分鐘 ${s % 60} 秒`;
+                };
+                const SVG_LOCK    = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+                const SVG_SPARKLE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`;
+                const SVG_COFFEE  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>`;
+                const SVG_CLOCK   = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
 
-                    const kofiBtn = this.kofiUrl
-                        ? `<a class="interp-ai-gate__kofi" href="${this.kofiUrl}" target="_blank" rel="noopener noreferrer">${SVG_COFFEE}\u00a0支持免費服務</a>`
-                        : '';
-                    const remaining = this._getQuotaRemaining();
+                const kofiBtn = this.kofiUrl
+                    ? `<a class="interp-ai-gate__kofi" href="${this.kofiUrl}" target="_blank" rel="noopener noreferrer">${SVG_COFFEE}\u00a0支持免費服務</a>`
+                    : '';
+                const remaining = this._getQuotaRemaining();
 
-                    // 統一 AI 閘隕區塊（單一鎖，被選性加入啟用按鈕）
-                    const aiGate = (withUnlock) => `
-                        <div class="interp-ai-gate">
-                            <div class="interp-ai-gate__header">
-                                ${SVG_LOCK}
-                                <span>AI 智慧解讀（含總體建議、建議與行動）</span>
-                            </div>
-                            <div class="interp-ai-gate__meta">
-                                ${SVG_CLOCK}
-                                今日已達上限，將於\u00a0<time class="interp-ai-gate__countdown" data-hd-countdown>${getCountdown()}</time>\u00a0後重置
-                                ${kofiBtn}
-                            </div>
-                            ${withUnlock && remaining > 0
-                                ? `<button class="interp-ai-gate__unlock" id="hdAiUnlockBtn">${SVG_SPARKLE}\u00a0啟用 AI 解讀·今日剩 ${remaining} 次</button>`
-                                : ''}
-                        </div>`;
+                // 統一 AI 閘隕區塊（單一鎖，被選性加入啟用按鈕）
+                const aiGate = (withUnlock) => `
+                    <div class="interp-ai-gate">
+                        <div class="interp-ai-gate__header">
+                            ${SVG_LOCK}
+                            <span>AI 智慧解讀（含總體建議、建議與行動）</span>
+                        </div>
+                        <div class="interp-ai-gate__meta">
+                            ${SVG_CLOCK}
+                            今日已達上限，將於\u00a0<time class="interp-ai-gate__countdown" data-hd-countdown>${getCountdown()}</time>\u00a0後重置
+                            ${kofiBtn}
+                        </div>
+                        ${withUnlock && remaining > 0
+                            ? `<button class="interp-ai-gate__unlock" id="hdAiUnlockBtn">${SVG_SPARKLE}\u00a0啟用 AI 解讀·今日剩 ${remaining} 次</button>`
+                            : ''}
+                    </div>`;
 
-                    if (record.interpretation) {
-                        const gate = record.isStaticInterp ? aiGate(true) : '';
-                        return `<div class="interpretation__content">${record.interpretation}</div>${gate}`;
-                    } else {
-                        // 舊版空白紀錄
-                        return `<div class="interp-ai-gate">
-                            <div class="interp-ai-gate__header">${SVG_LOCK}<span>AI 智慧解讀未提供</span></div>
-                            <div class="interp-ai-gate__meta">${SVG_CLOCK}\u00a0當日額度已達上限</div>
-                            ${remaining > 0 ? `<button class="interp-ai-gate__unlock" id="hdAiUnlockBtn">${SVG_SPARKLE}\u00a0啟用 AI 解讀·今日剩 ${remaining} 次</button>` : ''}
-                        </div>`;
-                    }
-                })()
+                let content = '';
+                if (record.interpretation) {
+                    const gate = canUseAI && record.isStaticInterp ? aiGate(true) : '';
+                    content = `<div class="interpretation__content">${record.interpretation}</div>${gate}`;
+                } else if (canUseAI) {
+                    // 舊版空白紀錄：僅在 AI 可用時顯示解鎖入口
+                    content = `<div class="interp-ai-gate">
+                        <div class="interp-ai-gate__header">${SVG_LOCK}<span>AI 智慧解讀未提供</span></div>
+                        <div class="interp-ai-gate__meta">${SVG_CLOCK}\u00a0當日額度已達上限</div>
+                        ${remaining > 0 ? `<button class="interp-ai-gate__unlock" id="hdAiUnlockBtn">${SVG_SPARKLE}\u00a0啟用 AI 解讀·今日剩 ${remaining} 次</button>` : ''}
+                    </div>`;
                 }
-            </div>
+                return content ? `<div class="hd-interp">${content}</div>` : '';
+            })()}
         `;
 
         const total = this.cache.load().length;
@@ -847,11 +848,14 @@ class RuneDivinationApp {
             unlockBtn.addEventListener('click', () => this._unlockHistoryRecord(record));
         }
 
-        // 啟動歷史詳情鎖定區塊的倒數
-        if (record.isStaticInterp || !record.interpretation) {
-            if (this._hdCountdownTimer) clearInterval(this._hdCountdownTimer);
+        // 僅在 AI 閘門存在時維護倒數；AI 關閉時不建立無用 timer。
+        if (this._hdCountdownTimer) {
+            clearInterval(this._hdCountdownTimer);
+            this._hdCountdownTimer = null;
+        }
+        if (document.querySelector('#historyDetail [data-hd-countdown]')) {
             this._hdCountdownTimer = setInterval(() => {
-                const els = document.querySelectorAll('[data-hd-countdown]');
+                const els = document.querySelectorAll('#historyDetail [data-hd-countdown]');
                 if (!els.length) { clearInterval(this._hdCountdownTimer); this._hdCountdownTimer = null; return; }
                 const now = new Date(), tom = new Date(now);
                 tom.setDate(tom.getDate() + 1); tom.setHours(0, 0, 0, 0);
