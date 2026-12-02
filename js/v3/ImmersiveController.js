@@ -38,7 +38,12 @@ class ImmersiveController {
     this._systemRuneId    = null;
 
     this.$idle.classList.add('v3-stage--active');
+    // 呼吸框（div）click + 鍵盤支援
     this.$startBtn.addEventListener('click', () => this._onStart());
+    this.$startBtn.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._onStart(); }
+    });
+    // 問題輸入框 Enter
     this.$qInput?.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); this._onStart(); }
     });
@@ -74,7 +79,7 @@ class ImmersiveController {
     if (!this._app) return;
 
     this.state = 'STARTING';
-    this.$startBtn.disabled = true;
+    this.$startBtn.style.pointerEvents = 'none'; // div 沒有 disabled，用 pointer-events 防重入
     this._pendingQuestion = this.$qInput?.value.trim() || '';
 
     // ── 1. 黑幕淡入
@@ -82,10 +87,6 @@ class ImmersiveController {
 
     // ── 2. IDLE 切 video-mode（框消、「開始占卜」消）
     this.$idle.classList.add('v3-idle--video-mode');
-
-    // 標題文字設透明（稍後在影片上方淡入）
-    const titleEl = this.$idle.querySelector('.v3-idle-title');
-    if (titleEl) { titleEl.style.transition = 'none'; titleEl.style.opacity = '0'; }
 
     // ── 3. 影片就位，淡回（影片可見）
     this.$vidW.classList.add('v3-video--on');
@@ -96,18 +97,11 @@ class ImmersiveController {
     // ── 4. 播影片（有聲音）
     try { await this.$vidW.play(); } catch (e) {
       console.warn('[v3] 影片播放失敗，直接進入石頭階段', e);
-      if (titleEl) { titleEl.style.transition = ''; titleEl.style.opacity = ''; }
       this._startStonePhase();
       return;
     }
 
-    // ── 5. 標題「請靜心沉思」在影片上方淡入
-    if (titleEl) {
-      titleEl.style.transition = 'opacity 1.5s ease';
-      titleEl.style.opacity = '1';
-    }
-
-    // ── 6. 影片結束 → 冥想背景浮現 → 1s後標題淡出 → 2s後石頭登場
+    // ── 5. 影片結束 → 冥想背景浮現 → 2s後石頭登場
     this.$vidW.addEventListener('ended', () => {
       this.$bgMed.classList.add('v3-bg-med--on');
 
@@ -172,11 +166,10 @@ class ImmersiveController {
 
   /* ── 石頭被點選（来自 FallingStoneCanvas） ── */
   _onStoneSelected(idx, imgSrc, pickX, pickY) {
-    // 找第一個空槽
+    // 找第一個空槽（用 _selectedRuneIds 資料層，不依賴 DOM rAF 时残問題）
     let targetSlot = -1;
     for (let i = 0; i < 3; i++) {
-      const el = this.$picked.querySelector(`[data-slot="${i}"]`);
-      if (!el?.classList.contains('v3-picked__item--filled')) {
+      if (this._selectedRuneIds[i] === null || this._selectedRuneIds[i] === undefined) {
         targetSlot = i;
         break;
       }
@@ -184,7 +177,12 @@ class ImmersiveController {
     if (targetSlot === -1) return;
 
     // 儲存 rune ID（從圖片檔名解析）
-    this._selectedRuneIds[targetSlot] = this._extractRuneId(imgSrc);
+    this._selectedRuneIds[targetSlot] = this._extractRuneId(imgSrc) ?? (-(targetSlot + 1)); // null安全備用
+
+    // 同步更新 canvas 計數（若由 _tryPick 呼叫則已全 +1）
+    if (this._stoneFx && this._stoneFx._selected <= targetSlot) {
+      this._stoneFx._selected = targetSlot + 1;
+    }
 
     // 填充槽位圖片
     const item = this.$picked.querySelector(`[data-slot="${targetSlot}"]`);
@@ -194,8 +192,8 @@ class ImmersiveController {
       requestAnimationFrame(() => item.classList.add('v3-picked__item--filled'));
     }
 
-    // 更新計數（直接用 canvas 的選取計數，避免 rAF 競態）
-    const filled = this._stoneFx._selected;
+    // 更新計數（用 _selectedRuneIds 算，不依賴 rAF 時點）
+    const filled = this._selectedRuneIds.filter(v => v !== null).length;
     this.$count.textContent = filled;
 
     // 拾取特效（小金色光環）
@@ -476,12 +474,10 @@ class ImmersiveController {
     this.$shell.style.opacity = '';
     this.$shell.style.pointerEvents = '';
 
-    // 恢復 IDLE 狀態（標題文字、呼吸框）
+    // 恢復 IDLE 狀態
     this.$idle.classList.remove('v3-idle--video-mode');
-    const titleEl = this.$idle.querySelector('.v3-idle-title');
-    if (titleEl) { titleEl.style.transition = ''; titleEl.style.opacity = ''; }
     this.$idle.querySelector('.v3-breathing')?.classList.remove('v3-breathing--fade');
-    this.$startBtn.disabled = false;
+    this.$startBtn.style.pointerEvents = '';
     this.$idle.classList.add('v3-stage--active');
 
     if (this._app) {

@@ -62,10 +62,9 @@
 
       <!-- Stage 1: IDLE_STANDBY -->
       <section id="v3-idle" class="v3-stage">
-        <div class="v3-breathing">
-          <!-- 請靜心沉思：較大標題，影片時浮在畫面上 -->
-          <p class="v3-idle-title">請靜心沉思</p>
-          <!-- 呼吸框：文字改為「開始占卜」-->
+        <!-- 整個呼吸框 = 按鈕 -->
+        <div class="v3-breathing" id="v3-start-btn" role="button" tabindex="0"
+             aria-label="開始占卜">
           <div class="v3-breathing__frame">
             <p class="v3-breathing__text">開始占卜</p>
           </div>
@@ -79,7 +78,6 @@
             autocomplete="off"
             maxlength="80"
           >
-          <button id="v3-start-btn" class="v3-start-btn">開始占卜</button>
         </div>
       </section>
 
