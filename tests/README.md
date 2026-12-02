@@ -82,6 +82,7 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `verify-readings-table.mjs` | 25 顆符石靜態查表解讀完整性 | PORT + SHOT |
 | `verify-rune-fromjson.mjs` | RuneCard.fromJSON 序列化/反序列化正確 | PORT |
 | `verify-manifest-fetch.mjs` | site.webmanifest 本機路徑可正確 fetch（防 404） | PORT |
+| `verify-github-pages-subpath.mjs` | 模擬 GitHub Pages `/rune/` 子路徑，檢查 CSS、JS、符石圖片與手機版溢位 | PORT |
 | `rune-stone-assets-verify.mjs` | 新符石素材集、圖片映射、主畫面使用的圖片 | PORT |
 | `verify-aurora-bg.mjs` | AuroraNebulaCanvas 已載入並運作 | PORT |
 | `interpretation-guard.test.cjs` | 禁用詞、必備牌面關鍵詞、字數／句數／三段格式、重試與純演算法 fallback | `node --test` |
