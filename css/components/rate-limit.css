@@ -230,13 +230,24 @@ body.light-theme .rate-limit__kofi:hover {
 }
 
 .interp-locked__kofi {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px var(--space-sm);
+    border: 1px solid rgba(244, 208, 63, 0.35);
+    border-radius: var(--radius-full);
     font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary);
-    text-decoration: underline;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-accent-secondary);
+    text-decoration: none;
     white-space: nowrap;
-    transition: color 0.2s ease;
+    transition:
+        color var(--duration-fast) var(--easing-ease),
+        border-color var(--duration-fast) var(--easing-ease),
+        background-color var(--duration-fast) var(--easing-ease);
 }
 
 .interp-locked__kofi:hover {
-    color: var(--color-accent-primary);
+    background: rgba(244, 208, 63, 0.1);
+    border-color: rgba(244, 208, 63, 0.6);
+    color: var(--color-accent-light);
 }
