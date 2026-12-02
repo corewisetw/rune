@@ -189,6 +189,9 @@
     margin: 0 auto;
     box-shadow: var(--shadow-sm);
     cursor: pointer;
+    /* [fix] GPU layer 常駐，避免 filter:brightness 在無 GPU layer 時在某些顯卡上變暗 */
+    /* hover 时 will-change:transform 建 GPU layer，brighness 才正常 → hover前就常駐解決 */
+    transform: translateZ(0);
 }
 
 .rune-library__item .rune-card-slot:hover {
