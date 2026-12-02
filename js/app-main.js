@@ -214,6 +214,9 @@ class RuneDivinationApp {
         if (typeof RateLimiter === 'undefined') {
             await this._loadScript('js/services/RateLimiter.js');
         }
+        if (typeof InterpretationGuard === 'undefined') {
+            await this._loadScript('js/services/InterpretationGuard.js');
+        }
         if (typeof AIInterpreter === 'undefined') {
             await this._loadScript('js/services/AIInterpreter.js');
         }
