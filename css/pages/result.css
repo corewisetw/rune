@@ -122,10 +122,10 @@
 /* ==================== AI 解讀區塊 ==================== */
 
 .interpretation {
-    background: rgba(22, 28, 58, 0.88); /* 深靛藍，浮於黑色背景之上 */
+    background: rgb(252 252 252 / 26%);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--gold-55);  /* 金邊加強，讓面板邊界清晰 */
+    border: none;
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin: var(--space-xl) 0;
@@ -191,7 +191,7 @@
 }
 
 .interpretation__content {
-    color: var(--text-secondary);      /* 星藍白，深底高可讀 */
+    color: #f6f6f6;
     line-height: 1.70;
 }
 
