@@ -40,6 +40,38 @@
     --color-overlay: rgba(0, 0, 0, 0.8);
     --color-overlay-light: rgba(0, 0, 0, 0.6);
     --color-glow-gold: rgba(212, 175, 55, 0.3);
+
+    /* ==================== 語意 Token 層 ==================== */
+
+    /* ── 毛玻璃 Modal ── */
+    --glass-bg:          rgba(8, 8, 22, 0.58);     /* 深黑玻璃底（穿透感平衡）*/
+    --glass-bg-deep:     rgba(4, 4, 12, 0.82);     /* 更深（全屏 modal）*/
+    --glass-blur:        blur(20px) saturate(1.5);
+    --glass-border:      rgba(212, 175, 55, 0.18); /* 金邊 normal */
+    --glass-border-mid:  rgba(212, 175, 55, 0.32); /* 金邊 hover */
+
+    /* ── 金色互動公式（全站統一 hover 規則）── */
+    --gold-bg-rest:      rgba(212, 175, 55, 0.08);
+    --gold-bg-hover:     rgba(212, 175, 55, 0.18);
+    --gold-bg-active:    rgba(212, 175, 55, 0.28);
+    --gold-border-rest:  rgba(212, 175, 55, 0.25);
+    --gold-border-hover: rgba(212, 175, 55, 0.55);
+    --gold-text-rest:    #d4af37;
+    --gold-text-hover:   #f0d060;
+
+    /* ── Warning badge ── */
+    --warning-bg:        rgba(245, 166, 35, 0.10);
+    --warning-border:    rgba(245, 166, 35, 0.30);
+
+    /* ── 頁面層次 Surface ── */
+    --surface-page:      #0a0a18;
+    --surface-card:      rgba(14, 14, 28, 0.90);
+    --surface-elevated:  rgba(22, 22, 42, 0.90);
+    --surface-hover:     rgba(30, 30, 55, 0.90);
+
+    /* ── 通用邊框 ── */
+    --border-subtle:     rgba(255, 255, 255, 0.07);
+    --border-gold:       rgba(212, 175, 55, 0.25);
     
     /* ==================== 間距系統 ==================== */
     

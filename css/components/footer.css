@@ -43,7 +43,7 @@
 
 /* ── 側邊選單的 Ko-fi 連結 ───────────────────────────────────────────── */
 .side-menu__link--kofi {
-    color: #c8a84b !important;
+    color: var(--gold-text-rest) !important;
     margin-top: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
     padding-top: 16px !important;

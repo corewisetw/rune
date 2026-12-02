@@ -20,9 +20,9 @@
 
 /* navbar feature 按鈕風格 */
 .history__clear {
-    background: rgba(212, 175, 55, 0.08);
-   
-    color: var(--color-accent-secondary);
+    background: var(--gold-bg-rest);
+    border: 1px solid var(--gold-border-rest);
+    color: var(--gold-text-rest);
     border-radius: var(--radius-full);
     padding: 0.3rem var(--space-md);
     font-size: var(--font-size-sm);
@@ -39,8 +39,9 @@
 }
 
 .history__clear:hover {
-    background: rgba(212, 175, 55, 0.18);
-    border-color: rgba(255, 255, 255, 0.85);
+    background: var(--gold-bg-hover);
+    border-color: var(--gold-border-hover);
+    color: var(--gold-text-hover);
 }
 
 /* 第二次確認狀態 */
@@ -89,8 +90,8 @@
 .history__no-ai {
     font-size: 10px;
     color: var(--color-warning);
-    background: rgba(245, 166, 35, 0.1);
-    border: 1px solid rgba(245, 166, 35, 0.3);
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
     border-radius: var(--radius-full);
     padding: 2px 7px;
     white-space: nowrap;
@@ -114,9 +115,9 @@
     width: 34px;
     height: 34px;
     font-size: 1.25rem;
-    color: var(--color-accent-primary);
+    color: var(--gold-text-rest);
     background: rgba(10, 10, 20, 0.5);
-    border: 1px solid rgba(212, 175, 55, 0.18);
+    border: 1px solid var(--gold-border-rest);
     border-radius: 5px;
 }
 

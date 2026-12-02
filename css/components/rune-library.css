@@ -111,9 +111,9 @@
 
 .rune-detail__tag {
     font-size: var(--font-size-sm);
-    color: #efca52;
-    background: rgb(249 228 159 / 17%);
-    border: 1px solid #9c9a9a69;
+    color: var(--gold-text-rest);
+    background: var(--gold-bg-rest);
+    border: 1px solid var(--gold-border-rest);
     border-radius: var(--radius-full);
     padding: var(--space-xs) var(--space-md);
 }

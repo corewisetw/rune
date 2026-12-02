@@ -233,11 +233,11 @@ body.light-theme .rate-limit__kofi:hover {
     display: inline-flex;
     align-items: center;
     padding: 3px var(--space-sm);
-    border: 1px solid rgba(244, 208, 63, 0.35);
+    border: 1px solid var(--gold-border-rest);
     border-radius: var(--radius-full);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-accent-secondary);
+    color: var(--gold-text-rest);
     text-decoration: none;
     white-space: nowrap;
     transition:
@@ -247,7 +247,7 @@ body.light-theme .rate-limit__kofi:hover {
 }
 
 .interp-locked__kofi:hover {
-    background: rgba(244, 208, 63, 0.1);
-    border-color: rgba(244, 208, 63, 0.6);
-    color: var(--color-accent-light);
+    background: var(--gold-bg-hover);
+    border-color: var(--gold-border-hover);
+    color: var(--gold-text-hover);
 }
