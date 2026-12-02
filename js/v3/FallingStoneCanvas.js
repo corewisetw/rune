@@ -121,7 +121,14 @@ class FallingStoneCanvas {
         s.selecting = true;
         s.selStart  = performance.now();
         const idx   = this._selected++;
-        // 傳継座標給 controller（拾取特效 + 第一空槽定位）
+        // ══ 關鍵：選中後立刻殺掉所有相同圖片的石頭，防止重複選 ══
+        this._usedSrcs.add(s.imgSrc);
+        for (let j = 0; j < this._stones.length; j++) {
+          const o = this._stones[j];
+          if (o !== s && !o.dead && !o.selecting && o.imgSrc === s.imgSrc) {
+            o.dead = true;
+          }
+        }
         if (this.onSelect) this.onSelect(idx, s.imgSrc, s.x, s.y);
         if (this._selected >= 3) {
           this._stopSpawn();
@@ -141,13 +148,16 @@ class FallingStoneCanvas {
     return (dx * dx) / (rxH * rxH) + (dy * dy) / (ryH * ryH) <= 1.3;
   }
 
-  /* ── Stone factory：只用已載入的圖片 ── */
+  /* ── Stone factory：只用已載入且未被選中的圖片 ── */
   _makeStone(randomY = false) {
-    if (this._imgPool.length === 0) return null; // 無圖片就不生成
+    if (this._imgPool.length === 0) return null;
 
     const W   = this._W;
     const H   = this._H;
-    const img = this._imgPool[Math.floor(Math.random() * this._imgPool.length)];
+    // 從未用的圖片池取（避免和已選石頭重複）
+    const availPool = this._imgPool.filter(i => !this._usedSrcs.has(i.src));
+    const pool2use  = availPool.length ? availPool : this._imgPool;
+    const img = pool2use[Math.floor(Math.random() * pool2use.length)];
 
     // 顯示尺寸：依螢幕寬度縮放
     const targetSize = Math.min(Math.max(W * 0.11, 80), 130);
@@ -287,7 +297,8 @@ class FallingStoneCanvas {
     ctx.clearRect(0, 0, this._W, this._H);
 
     for (const s of this._stones) {
-      if (!s.img) continue;  // 無圖片跳過
+      if (!s.img) continue;
+      if (s.dead && !s.selecting) continue; // 死亡石頭（非選取動畫）不繪製，避免在 filter 前還會顯示一幀
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(s.rot);
