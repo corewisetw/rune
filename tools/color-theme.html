@@ -94,7 +94,7 @@ section > h2 {
 
 /* modal 模擬 */
 .mock-modal {
-    background: var(--glass-bg, rgba(45,42,82,0.75));
+    background: var(--glass-bg, rgba(255,255,255,0.12));
     backdrop-filter: blur(16px);
     border: 1px solid var(--glass-border, rgba(212,175,55,0.28));
     border-radius: 16px;
@@ -227,9 +227,9 @@ section > h2 {
             <div class="swatch__usage">頁面底色（最暗）</div>
         </div>
         <div class="swatch" id="swatch-glass">
-            <div class="swatch__box"><div class="swatch__fill" id="glass-fill" style="background:rgba(45,42,82,0.75)"></div></div>
+            <div class="swatch__box"><div class="swatch__fill" id="glass-fill" style="background:rgba(255,255,255,0.12)"></div></div>
             <div class="swatch__token">--glass-bg</div>
-            <div class="swatch__value" id="glass-value">待調整 ↓</div>
+            <div class="swatch__value" id="glass-value">rgba(255,255,255,0.12)</div>
             <div class="swatch__usage">modal 毛玻璃底（比頁面亮）</div>
         </div>
         <div class="swatch">
@@ -328,7 +328,7 @@ section > h2 {
         <div class="ctx-card">
             <h3>MODAL 玻璃層次</h3>
             <div class="ctx-item"><div class="ctx-dot" style="background:#0a0a18"></div><span class="ctx-name">頁面底色</span><span class="ctx-token">surface-page</span></div>
-            <div class="ctx-item"><div class="ctx-dot" id="glass-dot" style="background:rgba(45,42,82,0.75);border:1px solid rgba(212,175,55,0.28)"></div><span class="ctx-name">Modal 玻璃</span><span class="ctx-token">--glass-bg（待調）</span></div>
+            <div class="ctx-item"><div class="ctx-dot" id="glass-dot" style="background:rgba(255,255,255,0.12);border:1px solid rgba(212,175,55,0.25)"></div><span class="ctx-name">Modal 玻璃</span><span class="ctx-token">rgba(255,255,255,0.12)</span></div>
             <div class="ctx-item"><div class="ctx-dot" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14)"></div><span class="ctx-name">Item row / hd-interp</span><span class="ctx-token">白色overlay 0.07/0.14</span></div>
             <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:10px;color:#888">
                 亮度梯度（灰階安全）：<br>
@@ -379,17 +379,21 @@ section > h2 {
 <!-- ── 4. 實際 Modal 預覽 ── -->
 <section>
     <h2>4 · 實際 Modal 元件預覽（調整 glass-bg 在這裡即時看）</h2>
-
+    <p style="font-size:11px;color:#666;margin-bottom:12px">
+        🎨 <b style="color:#aaa">底色</b>: 調色百 → 即時看 modal 顏色變化 &nbsp;
+        🎨 <b style="color:#aaa">透明度</b>: 調 0.05-0.40 看玻璃淡濃 &nbsp;
+        ⬛ <b style="color:#aaa">切換灰階</b>: 檢查灰階下是否可辨識
+    </p>
     <div style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <label style="font-size:12px;color:#888">glass-bg 底色：
-            <input type="color" id="glassPicker" value="#2d2a52" style="margin-left:6px;cursor:pointer">
+            <input type="color" id="glassPicker" value="#ffffff" style="margin-left:6px;cursor:pointer">
         </label>
         <label style="font-size:12px;color:#888">透明度：
-            <input type="range" id="glassAlpha" min="30" max="95" value="75" style="width:100px;vertical-align:middle">
-            <span id="glassAlphaVal">0.75</span>
+            <input type="range" id="glassAlpha" min="5" max="40" value="12" style="width:100px;vertical-align:middle">
+            <span id="glassAlphaVal">0.12</span>
         </label>
         <button class="toggle-btn" onclick="toggleGrayscale()">⬛ 切換灰階</button>
-        <span style="font-size:11px;color:#555" id="glassCurrent">當前：rgba(45,42,82,0.75)</span>
+        <span style="font-size:11px;color:#555" id="glassCurrent">當前：rgba(255,255,255,0.12)</span>
     </div>
 
     <div class="preview-bg" id="previewBg">
