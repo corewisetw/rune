@@ -116,7 +116,7 @@ class FallingStoneCanvas {
   _tryPick(mx, my) {
     for (let i = this._stones.length - 1; i >= 0; i--) {
       const s = this._stones[i];
-      if (s.dead || s.selecting) continue;
+      if (s.dead || s.selecting || s.dying) continue;
       if (this._hits(s, mx, my)) {
         s.selecting = true;
         s.selStart  = performance.now();
@@ -125,8 +125,9 @@ class FallingStoneCanvas {
         this._usedSrcs.add(s.imgSrc);
         for (let j = 0; j < this._stones.length; j++) {
           const o = this._stones[j];
-          if (o !== s && !o.dead && !o.selecting && o.imgSrc === s.imgSrc) {
-            o.dead = true;
+          if (o !== s && !o.dead && !o.dying && !o.selecting && o.imgSrc === s.imgSrc) {
+            o.dying    = true;
+            o.dieStart = performance.now();
           }
         }
         // 傳 isUpright 給 controller，讓槽位和 session 知道正逆位
@@ -186,6 +187,8 @@ class FallingStoneCanvas {
       selecting: false,
       selStart:  0,
       dead:      false,
+      dying:     false, // 淡出消失中（同圖被消滅）
+      dieStart:  0,
     };
   }
 
@@ -268,6 +271,13 @@ class FallingStoneCanvas {
     for (const s of this._stones) {
       if (s.dead) continue;
 
+      // dying：淡出 400ms 後真正死亡
+      if (s.dying) {
+        s._dieT = (now - s.dieStart) / 400;
+        if (s._dieT >= 1) { s.dead = true; s.dying = false; }
+        continue; // 不做物理
+      }
+
       if (s.selecting) {
         s._selT = (now - s.selStart) / 500; // 500ms 動畫
         if (s._selT > 1) s.dead = true;
@@ -275,7 +285,7 @@ class FallingStoneCanvas {
       }
 
       // hover BEFORE physics — stone stops when mouse is over it
-      s.hovered = this._hits(s, this._mx, this._my);
+      s.hovered = !s.dying && this._hits(s, this._mx, this._my);
       if (s.hovered) { hov = true; continue; }
 
       s.x   += s.vx;
@@ -290,7 +300,7 @@ class FallingStoneCanvas {
     }
 
     this.canvas.style.cursor = (hov && this._selected < 3) ? 'pointer' : 'default';
-    this._stones = this._stones.filter(s => !s.dead || s.selecting);
+    this._stones = this._stones.filter(s => !s.dead || s.selecting || s.dying);
   }
 
   /* ── Render ── */
@@ -306,8 +316,16 @@ class FallingStoneCanvas {
       ctx.rotate(s.rot);
 
       let sc = 1, al = 1;
-      // 懸停時微放大（無光暈，純尺寸）
-      if (s.hovered && !s.selecting) sc = 1.1;
+
+      // dying：淡出 + 縮小（同圖被消滅的石頭）
+      if (s.dying) {
+        const t = Math.min(s._dieT || 0, 1);
+        al = 1 - t;
+        sc = 1 - t * 0.3; // 縮至 70%
+      } else if (s.hovered && !s.selecting) {
+        // 懸停時微放大（無光暈，純尺寸）
+        sc = 1.1;
+      }
 
       if (s.selecting) {
         const t = s._selT || 0;
