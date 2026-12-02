@@ -20,18 +20,23 @@ async (page) => {
 
   // ── B. 點「開始占卜」
   await page.click('#v3-start-btn');
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(700);
 
-  // idle 應消失
-  const idleGone = await page.evaluate(() => {
+  // 新設計：IDLE 變透明（video-mode），不移除 active
+  const idleVideoMode = await page.evaluate(() => {
     const el = document.getElementById('v3-idle');
-    return !(el && el.classList.contains('v3-stage--active'))
+    return !!(el && el.classList.contains('v3-idle--video-mode'))
+  });
+  // actions（輸入框、按鈕）應消失
+  const actionsHidden = await page.evaluate(() => {
+    const el = document.querySelector('.v3-idle-actions');
+    return el && getComputedStyle(el).opacity === '0'
   });
 
   await page.screenshot({ path: SHOT + 'after-start-click.png' });
 
-  // ── C. 強制觸發石頭階段（繞過影片，直接呼叫 controller）
-  await page.waitForTimeout(1000);
+  // ── C. 強制觸發石頭階段
+  await page.waitForTimeout(500);
   await page.evaluate(() => {
     if (window.v3Controller && window.v3Controller.state !== 'STONES') {
       window.v3Controller._startStonePhase()
@@ -46,7 +51,7 @@ async (page) => {
 
   await page.screenshot({ path: SHOT + 'stone-stage.png' });
 
-  // ── D. 石頭 Canvas 存在且有尺寸
+  // ── D. Canvas 存在且有尺寸
   const stoneCvsOk = await page.evaluate(() => {
     const cv = document.getElementById('v3-stone-cvs');
     return !!(cv && cv.width > 0 && cv.height > 0)
@@ -55,36 +60,46 @@ async (page) => {
     const cv = document.getElementById('v3-star-cvs');
     return !!(cv && cv.width > 0)
   });
+  // LightBurstCanvas 也存在
+  const burstCvsOk = await page.evaluate(() => !!document.getElementById('v3-burst-cvs'));
 
-  // ── E. 模擬選 3 顆石頭（直接呼叫 controller callback）
+  // ── E. 模擬選 3 顆（新 callback signature: idx, imgSrc）
   await page.evaluate(() => {
     if (!window.v3Controller) return
-    window.v3Controller._onStoneSelected(0)
-    window.v3Controller._onStoneSelected(1)
-    window.v3Controller._onStoneSelected(2)
+    window.v3Controller._onStoneSelected(0, 'assets/stones/rune-01-fehu.webp')
+    window.v3Controller._onStoneSelected(1, 'assets/stones/rune-05-raidho.webp')
+    window.v3Controller._onStoneSelected(2, 'assets/stones/rune-10-nauthiz.webp')
   });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(400);
 
   const countOk = await page.evaluate(() => {
     const el = document.getElementById('v3-count');
     return el && el.textContent === '3'
   });
-  const slot0 = await page.evaluate(() => {
+  // 新 class 是 v3-picked__item--filled
+  const slot0Filled = await page.evaluate(() => {
     const s = document.querySelector('[data-slot="0"]');
-    return s && s.classList.contains('v3-slot--filled')
+    return s && s.classList.contains('v3-picked__item--filled')
   });
-  const slot2 = await page.evaluate(() => {
+  const slot2Filled = await page.evaluate(() => {
     const s = document.querySelector('[data-slot="2"]');
-    return s && s.classList.contains('v3-slot--filled')
+    return s && s.classList.contains('v3-picked__item--filled')
+  });
+  // 圖片 src 有被設定
+  const imgSrcOk = await page.evaluate(() => {
+    const img = document.getElementById('v3-slot-img-0');
+    return !!(img && img.src.includes('rune'))
   });
 
   await page.screenshot({ path: SHOT + 'stones-selected.png' });
 
-  const pass = idleOk && idleGone && stonesActive && stoneCvsOk && starCvsOk &&
-               countOk && slot0 && slot2;
+  const pass = idleOk && idleVideoMode && stonesActive &&
+               stoneCvsOk && starCvsOk && burstCvsOk &&
+               countOk && slot0Filled && slot2Filled && imgSrcOk;
   return {
-    idleOk, idleGone, stonesActive, stoneCvsOk, starCvsOk,
-    countOk, slot0, slot2,
+    idleOk, idleVideoMode, actionsHidden, stonesActive,
+    stoneCvsOk, starCvsOk, burstCvsOk,
+    countOk, slot0Filled, slot2Filled, imgSrcOk,
     errors: errors.slice(0, 5), pass
   }
 }
