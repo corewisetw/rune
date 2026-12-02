@@ -275,6 +275,9 @@
     pointer-events: none;
     user-select: none;
     display: block;
+    /* [fix] translateZ(0) 常駐 GPU layer，避免 filter:brightness 在某些 GPU/DPR 配置
+       下無 GPU layer 時渲染成問題（部分卡片背景停月暗，hover 才變亮） */
+    transform: translateZ(0);
     filter: brightness(var(--rune-card-background-brightness, 1));
 }
 
