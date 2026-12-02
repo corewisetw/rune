@@ -3,6 +3,9 @@
   "short_name": "盧恩占卜",
   "start_url": "./",
   "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0a0f1e",
+  "background_color": "#0d152e",
   "icons": [
     {
       "src": "assets/icons/android-chrome-192x192.png",
@@ -12,10 +15,8 @@
     {
       "src": "assets/icons/android-chrome-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
-  ],
-  "theme_color": "#0d152e",
-  "background_color": "#0d152e",
-  "display": "standalone"
+  ]
 }
