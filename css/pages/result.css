@@ -122,14 +122,15 @@
 /* ==================== AI 解讀區塊 ==================== */
 
 .interpretation {
-    background: rgba(232, 236, 245, 0.80); /* 亮白毛玻璃，清晰浮出於星空底 */
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(8, 10, 24, 0.78); /* 深藏青玻璃，融入星空背景 */
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--gold-25);  /* 淡金邊框，呼應卡片金飾 */
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin: var(--space-xl) 0;
     min-height: 160px;
+    box-shadow: 0 4px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212,175,55,0.08);
 }
 
 /* Mobile/Tablet: AI 區塊有最大高度，內容可滾動 */
@@ -151,9 +152,9 @@
 
 .interpretation__title {
     font-size: var(--font-size-2xl);
-    color: #141a29;                              /* 深色標題，亮白底上高對比 */
+    color: var(--color-gold);                    /* 金色標題，和卡片金飾一致 */
     padding-left: var(--space-sm);
-    border-left: 3px solid #8b6508;             /* 古銅金，亮底上可讀 */
+    border-left: 3px solid var(--color-gold);    /* 金色左邊框 */
 }
 
 .interpretation__loading {
@@ -190,12 +191,12 @@
 }
 
 .interpretation__content {
-    color: #242b3d;                    /* 深色內文，亮白底上高可讀性 */
-    line-height: 1.70;                 /* 舅適行高，長文興讀 */
+    color: var(--text-secondary);      /* 星藍白，深底高可讀 */
+    line-height: 1.70;
 }
 
 .interpretation__content h4 {
-    color: #141a29;                    /* 深色標題 */
+    color: var(--color-gold);          /* 金色小標，和標題呼應 */
     margin-top: var(--space-lg);
     margin-bottom: var(--space-md);
 }
@@ -205,7 +206,7 @@
 }
 
 .interpretation__content strong {
-    color: #8b6508;                    /* 古銅金，亮底上清晰可讀 */
+    color: var(--color-gold);          /* 金色強調，層次分明 */
 }
 
 /* 占卜紀錄詳情內的解讀文字：溫奇奉色，和黑金主調融合 */
