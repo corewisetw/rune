@@ -30,9 +30,8 @@
 }
 
 .drawer__back:hover {
-    background: var(--gold-08);
-    border-color: var(--gold-25);
-    color: var(--gold-text-hover);
+    background: rgba(255, 255, 255, 0.08); /* 白色 overlay：導航動作，不強調金色 */
+    border-color: rgba(255, 255, 255, 0.20);
 }
 
 /* 詳情頂部工具列：返回 + 計數 */
