@@ -50,35 +50,39 @@ class AIInterpreter {
         const labels     = { past:'過去影響', present:'當下狀況', future:'未來趨勢',
                              overall:'總體建議', guidance:'符文指引' };
 
-        const parts = session.selectedRunes.map((rune, i) => {
-            const runeKey   = rune.name.toLowerCase();
-            const posKey    = posKeys[i] || 'guidance';
-            const runeData  = readings[runeKey];
-            if (!runeData) return null;
+        // 建立 posKey 對应表（rune index → posKey）
+        const runePartsMap = {};
+        session.selectedRunes.forEach((rune, i) => {
+            const runeKey  = rune.name.toLowerCase();
+            const posKey   = posKeys[i] || 'guidance';
+            const runeData = readings[runeKey];
+            if (!runeData) return;
 
-            // 無逆位的符文（reversible:false）只有 upright
-            const orient  = (rune.isReversed && runeData.reversed) ? 'reversed' : 'upright';
-            const text    = runeData[orient]?.[posKey];
-            if (!text) return null;
+            const orient      = (rune.isReversed && runeData.reversed) ? 'reversed' : 'upright';
+            const text        = runeData[orient]?.[posKey];
+            if (!text) return;
 
             const posLabel    = labels[posKey] || posKey;
             const orientLabel = orient === 'reversed' ? '逆位' : '正位';
-            return `<p><strong>${posLabel}</strong>——${rune.name}（${rune.chineseName}）· ${orientLabel}：${text}</p>`;
-        }).filter(Boolean);
+            runePartsMap[posKey] = `<p><strong>${posLabel}</strong>——${rune.name}（${rune.chineseName}）· ${orientLabel}：${text}</p>`;
+        });
+
+        // 顯示順序：過去 → 當下 → 未來 → 總體建議 → 符文指引
+        const displayOrder = posKeys.includes('overall')
+            ? ['past', 'present', 'future', 'overall']   // 四石陣
+            : posKeys;                                    // 其他不動
+        const parts = displayOrder.map(k => runePartsMap[k]).filter(Boolean);
 
         if (parts.length === 0) return null;
 
-        // 整體建議（取所有符石的 overall / guidance 拼出一句）
-        const adviceParts = session.selectedRunes.map(rune => {
-            const runeKey  = rune.name.toLowerCase();
-            const runeData = readings[runeKey];
-            if (!runeData) return null;
-            const orient = (rune.isReversed && runeData.reversed) ? 'reversed' : 'upright';
-            return runeData[orient]?.overall || runeData[orient]?.guidance || null;
-        }).filter(Boolean);
-
-        if (adviceParts.length > 0 && posKeys[0] !== 'overall') {
-            parts.push(`<p><strong>建議與行動</strong><br>${adviceParts[0]}</p>`);
+        // 建議與行動（取第一筆符石的 overall 或 guidance 字段）
+        const firstRune    = session.selectedRunes[0];
+        const firstKey     = firstRune?.name?.toLowerCase();
+        const firstData    = firstKey ? readings[firstKey] : null;
+        const firstOrient  = (firstRune?.isReversed && firstData?.reversed) ? 'reversed' : 'upright';
+        const adviceText   = firstData?.[firstOrient]?.overall || firstData?.[firstOrient]?.guidance;
+        if (adviceText) {
+            parts.push(`<p><strong>建議與行動</strong><br>${adviceText}</p>`);
         }
 
         return parts.join('\n');
@@ -191,8 +195,8 @@ class AIInterpreter {
     async interpret(session) {
         const lang = (typeof navigator !== 'undefined') ? navigator.language : 'zh-TW';
         try {
-            // 1. 優先：數學通譯（RuneMathEngine + AI 潤飾）
-            if (session.type === 'four-runes' && typeof RuneMathEngine !== 'undefined') {
+            // 1. 優先：數學通譯（僅当有後端 AI 潤飾時才起作用；無 API 時跳過此路徑，不顯示結構分析草稿）
+            if (session.type === 'four-runes' && !this.useBackup && typeof RuneMathEngine !== 'undefined') {
                 const mathResult = await this.getMathInterpretation(session);
                 if (mathResult) return mathResult;
             }
