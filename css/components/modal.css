@@ -56,7 +56,7 @@
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
+    /* border: 1px solid var(--glass-border); */
     border-radius: var(--radius-2xl);
     box-shadow:
         0 24px 64px rgba(0, 0, 0, 0.70),
@@ -343,20 +343,20 @@
     .modal {
         padding: var(--space-sm);
     }
-    
+
     .modal__content {
         padding: var(--space-lg);
         max-width: 100%;
     }
-    
+
     .modal__title {
         font-size: var(--font-size-xl);
     }
-    
+
     .modal__footer {
         flex-direction: column;
     }
-    
+
     .modal__footer .btn {
         width: 100%;
     }
