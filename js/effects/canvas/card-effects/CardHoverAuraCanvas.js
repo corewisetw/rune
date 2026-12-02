@@ -3,13 +3,15 @@
  * 支援：sizeScale（粗細）、opacity（濃淡）、speedScale（速度）、inset（邊距微調 px）、enabled（開關）
  *
  * [fix] F12/DevTools 開啟導致動畫偏移的根本修正：
- *   - 移除 _cachedElRect：每幀直接讀 getBoundingClientRect()，確保 viewport 變化後位置立即正確
- *   - 移除 _cachedCanvasRect：canvas position:fixed top:0 left:0，viewport 座標即為畫布座標，offset 恆為 0
- *   - ResizeObserver 取代 window.resize+debounce：canvas 尺寸改變時立即更新，不再有 debounce 延遲偏差
+ *   - 每幀直接讀 getBoundingClientRect()，確保 viewport 變化後位置立即正確
+ *   - ResizeObserver 取代 window.resize+debounce
  *
- * [perf] getComputedStyle 移出 RAF 熱路徑：
- *   - _cachedBorderRadius：在 pointerover 時讀一次 borderTopLeftRadius，之後每幀直接用快取值
- *   - 避免每幀觸發強制 Style Recalculation（約 60fps × getComputedStyle 次數）
+ * [perf] RAF 熱路徑優化：
+ *   - getComputedStyle 移出：pointerover 讀一次快取 _cachedBorderRadius
+ *   - shadowBlur 合批：52 個 tail dots 原本每個指定 shadowBlur，
+ *     現在在迴圈外設一次，迴圈內只改 globalAlpha，迴圈後 reset=0
+ *     GPU 狀態切換：58-68 次/幀 → 3 次/幀
+ *   - particles 物件池：預分配 60 個 slot，不再每幀 push({...})，減少 GC 壓力
  */
 class CardHoverAuraCanvas {
   constructor(options = {}) {
@@ -23,11 +25,16 @@ class CardHoverAuraCanvas {
     this.enabled = options.enabled ?? true;
     this.activeEl = null;
     this.progress = 0;
-    this.particles = [];
     this.rafId = null;
     this.viewW = 0;
     this.viewH = 0;
     this._cachedBorderRadius = 12; // [perf] 快取 borderRadius，避免每幀 getComputedStyle
+
+    // [perf] 物件池：預分配 60 個 particle slot，避免每幀 push({...}) 觸發 GC
+    this._particlePool = Array.from({ length: 60 }, () => ({
+      x: 0, y: 0, vx: 0, vy: 0, r: 0, alpha: 0, active: false
+    }));
+    this._activeParticles = []; // 只存活躍 slot 的引用
 
     // [fix] ResizeObserver 取代 window.resize+debounce
     // canvas 本身 size 改變時立即更新，不受 debounce 延遲影響
@@ -72,7 +79,9 @@ class CardHoverAuraCanvas {
   setEnabled(flag) {
     this.enabled = Boolean(flag);
     if (!this.enabled) {
-      this.particles = [];
+      // 物件池重置
+      this._activeParticles = [];
+      this._particlePool.forEach(p => { p.active = false; });
       this.ctx.clearRect(0, 0, this.viewW, this.viewH);
     } else if (this.activeEl && !this.rafId) {
       this._loop();
@@ -184,50 +193,64 @@ class CardHoverAuraCanvas {
       this._strokeRoundedRect(ctx, x, y, w, h, r);
       ctx.restore();
 
+      // [perf] shadowBlur 合批：迴圈外設一次，迴圈內只改 globalAlpha
+      // 52 個 dots 只觸發 1 次 GPU 狀態切換（原本 52 次）
+      ctx.fillStyle = '#fff5cc';
+      ctx.shadowBlur = 10 * this.sizeScale;
+      ctx.shadowColor = this.color;
       [0, 0.5].forEach(offset => {
         const tailSteps = 26;
         for (let i = 0; i < tailSteps; i++) {
           const p = this._pointOnRoundedRect(x, y, w, h, r, this.progress + offset - i * 0.0038);
           const alpha = (1 - i / tailSteps) * 0.9 * this.opacity;
           const dotR  = ((1 - i / tailSteps) * 2.8 + 0.5) * this.sizeScale;
-          ctx.save();
+          // [perf] 只改 globalAlpha，shadowBlur/Color/fillStyle 在迴圈外已設
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = '#fff5cc';
-          ctx.shadowBlur = 10 * this.sizeScale;
-          ctx.shadowColor = this.color;
           ctx.beginPath();
           ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
         }
       });
 
+      // tail dots 結束後清除狀態
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+
+      // [perf] 物件池取用：找的第一個閒置 slot，不再 push({...}) 觸發 GC
       if (Math.random() < 0.4) {
-        const edgePt = this._pointOnRoundedRect(x, y, w, h, r, Math.random());
-        this.particles.push({
-          x: edgePt.x + (Math.random() - 0.5) * 4,
-          y: edgePt.y + (Math.random() - 0.5) * 4,
-          vx: (Math.random() - 0.5) * 0.4,
-          vy: -0.3 - Math.random() * 0.55,
-          r:  (0.9 + Math.random() * 1.6) * this.sizeScale,
-          alpha: 0.9
-        });
+        const slot = this._particlePool.find(p => !p.active);
+        if (slot) {
+          const edgePt = this._pointOnRoundedRect(x, y, w, h, r, Math.random());
+          slot.x     = edgePt.x + (Math.random() - 0.5) * 4;
+          slot.y     = edgePt.y + (Math.random() - 0.5) * 4;
+          slot.vx    = (Math.random() - 0.5) * 0.4;
+          slot.vy    = -0.3 - Math.random() * 0.55;
+          slot.r     = (0.9 + Math.random() * 1.6) * this.sizeScale;
+          slot.alpha = 0.9;
+          slot.active = true;
+          this._activeParticles.push(slot);
+        }
       }
     }
 
-    this.particles = this.particles.filter(p => {
-      p.x += p.vx; p.y += p.vy; p.alpha -= 0.015;
-      if (p.alpha <= 0) return false;
-      ctx.save();
-      ctx.globalAlpha = p.alpha * this.opacity;
+    // [perf] particles 合批：shadowBlur 設一次，迴圈內只改 globalAlpha
+    // 原本 N 次狀態切換 → 1 次
+    if (this._activeParticles.length > 0) {
       ctx.fillStyle = '#ffe58f';
-      ctx.shadowBlur = 8; ctx.shadowColor = '#ffd700';
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      return true;
-    });
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#ffd700';
+      this._activeParticles = this._activeParticles.filter(p => {
+        p.x += p.vx; p.y += p.vy; p.alpha -= 0.015;
+        if (p.alpha <= 0) { p.active = false; return false; }
+        ctx.globalAlpha = p.alpha * this.opacity;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        return true;
+      });
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+    }
 
-    if ((this.enabled && this.activeEl) || this.particles.length > 0) {
+    if ((this.enabled && this.activeEl) || this._activeParticles.length > 0) {
       this.rafId = requestAnimationFrame(() => this._loop());
     } else {
       this.rafId = null;
