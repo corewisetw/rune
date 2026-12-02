@@ -239,6 +239,7 @@
 
 /* 圖鑑：僅詳情視圖時顯示 */
 #runeLibraryModal.modal--active.is-detail > .modal__nav { display: flex; }
+#historyModal.modal--active.is-detail > .modal__nav          { display: flex; }
 
 @media (max-width: 768px) {
     .modal__nav { font-size: 1.5rem; }

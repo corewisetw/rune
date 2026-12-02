@@ -79,6 +79,7 @@ class RuneDivinationApp {
             listId: 'historyList',
             detailId: 'historyDetail',
             subtitleId: 'historySubtitle',
+            pager: { prevId: 'historyPrev', nextId: 'historyNext', onNavigate: (d) => this.navigateHistory(d) },
             listHint: `最多儲存最近 ${this.cache.MAX_CACHE_SIZE} 局`,
             modal: this.modal
         });
@@ -351,6 +352,11 @@ class RuneDivinationApp {
             if (rm && rm.classList.contains('modal--active')) {
                 if (e.key === 'ArrowLeft') { e.preventDefault(); this.navigateRuneMeaning(-1); }
                 else if (e.key === 'ArrowRight') { e.preventDefault(); this.navigateRuneMeaning(1); }
+                return;
+            }
+            if (this.historyDrawer?.isDetailOpen()) {
+                if (e.key === 'ArrowLeft')  { e.preventDefault(); this.navigateHistory(-1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); this.navigateHistory(1); }
                 return;
             }
             if (!this.libraryDrawer || !this.libraryDrawer.isDetailOpen()) return;
@@ -636,8 +642,23 @@ class RuneDivinationApp {
     /**
      * 顯示單筆紀錄詳情
      */
+    /**
+     * 歷史紀錄左右翻頁
+     */
+    navigateHistory(direction) {
+        const records = this.cache.load();
+        if (!records.length) return;
+        const len = records.length;
+        this.currentHistoryIndex = (((this.currentHistoryIndex ?? 0) + direction) % len + len) % len;
+        this.showHistoryDetail(records[this.currentHistoryIndex]);
+    }
+
     showHistoryDetail(record) {
         const posMeanings = POSITION_MEANINGS;
+        // 追蹤目前在第幾筆（供 navigateHistory 使用）
+        const records = this.cache.load();
+        const idx = records.findIndex(r => r.id === record.id);
+        if (idx >= 0) this.currentHistoryIndex = idx;
 
         const isFour = record.type === 'four-runes';
 
@@ -717,10 +738,12 @@ class RuneDivinationApp {
             </div>
         `;
 
+        const total = this.cache.load().length;
+        const idxNow = this.currentHistoryIndex ?? 0;
         this.historyDrawer.showDetail(html, {
             backLabel: '← 返回',
             subtitle: '單筆紀錄詳情',
-            rightHint: this._formatTime(record.timestamp)
+            counter: `${idxNow + 1} / ${total}`
         });
 
         // 啟用 AI 解讀按鈕
