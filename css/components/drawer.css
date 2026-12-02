@@ -48,4 +48,12 @@
     text-align: center;
 }
 
+/* 歷史詳情：返回鈕右側的時間提示 */
+.drawer__time-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary, #666);
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+}
+
 /* 左右切換鈕已移至 modal.css 的 .modal__nav（共用），此處不再重複定義 */

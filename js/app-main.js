@@ -575,9 +575,6 @@ class RuneDivinationApp {
         const runesClass = isFour ? 'hd-runes hd-runes--four' : 'hd-runes';
 
         const html = `
-            <div class="hd-meta">
-                <span class="history__time">${this._formatTime(record.timestamp)}</span>
-            </div>
             ${record.question ? `<div class="hd-question">${record.question}</div>` : ''}
             ${hasRunes
                 ? `<div class="${runesClass}">${runesHtml}</div>`
@@ -602,7 +599,8 @@ class RuneDivinationApp {
 
         this.historyDrawer.showDetail(html, {
             backLabel: '← 返回',
-            subtitle: '單筆紀錄詳情'
+            subtitle: '單筆紀錄詳情',
+            rightHint: this._formatTime(record.timestamp)
         });
     }
 

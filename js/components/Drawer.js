@@ -53,17 +53,19 @@ class Drawer {
     /**
      * 顯示詳情視圖
      * @param {string} html   詳情主體 HTML（返回鈕與工具列由 Drawer 自動加上）
-     * @param {Object} [opts] { backLabel, subtitle, counter, onBack }
+     * @param {Object} [opts] { backLabel, subtitle, counter, onBack, rightHint }
      */
     showDetail(html, opts = {}) {
-        const { backLabel = '← 返回', subtitle, counter, onBack } = opts;
+        const { backLabel = '← 返回', subtitle, counter, onBack, rightHint } = opts;
         const counterHtml = (this.pager && counter)
             ? `<span class="drawer__counter">${counter}</span>` : '';
+        const rightHintHtml = (!this.pager && rightHint)
+            ? `<span class="drawer__time-hint">${rightHint}</span>` : '';
 
         this.detailEl.innerHTML = `
             <div class="drawer__nav">
                 <button class="drawer__back" data-drawer-back>${backLabel}</button>
-                ${counterHtml}
+                ${counterHtml}${rightHintHtml}
             </div>
             ${html}`;
 
