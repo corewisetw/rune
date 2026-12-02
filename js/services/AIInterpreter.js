@@ -11,6 +11,7 @@ class AIInterpreter {
         this.useBackup = !apiUrl;
         this.timeout = 30000;
         this._readingsCache = null; // 快取 rune-readings.json
+        this.outputGuard = typeof InterpretationGuard !== 'undefined' ? new InterpretationGuard() : null;
     }
 
     /**
@@ -140,24 +141,55 @@ class AIInterpreter {
         // 無後端：草稿不直接顯示，回傳 null 讓外層走查表
         if (this.useBackup) return null;
 
-        // 有後端：送去 /api/math-interpret 潤飾
-        try {
+        // 有後端：小型 AI 只負責把數學結果寫成散文；內容是否合格由本機機械守門判定。
+        if (!this.outputGuard) {
+            console.warn('[AIInterpreter] InterpretationGuard 未載入，使用純演算法 fallback');
+            return this._algorithmicFallback(session);
+        }
+
+        const requestPolish = async (sourceDraft) => {
             const controller = new AbortController();
             const tid = setTimeout(() => controller.abort(), this.timeout);
-            const res = await fetch(`${this.apiUrl}/api/math-interpret`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ draft }),
-                signal: controller.signal
-            });
-            clearTimeout(tid);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            if (data.success && data.interpretation) return data.interpretation;
+            try {
+                const res = await fetch(`${this.apiUrl}/api/math-interpret`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ draft: sourceDraft }),
+                    signal: controller.signal
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data.success || !data.interpretation) throw new Error(data.error || 'AI 未回傳解讀');
+                return data.interpretation;
+            } finally {
+                clearTimeout(tid);
+            }
+        };
+
+        try {
+            let raw = await requestPolish(draft);
+            let checked = this.outputGuard.evaluate(raw, session);
+            if (!checked.requiresRetry) return checked.html;
+
+            // 僅針對機械檢出的違規重試一次，不要求 AI 自行判斷品質。
+            const violations = checked.issues.map(issue => `- ${issue.code}: ${issue.detail}`).join('\n');
+            const retryDraft = `${draft}\n\n【本次輸出未通過機械檢查，請重新撰寫】\n${violations}\n只輸出三段繁體中文純散文，350～450 字、6～18 句；保留四顆符石各自至少一個關鍵詞，不得出現系統詞、旁白或條列。`;
+            raw = await requestPolish(retryDraft);
+            checked = this.outputGuard.evaluate(raw, session);
+            if (!checked.requiresRetry) return checked.html;
+
+            console.warn('[AIInterpreter] 二次潤飾仍未通過機械檢查，退回純演算法解讀', checked.issues);
         } catch (e) {
-            console.warn('[AIInterpreter] math-interpret 失敗，改走查表', e.message);
+            console.warn('[AIInterpreter] math-interpret 失敗，退回純演算法解讀', e.message);
         }
-        return null; // 失敗 → null → 外層走查表
+        return this._algorithmicFallback(session);
+    }
+
+    /** 純 client-side fallback：不呼叫 AI，僅由抽到的符石與其關鍵詞組合成三段散文。 */
+    _algorithmicFallback(session) {
+        return this.outputGuard
+            ? this.outputGuard.fallback(session)
+            : this.getStaticInterpretation(session);
     }
 
     /**

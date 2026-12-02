@@ -84,6 +84,8 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `verify-manifest-fetch.mjs` | site.webmanifest 本機路徑可正確 fetch（防 404） | PORT |
 | `rune-stone-assets-verify.mjs` | 新符石素材集、圖片映射、主畫面使用的圖片 | PORT |
 | `verify-aurora-bg.mjs` | AuroraNebulaCanvas 已載入並運作 | PORT |
+| `interpretation-guard.test.cjs` | 禁用詞、必備牌面關鍵詞、字數／句數／三段格式、重試與純演算法 fallback | `node --test` |
+| `interpretation-guard-verify.mjs` | Browser lazy-loader、AI 重試一次後退回無禁用詞三段 fallback | PORT |
 
 #### B4. 額度系統
 
