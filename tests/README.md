@@ -52,6 +52,7 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | 腳本 | 在驗什麼 | 改什麼 |
 |---|---|---|
 | `verify-flip-shuffle.mjs` | 完整流程：頁面載入 → 洗牌 Canvas → 結果頁 → 翻牌渲染 | PORT |
+| `verify-mobile-shuffle-bounds.mjs` | 320–430px 手機洗牌/四牌展開無裁切，且無 console INFO/debug 訊息 | PORT |
 | `verify-reversed-flip.mjs` | 逆位翻牌：canvas 建立時旋轉（無閃變） | PORT |
 | `verify-reversed-flip-preload.mjs` | 逆位由下往上揭牌 + 結果頁開啟前預載完成 | PORT |
 | `verify-back-then-flip.mjs` | 翻牌前顯示背面石頭、翻牌後顯示正面符石 | PORT |

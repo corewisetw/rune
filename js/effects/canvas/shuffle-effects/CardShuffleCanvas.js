@@ -12,6 +12,7 @@ class CardShuffleCanvas {
     this.canvas = options.canvas;
     if (!this.canvas) throw new Error('CardShuffleCanvas 需要傳入 canvas 元素');
     this.ctx = this.canvas.getContext('2d');
+    this._visualScale = this.canvas._visualScale ?? 1;
 
     // ── HiDPI 支援 ────────────────────────────────────────────────────
     // 呼叫端應在 canvas 上設 _logicalW/H（CSS viewport 尺寸）
@@ -183,7 +184,10 @@ class CardShuffleCanvas {
     const { ctx } = this;
     const n = Math.min(7, this.cardCount);
     const spread = Math.sin(t * Math.PI);
-    const orbitR = 128 * this._easeOut(spread);
+    const visibleHalfWidth = this._lw / (2 * this._visualScale);
+    const cardHalfWidth = this.cardW * 0.5 + this.cardH * 0.1;
+    const maxOrbitR = Math.max(0, (visibleHalfWidth - cardHalfWidth - 10) / 1.15);
+    const orbitR = Math.min(128, maxOrbitR) * this._easeOut(spread);
 
     // 已移除圓形輔助線，保留純粹牌組慢轉軌跡
 
@@ -331,11 +335,14 @@ class CardShuffleCanvas {
     const duration = 1450 / Math.max(0.3, this.speedScale);
     const startTime = performance.now();
 
+    const visibleHalfWidth = this._lw / (2 * this._visualScale);
+    const cardHalfWidth = this.cardW * 0.5 + this.cardH * 0.1;
+    const sideOffset = Math.max(0, Math.min(150, visibleHalfWidth - cardHalfWidth - 10));
     const targets = (cx, cy) => [
-      { label: '上', x: cx,       y: cy - 82 },
-      { label: '左', x: cx - 150, y: cy + 78 },
-      { label: '中', x: cx,       y: cy + 78 },
-      { label: '右', x: cx + 150, y: cy + 78 }
+      { label: '上', x: cx,                y: cy - 82 },
+      { label: '左', x: cx - sideOffset,   y: cy + 78 },
+      { label: '中', x: cx,                y: cy + 78 },
+      { label: '右', x: cx + sideOffset,   y: cy + 78 }
     ];
 
     const tick = (now) => {

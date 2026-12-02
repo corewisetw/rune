@@ -106,7 +106,9 @@ class RuneDivinationApp {
             this.canvasFx.setBackground('aurora');
             this.canvasFx.setClickEffect('magic-circle');
             this.canvasFx.bindClickSelector(null);
-            window.canvasFx = this.canvasFx;
+            if (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)) {
+                window.canvasFx = this.canvasFx;
+            }
         }
 
         // 卡片 hover 金色光環（preset: aura）
@@ -118,15 +120,6 @@ class RuneDivinationApp {
 
         // 並行的粒子特效（effectsManager）已由素材包 CanvasEffectsManager 取代，不再啟用
         
-        console.log('✅ 盧恩符石占卜應用已啟動 (OOP 架構)');
-        console.log('管理器:', {
-            UI: this.ui,
-            Modal: this.modal,
-            Theme: this.theme,
-            Cache: this.cache,
-            Effects: this.effects
-        });
-
         // 重整頁面時恢復上次結果（手誤重整不回首頁）
         this._restoreLastResult();
     }
@@ -862,6 +855,7 @@ class RuneDivinationApp {
         // 告知 CardShuffleCanvas 邀輯坐標基準（CSS viewport 尺寸）
         canvas._logicalW = lw;
         canvas._logicalH = lh;
+        canvas._visualScale = cssScale;
 
         canvas.style.cssText =
             'position:fixed;top:0;left:0;width:100%;height:100%;' +
@@ -1304,8 +1298,8 @@ let app;
 document.addEventListener('DOMContentLoaded', () => {
     app = new RuneDivinationApp();
 
-    // 將 app 暴露到全局（方便調試）
-    window.RuneApp = app;
-
-    console.log('💡 提示：你可以在控制台使用 window.RuneApp 訪問應用實例');
+    // 僅本機開發環境暴露實例供回歸測試；正式網站不掛出內部狀態。
+    if (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)) {
+        window.RuneApp = app;
+    }
 });
