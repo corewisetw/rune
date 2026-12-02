@@ -2,7 +2,7 @@
 // 偵測目標：開關只控制 AI API；關閉仍顯示符石牌義，開啟才呼叫 AI，並可中止請求。
 // 跑法：node pool-run.mjs tests/verify-ai-interpretation-toggle.mjs
 async (page) => {
-  const PORT = 'http://localhost:8021';
+  const PORT = 'http://localhost:8000';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.setViewportSize({ width: 320, height: 740 });
