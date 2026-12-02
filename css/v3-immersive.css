@@ -50,10 +50,15 @@
   display: flex; flex-direction: column; align-items: center;
   gap: 0;
   animation: v3-breathe 3.6s ease-in-out infinite;
-  transition: opacity 1.5s ease;
+  transition: opacity 0.5s ease;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   outline: none;
+}
+/* 點擊後淡出（意謜） */
+.v3-breathing--gone {
+  opacity: 0 !important;
+  pointer-events: none;
 }
 .v3-breathing--fade { opacity: 0; }
 
@@ -73,9 +78,11 @@
   transition: border-color 0.5s, box-shadow 0.5s;
 }
 @keyframes v3-frame-pulse {
-  0%,100% { border-color: rgba(255,255,255,0.08); box-shadow: none; }
-  50%     { border-color: rgba(255,255,255,0.65);
-            box-shadow: 0 0 22px rgba(255,255,255,0.14), inset 0 0 14px rgba(255,255,255,0.04); }
+  /* 低點更亮，讓按鈕在黑幕上較清楚 */
+  0%,100% { border-color: rgba(255,255,255,0.22);
+            box-shadow: 0 0 8px rgba(255,255,255,0.06); }
+  50%     { border-color: rgba(255,255,255,0.78);
+            box-shadow: 0 0 26px rgba(255,255,255,0.18), inset 0 0 14px rgba(255,255,255,0.05); }
 }
 /* hover：整個框亮度提升，明確告知可點擊 */
 .v3-breathing:hover .v3-breathing__frame {
@@ -101,8 +108,8 @@
 .v3-breathing__frame::before { top: -4px; left: -4px; }
 .v3-breathing__frame::after  { bottom: -4px; right: -4px; }
 @keyframes v3-corner-pulse {
-  0%,100% { background: rgba(255,255,255,0.08); box-shadow: none; }
-  50%     { background: rgba(255,255,255,0.72); box-shadow: 0 0 10px rgba(255,255,255,0.4); }
+  0%,100% { background: rgba(255,255,255,0.25); box-shadow: none; }
+  50%     { background: rgba(255,255,255,0.90); box-shadow: 0 0 12px rgba(255,255,255,0.5); }
 }
 
 /* 框內文字「開始占卜」 */
@@ -120,8 +127,8 @@
   transition: opacity 1.5s ease;
 }
 @keyframes v3-text-pulse {
-  0%,100% { color: rgba(255,255,255,0.3); }
-  50%     { color: rgba(255,255,255,0.7); }
+  0%,100% { color: rgba(255,255,255,0.45); }
+  50%     { color: rgba(255,255,255,0.88); }
 }
 
 /* ── 操作區 ── */
@@ -279,6 +286,10 @@
   position: relative; z-index: 1;
 }
 .v3-picked__item--filled .v3-picked__img { opacity: 1; transform: scale(1) translateY(0); }
+/* 逆位石頭：180°翻轉 */
+.v3-picked__item--filled .v3-picked__img.v3-img--reversed {
+  transform: scale(1) translateY(0) rotate(180deg);
+}
 
 .v3-picked__label {
   font-family: 'Noto Serif TC',serif;
@@ -408,7 +419,8 @@
 }
 .v3-video-text--on {
   opacity: 1;
-  color: rgba(255,255,255,0.75);
+  /* 灰色若隱若現，不要太亮白 */
+  color: rgba(195, 190, 188, 0.48);
 }
 
 /* 隐藏尚未載入圖片的 img（防止移除後出現破圖） */

@@ -33,9 +33,10 @@ class ImmersiveController {
     this._starFx  = null;
     this._pendingQuestion = '';
 
-    // 追蹤用戶選的 rune ID（3個）及系統選的
-    this._selectedRuneIds = [null, null, null];
-    this._systemRuneId    = null;
+    // 追蹤用戶選的 rune ID（3個）、方向及系統選的
+    this._selectedRuneIds     = [null, null, null];
+    this._selectedRuneOrients = [null, null, null]; // true=正位, false=逆位
+    this._systemRuneId        = null;
 
     this.$idle.classList.add('v3-stage--active');
     // 呼吸框（div）click + 鍵盤支援
@@ -83,12 +84,14 @@ class ImmersiveController {
     this._pendingQuestion = this.$qInput?.value.trim() || '';
 
     // ── 1. 黑幕淡入
-    await this._fadeIn(500);
+    await this._fadeIn(400);
 
-    // ── 2. IDLE 切 video-mode（框消、「開始占卜」消）
+    // ── 2. 呼吸框淡出（必須在黑幕期間完成）
+    const $breathing = this.$idle.querySelector('.v3-breathing');
+    if ($breathing) $breathing.classList.add('v3-breathing--gone');
+
+    // ── 3. IDLE 背景透明，影片就位
     this.$idle.classList.add('v3-idle--video-mode');
-
-    // ── 3. 影片就位，淡回（影片可見）
     this.$vidW.classList.add('v3-video--on');
     await this._fadeOut(500);
 
@@ -107,6 +110,12 @@ class ImmersiveController {
       $vt.style.transition = 'opacity 1.5s ease, color 1.5s ease';
       $vt.classList.add('v3-video-text--on');
     }
+    // 5秒後文字淡出
+    clearTimeout(this._videoTextTimer);
+    this._videoTextTimer = setTimeout(() => {
+      const $vt3 = document.getElementById('v3-video-text');
+      if ($vt3) $vt3.classList.remove('v3-video-text--on');
+    }, 5000);
 
     // ── 5. 影片結束 → 冥想背景浮現 → 2s後石頭登場
     this.$vidW.addEventListener('ended', () => {
@@ -138,8 +147,9 @@ class ImmersiveController {
     this.state = 'STONES';
 
     // 重置選取狀態
-    this._selectedRuneIds = [null, null, null];
-    this._systemRuneId    = null;
+    this._selectedRuneIds    = [null, null, null];
+    this._selectedRuneOrients = [null, null, null]; // true=正位, false=逆位
+    this._systemRuneId        = null;
 
     // 石頭 stage 淡入（同時開始物理）
     this.$idle.classList.remove('v3-stage--active'); // 隙藏 IDLE（包含 v3-video-text）
@@ -175,8 +185,8 @@ class ImmersiveController {
     }, 800);
   }
 
-  /* ── 石頭被點選（来自 FallingStoneCanvas） ── */
-  _onStoneSelected(idx, imgSrc, pickX, pickY) {
+  /* ── 石頭被點選（五個參數） ── */
+  _onStoneSelected(idx, imgSrc, pickX, pickY, isUpright = true) {
     // 找第一個空槽（用 _selectedRuneIds 資料層，不依賴 DOM rAF 时残問題）
     let targetSlot = -1;
     for (let i = 0; i < 3; i++) {
@@ -187,19 +197,24 @@ class ImmersiveController {
     }
     if (targetSlot === -1) return;
 
-    // 儲存 rune ID（從圖片檔名解析）
-    this._selectedRuneIds[targetSlot] = this._extractRuneId(imgSrc) ?? (-(targetSlot + 1)); // null安全備用
+    // 儲存 rune ID 和正逆位
+    this._selectedRuneIds[targetSlot]     = this._extractRuneId(imgSrc) ?? (-(targetSlot + 1));
+    this._selectedRuneOrients[targetSlot] = isUpright;
 
-    // 同步更新 canvas 計數（若由 _tryPick 呼叫則已全 +1）
+    // 同步更新 canvas 計數
     if (this._stoneFx && this._stoneFx._selected <= targetSlot) {
       this._stoneFx._selected = targetSlot + 1;
     }
 
-    // 填充槽位圖片
+    // 填充槽位圖片（正逆位功能）
     const item = this.$picked.querySelector(`[data-slot="${targetSlot}"]`);
     if (item) {
       const img = item.querySelector('.v3-picked__img');
-      if (img && imgSrc) img.src = imgSrc;
+      if (img && imgSrc) {
+        img.src = imgSrc;
+        // 逆位則加旋轉 class
+        img.classList.toggle('v3-img--reversed', !isUpright);
+      }
       requestAnimationFrame(() => item.classList.add('v3-picked__item--filled'));
     }
 
@@ -235,9 +250,13 @@ class ImmersiveController {
     }
 
     // 4. 清除圖片（removeAttribute 避免空字串進行網路請求造成破圖）
-    if (img) img.removeAttribute('src');
+    if (img) {
+      img.removeAttribute('src');
+      img.classList.remove('v3-img--reversed'); // 清除逆位樣式
+    }
 
-    this._selectedRuneIds[slotIdx] = null;
+    this._selectedRuneIds[slotIdx]    = null;
+    if (this._selectedRuneOrients) this._selectedRuneOrients[slotIdx] = null;
 
     // 5. 解鎖此圖片，讓石頭可唘再出現
     if (this._stoneFx && oldSrc) {
@@ -354,15 +373,21 @@ class ImmersiveController {
     app.currentSession = new DivinationSession('four-runes', 'general');
     if (this._pendingQuestion) app.currentSession.setQuestion(this._pendingQuestion);
 
-    // 用戶選的 3 顆（rune ID → RuneCard）
+    // 用戶選的 3 顆（rune ID → RuneCard），保留選取時的正逆位
     const usedIds = new Set();
-    const userRunes = this._selectedRuneIds.map(id => {
+    const userRunes = this._selectedRuneIds.map((id, i) => {
       if (!id) return null;
       const rd = app.runesLibrary.find(r => r.id === id);
       if (!rd) return null;
       usedIds.add(id);
       const r = rd.clone();
-      r.randomizeOrientation();
+      // 優先使用選石頭時記錄的方向；若沒有則隨機
+      const isUpright = this._selectedRuneOrients?.[i];
+      if (isUpright !== null && isUpright !== undefined) {
+        r.setOrientation(!isUpright); // setOrientation(isReversed)
+      } else {
+        r.randomizeOrientation();
+      }
       app._preloadRuneFront?.(r).catch(() => {});
       return r;
     });
@@ -445,7 +470,7 @@ class ImmersiveController {
     session.selectedRunes.forEach((rune, i) => {
       const label    = LABELS[i] || rune.position;
       const imgUrl   = window.runeStoneAssets?.getFrontUrl(rune) || '';
-      const reversed = rune.isUpright === false;
+      const reversed = rune.isReversed === true;
 
       const item = document.createElement('div');
       item.className   = 'v3-spread__item';
@@ -477,8 +502,12 @@ class ImmersiveController {
 
     this._stoneFx?.destroy();  this._stoneFx = null;
     this._starFx?.destroy();   this._starFx  = null;
-    this._selectedRuneIds = [null, null, null];
-    this._systemRuneId    = null;
+    this._selectedRuneIds     = [null, null, null];
+    this._selectedRuneOrients  = [null, null, null];
+    this._systemRuneId         = null;
+
+    // 恢復呼吸框
+    this.$idle.querySelector('.v3-breathing')?.classList.remove('v3-breathing--gone');
 
     try { this.$vidW.pause(); this.$vidW.currentTime = 0; } catch (_) {}
     this.$vidW.classList.remove('v3-video--on');

@@ -129,7 +129,8 @@ class FallingStoneCanvas {
             o.dead = true;
           }
         }
-        if (this.onSelect) this.onSelect(idx, s.imgSrc, s.x, s.y);
+        // 傳 isUpright 給 controller，讓槽位和 session 知道正逆位
+        if (this.onSelect) this.onSelect(idx, s.imgSrc, s.x, s.y, s.isUpright);
         if (this._selected >= 3) {
           this._stopSpawn();
           this.canvas.style.cursor = 'default';
@@ -180,6 +181,7 @@ class FallingStoneCanvas {
       ry: drawH / 2,
       img,
       imgSrc:    img.src,
+      isUpright: Math.random() >= 0.5, // 50% 正位 / 50% 逆位
       hovered:   false,
       selecting: false,
       selStart:  0,
@@ -321,6 +323,8 @@ class FallingStoneCanvas {
       }
       ctx.scale(sc, sc);
       ctx.globalAlpha = al;
+      // 逆位石頭：在 scale 後再轉 180°（不影響 scale 尺寸）
+      if (!s.isUpright) ctx.rotate(Math.PI);
 
       // ── 只有選中時才加金色輝光，hover / 一般不加任何 shadow ──
       ctx.shadowOffsetX = 0;
