@@ -2,29 +2,30 @@
  * ImmersiveController — v3 沉浸式流程狀態機
  *
  * 狀態序列：
- *   IDLE → VIDEO_A → STONES → VIDEO_B → RESULT
+ *   IDLE → VIDEO_A → STONES → BURST → RESULT
  *
- * 與 RuneDivinationApp 的整合點：
- *   - attachApp(app) 在 DOMContentLoaded 後、app 初始化完成後呼叫
- *   - _onStart() 自建 three-runes DivinationSession，繞過原本洗牌動畫
- *   - _goToResult() 呼叫 app.showResult() 再淡出 shell
+ * 整合點：
+ *   - 呼吸框懸浮在水滴影片上方，播完後淡出
+ *   - 石頭使用真實 webp 圖片，選中後排入下方大圖槽
+ *   - LightBurstCanvas 取代影片 B 做白光轉場（5秒）
+ *   - 再次占卜 → reset() 重回 IDLE
  */
 class ImmersiveController {
   constructor() {
-    // DOM refs
+    /* ── DOM refs ── */
     this.$shell    = document.getElementById('v3-shell');
     this.$idle     = document.getElementById('v3-idle');
     this.$stones   = document.getElementById('v3-stones');
     this.$vidW     = document.getElementById('v3-vid-water');
-    this.$vidR     = document.getElementById('v3-vid-reveal');
     this.$fade     = document.getElementById('v3-fade');
     this.$bgMed    = document.getElementById('v3-bg-med');
     this.$starCvs  = document.getElementById('v3-star-cvs');
     this.$stoneCvs = document.getElementById('v3-stone-cvs');
+    this.$burstCvs = document.getElementById('v3-burst-cvs');
     this.$hint     = document.getElementById('v3-hint');
     this.$counter  = document.getElementById('v3-counter');
     this.$count    = document.getElementById('v3-count');
-    this.$slots    = document.getElementById('v3-slots');
+    this.$picked   = document.getElementById('v3-picked');
     this.$startBtn = document.getElementById('v3-start-btn');
     this.$qInput   = document.getElementById('v3-question-input');
 
@@ -32,82 +33,88 @@ class ImmersiveController {
     this._app    = null;
     this._stoneFx = null;
     this._starFx  = null;
+    this._burstFx = null;
     this._pendingQuestion = '';
 
-    // 初始：顯示 idle stage
+    // 顯示 IDLE
     this.$idle.classList.add('v3-stage--active');
 
     this.$startBtn.addEventListener('click', () => this._onStart());
-
-    // 鍵盤 Enter 也觸發
     this.$qInput?.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); this._onStart(); }
     });
 
-    console.log('[v3] ImmersiveController 已初始化，等待 app 附加');
+    console.log('[v3] ImmersiveController 已初始化');
   }
 
-  /** 由 app-main.js DOMContentLoaded 中呼叫 */
   attachApp(app) {
     this._app = app;
+
+    /* 再次占卜 → 重回 IDLE（capture 截攔，不觸發 app 原本的 reset） */
+    document.getElementById('newDivinationBtn')
+      ?.addEventListener('click', e => {
+        e.stopImmediatePropagation();
+        this.reset();
+      }, { capture: true });
+
     console.log('[v3] app 已附加');
   }
 
-  /* ══════════════════════════
-     Fade helpers
-     ══════════════════════════ */
+  /* ══ Fade helpers ══ */
   _fade(toOpacity, ms) {
     return new Promise(resolve => {
       this.$fade.style.transition = `opacity ${ms}ms linear`;
-      if (toOpacity >= 1) {
-        this.$fade.classList.add('v3-fade--on');
-      } else {
-        this.$fade.classList.remove('v3-fade--on');
-      }
+      this.$fade.classList.toggle('v3-fade--on', toOpacity >= 1);
       setTimeout(resolve, ms + 15);
     });
   }
   _fadeIn(ms = 150)  { return this._fade(1, ms); }
   _fadeOut(ms = 300) { return this._fade(0, ms); }
 
-  /* ══════════════════════════
-     Step 1: 點擊「開始占卜」
-     ══════════════════════════ */
+  /* ══════════════════════════════════════
+     Step 1：點擊「開始占卜」
+     ══════════════════════════════════════ */
   async _onStart() {
     if (this.state !== 'IDLE') return;
-    if (!this._app) {
-      console.warn('[v3] app 尚未附加，無法開始');
-      return;
-    }
+    if (!this._app) { console.warn('[v3] app 未附加'); return; }
 
     this.state = 'STARTING';
     this.$startBtn.disabled = true;
     this._pendingQuestion = this.$qInput?.value.trim() || '';
 
-    // ── 1. 瞬間切黑（150ms）
+    /* 1. 切黑（短暫，讓切換不突兀） */
     await this._fadeIn(150);
 
-    // ── 2. 隱藏 idle，讓影片準備
-    this.$idle.classList.remove('v3-stage--active');
+    /* 2. IDLE 背景→透明，影片就位 */
+    this.$idle.classList.add('v3-idle--video-mode'); // actions 淡出，bg 透明
     this.$vidW.classList.add('v3-video--on');
 
-    // ── 3. 淡回（影片顯示）
+    /* 3. 淡回（影片從 IDLE 透明背景下方透出，呼吸框懸浮其上） */
     await this._fadeOut(350);
 
     this.state = 'VIDEO_A';
 
-    // ── 4. 播放水滴影片
+    /* 4. 播水滴影片 */
     try { await this.$vidW.play(); } catch (e) {
-      console.warn('[v3] 影片播放失敗（autoplay 受限）', e);
-      // fallback：直接跳到石頭選取
+      console.warn('[v3] 影片播放失敗（autoplay 受限），直接進入石頭階段', e);
       this._startStonePhase();
       return;
     }
 
-    // ── 5. t=2.5s 觸發石頭階段
-    const STONE_CUE = 2.5;
+    /* 5. 在指定時間點觸發石頭 & 淡出呼吸框 */
+    const STONE_CUE   = 2.5;  // 秒：石頭開始落下
+    const FRAME_FADE  = 2.0;  // 秒：呼吸框開始淡出
+
     const onTimeUpdate = () => {
-      if (this.$vidW.currentTime >= STONE_CUE && this.state === 'VIDEO_A') {
+      const ct = this.$vidW.currentTime;
+
+      // 呼吸框開始淡出
+      if (ct >= FRAME_FADE) {
+        this.$idle.querySelector('.v3-breathing')?.classList.add('v3-breathing--fade');
+      }
+
+      // 石頭落下開始
+      if (ct >= STONE_CUE && this.state === 'VIDEO_A') {
         this.$vidW.removeEventListener('timeupdate', onTimeUpdate);
         this.state = 'STONES_ENTER';
         this._startStonePhase();
@@ -115,190 +122,221 @@ class ImmersiveController {
     };
     this.$vidW.addEventListener('timeupdate', onTimeUpdate);
 
-    // ── 6. 影片播完 → 冥想背景浮現
+    /* 6. 影片播完 → 冥想背景浮現 + fallback */
     this.$vidW.addEventListener('ended', () => {
       this.$bgMed.classList.add('v3-bg-med--on');
-      // 若石頭階段尚未啟動（影片極短），補觸發
+      this.$vidW.removeEventListener('timeupdate', onTimeUpdate);
       if (this.state === 'VIDEO_A' || this.state === 'STONES_ENTER') {
-        this.$vidW.removeEventListener('timeupdate', onTimeUpdate);
         this._startStonePhase();
       }
     }, { once: true });
   }
 
-  /* ══════════════════════════
-     Step 2: 石頭選取階段
-     ══════════════════════════ */
+  /* ══════════════════════════════════════
+     Step 2：石頭選取
+     ══════════════════════════════════════ */
   _startStonePhase() {
-    if (this.state !== 'VIDEO_A' &&
-        this.state !== 'STONES_ENTER' &&
-        this.state !== 'STARTING') return;
-
+    if (!['VIDEO_A','STONES_ENTER','STARTING'].includes(this.state)) return;
     this.state = 'STONES';
 
-    // 顯示石頭 stage（半透明疊在影片上）
+    /* 石頭 stage 淡入（疊在影片上層） */
     this.$stones.classList.add('v3-stage--active');
 
-    // 延遲浮現 UI 文字
+    /* 延遲顯示 UI 元素 */
     setTimeout(() => {
       this.$hint.classList.add('v3-hint--on');
       this.$counter.classList.add('v3-counter--on');
-      this.$slots.classList.add('v3-slots--on');
+      this.$picked.classList.add('v3-picked--on');
     }, 700);
 
-    // 星空特效
+    /* 星空 */
     this._starFx = new StarfieldCanvas(this.$starCvs);
     this._starFx.start();
 
-    // 落石特效
+    /* 落石（真實圖片） */
     this._stoneFx = new FallingStoneCanvas({
       canvas: this.$stoneCvs,
-      onSelect: (idx) => this._onStoneSelected(idx),
+      onSelect: (idx, imgSrc) => this._onStoneSelected(idx, imgSrc),
     });
     this._stoneFx.start();
   }
 
-  /* ══════════════════════════
-     石頭被選中
-     ══════════════════════════ */
-  _onStoneSelected(idx) {
-    // 更新計數
+  /* 石頭被點選 */
+  _onStoneSelected(idx, imgSrc) {
     this.$count.textContent = idx + 1;
 
-    // 標記槽位
-    const slot = this.$slots.querySelector(`[data-slot="${idx}"]`);
-    if (slot) slot.classList.add('v3-slot--filled');
+    /* 更新圖片槽 */
+    const item = this.$picked.querySelector(`[data-slot="${idx}"]`);
+    if (item) {
+      const img = item.querySelector('.v3-picked__img');
+      if (img && imgSrc) img.src = imgSrc;
+      // rAF 確保瀏覽器先 layout 再加 filled（觸發 transition）
+      requestAnimationFrame(() => item.classList.add('v3-picked__item--filled'));
+    }
 
     if (idx + 1 >= 3) {
-      // 全部選完，800ms 後進入揭曉
-      setTimeout(() => this._startReveal(), 800);
+      /* 3 顆都選完 → 800ms 後進入白光轉場 */
+      setTimeout(() => this._startBurst(), 800);
     }
   }
 
-  /* ══════════════════════════
-     Step 3: 揭曉影片（黑夜→白光）
-     ══════════════════════════ */
-  async _startReveal() {
+  /* ══════════════════════════════════════
+     Step 3：LightBurst 白光轉場（5 秒）
+     ══════════════════════════════════════ */
+  async _startBurst() {
     if (this.state !== 'STONES') return;
-    this.state = 'VIDEO_B';
+    this.state = 'BURST';
 
-    // 停止特效
+    /* 停止特效 */
     this._stoneFx?.stop();
     this._starFx?.stop();
 
-    // 趁黑幕前建立 session（使用者不會感知到）
+    /* 趁切黑前建立 session */
     this._setupSession();
 
-    // ── 切黑（400ms）
-    await this._fadeIn(400);
+    /* 切黑 */
+    await this._fadeIn(350);
 
-    // ── 收起石頭/冥想舞台與水滴影片
+    /* 收起石頭舞台 */
     this.$stones.classList.remove('v3-stage--active');
     this.$bgMed.classList.remove('v3-bg-med--on');
     try { this.$vidW.pause(); } catch (_) {}
     this.$vidW.classList.remove('v3-video--on');
 
-    // ── 顯示白光揭曉影片
-    this.$vidR.classList.add('v3-video--on');
+    /* 初始化 burst canvas */
+    this._burstFx = new LightBurstCanvas(this.$burstCvs);
 
-    // ── 淡回（影片可見）
-    await this._fadeOut(400);
+    /* 淡回（黑幕消失，burst canvas 開始繪製） */
+    await this._fadeOut(200);
 
-    // ── 播放揭曉影片
-    try { await this.$vidR.play(); } catch (e) {
-      console.warn('[v3] 揭曉影片播放失敗', e);
-      // fallback
-      await this._goToResult();
-      return;
-    }
+    /* ── 5 秒白光動畫 ── */
+    await this._burstFx.play(5000);
 
-    // ── 影片結束 → 進結果頁
-    this.$vidR.addEventListener('ended', async () => {
-      await this._goToResult();
-    }, { once: true });
-
-    // 安全 fallback：影片超過 30 秒未 ended 就強制跳
-    this._revealTimeout = setTimeout(async () => {
-      if (this.state === 'VIDEO_B') await this._goToResult();
-    }, 30000);
+    /* 全白：趁白幕建立結果頁 */
+    await this._goToResult();
   }
 
-  /* ══════════════════════════
+  /* ══════════════════════════════════════
      建立 DivinationSession（three-runes）
-     ══════════════════════════ */
+     ══════════════════════════════════════ */
   _setupSession() {
     const app = this._app;
-    if (!app || !app.runesLibrary) return;
+    if (!app?.runesLibrary) return;
 
-    // 重置防重入旗標
-    app._isShuffling   = false;
+    app._isShuffling    = false;
     app._isInterpreting = false;
     app._preloadedRuneFronts?.clear();
 
-    // 建立三石陣 session
     app.currentSession = new DivinationSession('three-runes', 'general');
-    if (this._pendingQuestion) {
-      app.currentSession.setQuestion(this._pendingQuestion);
-    }
+    if (this._pendingQuestion) app.currentSession.setQuestion(this._pendingQuestion);
 
-    // 隨機抽 3 顆符石（全域 secureShuffle 由 app-main.js 定義）
-    const shuffled = secureShuffle(app.runesLibrary);
-    const runes = shuffled.slice(0, 3).map(runeData => {
-      const r = runeData.clone();
+    /* secureShuffle 是 app-main.js 中的全域函式 */
+    const runes = secureShuffle(app.runesLibrary).slice(0, 3).map(rd => {
+      const r = rd.clone();
       r.randomizeOrientation();
       app._preloadRuneFront?.(r).catch(() => {});
       return r;
     });
     runes.forEach(r => app.currentSession.addRune(r));
 
-    console.log('[v3] session 已建立', app.currentSession.type,
-      runes.map(r => r.name).join(', '));
+    console.log('[v3] session 建立完成：', runes.map(r => r.name).join(' / '));
   }
 
-  /* ══════════════════════════
-     Step 4: 進入結果頁
-     ══════════════════════════ */
+  /* ══════════════════════════════════════
+     Step 4：進入結果頁（從全白淡出）
+     ══════════════════════════════════════ */
   async _goToResult() {
-    if (this.state !== 'VIDEO_B') return;
     this.state = 'RESULT';
-    clearTimeout(this._revealTimeout);
 
-    // ── 切黑
-    await this._fadeIn(400);
+    /* 結果頁 DOM 建置（app.showResult 是 async，包含 AI 請求） */
+    const resultPage = document.getElementById('resultPage');
+    if (resultPage) resultPage.classList.add('v3-result-ready');
 
-    // ── 收起揭曉影片
-    try { this.$vidR.pause(); } catch (_) {}
-    this.$vidR.classList.remove('v3-video--on');
+    if (this._app) await this._app.showResult();
 
-    // ── 呼叫既有的 showResult（非同步：渲染牌面 + 啟動 AI 解讀）
-    if (this._app) {
-      // 加 stagger class（讓 CSS 動畫接手）
-      const resultPage = document.getElementById('resultPage');
-      if (resultPage) resultPage.classList.add('v3-result-ready');
+    /* ── 白幕淡出 → 結果頁浮現 ── */
+    /* Shell 從全白（burst canvas）慢慢透明，結果頁在後面出現 */
+    this.$burstCvs.style.transition = 'opacity 1.4s ease';
+    this.$burstCvs.style.opacity    = '0';
 
-      await this._app.showResult();
-    }
-
-    // ── 淡出 shell，結果頁從背後浮現
-    this.$shell.style.transition = 'opacity 0.9s ease';
-    this.$shell.style.opacity    = '0';
+    this.$shell.style.transition    = 'opacity 1.4s ease';
+    this.$shell.style.opacity       = '0';
     this.$shell.style.pointerEvents = 'none';
 
-    // 同步淡出 overlay（讓結果頁自然出現）
-    await this._fadeOut(600);
-
-    // 完全移除後讓 shell 不佔 z-index
     setTimeout(() => {
       this.$shell.style.display = 'none';
-    }, 1000);
+      this._burstFx?.destroy();
+    }, 1600);
 
-    console.log('[v3] 結果頁已顯示，shell 已退場');
+    console.log('[v3] 結果頁已顯示，shell 退場');
   }
 
-  /* ── Cleanup ── */
+  /* ══════════════════════════════════════
+     再次占卜 → 重設回 IDLE
+     ══════════════════════════════════════ */
+  reset() {
+    this.state = 'IDLE';
+
+    /* 停止所有特效 */
+    this._stoneFx?.destroy();  this._stoneFx = null;
+    this._starFx?.destroy();   this._starFx  = null;
+    this._burstFx?.destroy();  this._burstFx = null;
+
+    /* 影片歸零 */
+    try { this.$vidW.pause(); this.$vidW.currentTime = 0; } catch (_) {}
+    this.$vidW.classList.remove('v3-video--on');
+
+    /* 石頭 stage 收起 */
+    this.$stones.classList.remove('v3-stage--active');
+    this.$bgMed.classList.remove('v3-bg-med--on');
+    this.$hint.classList.remove('v3-hint--on');
+    this.$counter.classList.remove('v3-counter--on');
+    this.$picked.classList.remove('v3-picked--on');
+
+    /* 重設計數 & 圖片槽 */
+    if (this.$count) this.$count.textContent = '0';
+    this.$picked.querySelectorAll('.v3-picked__item').forEach(el => {
+      el.classList.remove('v3-picked__item--filled');
+      const img = el.querySelector('.v3-picked__img');
+      if (img) img.src = '';
+    });
+
+    /* Burst canvas 歸零 */
+    this.$burstCvs.style.transition = '';
+    this.$burstCvs.style.opacity    = '';
+    const bCtx = this.$burstCvs.getContext('2d');
+    if (bCtx) bCtx.clearRect(0, 0, this.$burstCvs.width, this.$burstCvs.height);
+
+    /* 重置問題輸入 */
+    if (this.$qInput) this.$qInput.value = '';
+    this._pendingQuestion = '';
+
+    /* 還原 shell */
+    this.$shell.style.display      = '';
+    this.$shell.style.transition   = '';
+    this.$shell.style.opacity      = '';
+    this.$shell.style.pointerEvents = '';
+
+    /* 重置呼吸框 & IDLE */
+    this.$idle.classList.remove('v3-idle--video-mode');
+    this.$idle.querySelector('.v3-breathing')?.classList.remove('v3-breathing--fade');
+    this.$startBtn.disabled = false;
+    this.$idle.classList.add('v3-stage--active');
+
+    /* 重置 app 狀態 */
+    if (this._app) {
+      this._app._isShuffling    = false;
+      this._app._isInterpreting = false;
+      /* 結果頁回 homepage（讓 UIManager 內部狀態正確） */
+      this._app.ui?.showPage('homepage');
+    }
+
+    console.log('[v3] 已重設回 IDLE');
+  }
+
   destroy() {
     this._stoneFx?.destroy();
     this._starFx?.destroy();
-    clearTimeout(this._revealTimeout);
+    this._burstFx?.destroy();
   }
 }
