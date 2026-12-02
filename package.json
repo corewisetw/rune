@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "npx serve -l 8000",
+    "build:pages": "node scripts/build-pages.mjs",
     "analyze": "node analyze-tarot-site.js",
     "test": "node --test tests/*.test.cjs"
   },

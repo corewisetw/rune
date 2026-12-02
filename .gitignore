@@ -1,5 +1,6 @@
 # 依賴
 node_modules/
+/dist/
 
 # 測試 / 錄製產物
 screenshots/
