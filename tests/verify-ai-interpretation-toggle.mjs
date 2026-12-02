@@ -1,8 +1,8 @@
 // tests/verify-ai-interpretation-toggle.mjs
-// 偵測目標：AI 解讀預設關閉、不會載入/呼叫 AI；手動開啟才解讀，並可再次關閉。
+// 偵測目標：開關只控制 AI API；關閉仍顯示符石牌義，開啟才呼叫 AI，並可中止請求。
 // 跑法：node pool-run.mjs tests/verify-ai-interpretation-toggle.mjs
 async (page) => {
-  const PORT = 'http://localhost:8000';
+  const PORT = 'http://localhost:8021';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.setViewportSize({ width: 320, height: 740 });
@@ -45,6 +45,7 @@ async (page) => {
   const defaultState = await page.evaluate(() => ({
     checked: document.getElementById('aiInterpretationToggle')?.checked,
     status: document.getElementById('aiInterpretationStatus')?.textContent,
+    title: document.getElementById('interpretationTitle')?.textContent,
     configEnabled: window.RUNE_CONFIG.features.aiInterpretationEnabled,
     toggleHidden: document.querySelector('.ai-interpretation-toggle')?.hidden,
     viewportWidth: window.innerWidth,
@@ -54,6 +55,30 @@ async (page) => {
     interpreterLoaded: !!window.RuneApp.interpreter,
     quotaServiceLoaded: !!window.RuneApp.rateLimiter,
   }));
+
+  const fourRuneState = await page.evaluate(async () => {
+    const app = window.RuneApp;
+    const session = new DivinationSession('four-runes', 'love');
+    const runes = [
+      { id: 'fehu', symbol: 'ᚠ', name: 'Fehu', chineseName: '財富', detail: '豐盛' },
+      { id: 'uruz', symbol: 'ᚢ', name: 'Uruz', chineseName: '野牛', detail: '力量牌義' },
+      { id: 'tiwaz', symbol: 'ᛏ', name: 'Tiwaz', chineseName: '戰神', detail: '勇氣牌義' },
+      { id: 'berkano', symbol: 'ᛒ', name: 'Berkano', chineseName: '樺樹', detail: '成長牌義' },
+    ];
+    runes.forEach(rune => session.addRune(new RuneCard({
+      ...rune,
+      meaning: rune.detail,
+      keywords: [],
+      upright: { short: rune.detail, detailed: rune.detail },
+      reversed: { short: `逆位${rune.detail}`, detailed: `逆位${rune.detail}` },
+    })));
+    app.currentSession = session;
+    await app.showResult();
+    return {
+      title: document.getElementById('interpretationTitle')?.textContent,
+      message: document.getElementById('interpretationContent')?.textContent || '',
+    };
+  });
 
   await page.evaluate(() => {
     const app = window.RuneApp;
@@ -82,6 +107,7 @@ async (page) => {
   const enabledState = await page.evaluate(() => ({
     checked: document.getElementById('aiInterpretationToggle')?.checked,
     status: document.getElementById('aiInterpretationStatus')?.textContent,
+    title: document.getElementById('interpretationTitle')?.textContent,
     storedPreference: localStorage.getItem('rune_ai_interpretation_enabled'),
     preferenceReadBack: window.RuneApp._loadAIInterpretationPreference(),
     calls: window.__aiToggleInterpretCalls,
@@ -90,6 +116,7 @@ async (page) => {
   await page.locator('.ai-interpretation-toggle').click();
   const disabledAgain = await page.evaluate(() => ({
     checked: document.getElementById('aiInterpretationToggle')?.checked,
+    title: document.getElementById('interpretationTitle')?.textContent,
     message: document.getElementById('interpretationContent')?.textContent || '',
     storedPreference: localStorage.getItem('rune_ai_interpretation_enabled'),
   }));
@@ -113,6 +140,7 @@ async (page) => {
   await page.waitForTimeout(50);
   const cancelledState = await page.evaluate(() => ({
     checked: document.getElementById('aiInterpretationToggle')?.checked,
+    title: document.getElementById('interpretationTitle')?.textContent,
     message: document.getElementById('interpretationContent')?.textContent || '',
     consumeCalls: window.__aiToggleConsumeCalls,
     requestAborted: window.__aiToggleRequestSignal?.aborted,
@@ -141,6 +169,7 @@ async (page) => {
     enabled: window.RuneApp.aiInterpretationEnabled,
     checked: document.getElementById('aiInterpretationToggle')?.checked,
     toggleHidden: document.querySelector('.ai-interpretation-toggle')?.hidden,
+    title: document.getElementById('interpretationTitle')?.textContent,
     calls: window.__configEnabledInterpretCalls,
   }));
 
@@ -150,19 +179,36 @@ async (page) => {
     && defaultState.toggleHidden === true
     && defaultState.documentWidth <= defaultState.viewportWidth
     && defaultState.toggleWidth === 0
-    && defaultState.message.includes('AI 智慧解讀功能目前由設定關閉')
+    && defaultState.title === '符石牌義'
+    && defaultState.message.includes('Fehu（費胡）- 正位')
+    && defaultState.message.includes('豐盛')
+    && !defaultState.message.includes('功能目前')
     && !defaultState.interpreterLoaded
     && !defaultState.quotaServiceLoaded
+    && fourRuneState.title === '符石牌義'
+    && fourRuneState.message.includes('總體建議')
+    && fourRuneState.message.includes('過去影響')
+    && fourRuneState.message.includes('當下狀況')
+    && fourRuneState.message.includes('未來趋勢')
+    && fourRuneState.message.includes('豐盛')
+    && fourRuneState.message.includes('力量牌義')
+    && fourRuneState.message.includes('勇氣牌義')
+    && fourRuneState.message.includes('成長牌義')
     && enabledState.checked === true
     && enabledState.status === '已開啟'
+    && enabledState.title === 'AI 智慧解讀'
     && enabledState.storedPreference === 'true'
     && enabledState.preferenceReadBack === true
     && enabledState.calls === 1
     && disabledAgain.checked === false
-    && disabledAgain.message.includes('AI 智慧解讀功能目前關閉')
+    && disabledAgain.title === '符石牌義'
+    && disabledAgain.message.includes('豐盛')
+    && !disabledAgain.message.includes('功能目前')
     && disabledAgain.storedPreference === 'false'
     && cancelledState.checked === false
-    && cancelledState.message.includes('AI 智慧解讀功能目前關閉')
+    && cancelledState.title === '符石牌義'
+    && cancelledState.message.includes('豐盛')
+    && !cancelledState.message.includes('功能目前')
     && !cancelledState.message.includes('晚到解讀')
     && cancelledState.consumeCalls === 0
     && cancelledState.requestAborted === true
@@ -171,9 +217,10 @@ async (page) => {
     && configOnState.enabled === true
     && configOnState.checked === true
     && configOnState.toggleHidden === false
+    && configOnState.title === 'AI 智慧解讀'
     && configOnState.calls === 1
     && apiRequests.length === 0
     && pageErrors.length === 0;
 
-  return { defaultState, enabledState, disabledAgain, cancelledState, configOnState, apiRequests, pageErrors, pass };
+  return { defaultState, fourRuneState, enabledState, disabledAgain, cancelledState, configOnState, apiRequests, pageErrors, pass };
 }

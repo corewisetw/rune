@@ -145,23 +145,36 @@ class RuneDivinationApp {
         const toggle = document.getElementById('aiInterpretationToggle');
         const control = toggle?.closest('.ai-interpretation-toggle');
         const status = document.getElementById('aiInterpretationStatus');
+        const title = document.getElementById('interpretationTitle');
         if (control) control.hidden = !this.aiInterpretationAvailable;
         if (toggle) {
             toggle.checked = this.aiInterpretationEnabled;
             toggle.disabled = !this.aiInterpretationAvailable;
         }
         if (status) status.textContent = this.aiInterpretationEnabled ? '已開啟' : '已關閉';
+        if (title) title.textContent = this.aiInterpretationEnabled ? 'AI 智慧解讀' : '符石牌義';
     }
 
-    _showAIInterpretationDisabled() {
+    _showStaticRuneMeanings(session = this.currentSession) {
         this.ui.hideLoading();
         const content = document.getElementById('interpretationContent');
-        if (content) {
-            const message = this.aiInterpretationAvailable
-                ? 'AI 智慧解讀功能目前關閉；開啟上方開關後才會使用 AI 解義。'
-                : 'AI 智慧解讀功能目前由設定關閉。';
-            content.innerHTML = `<p class="interpretation__placeholder">${message}</p>`;
-        }
+        if (!content) return;
+
+        const fragment = document.createDocumentFragment();
+        (session?.selectedRunes || []).forEach((rune, index) => {
+            const paragraph = document.createElement('p');
+            const heading = document.createElement('strong');
+            const position = rune.position || `符石 ${index + 1}`;
+            const description = rune.getFullDescription?.() || rune.name || `符石 ${index + 1}`;
+            const meaning = rune.getDetailedInterpretation?.()
+                || rune.getShortInterpretation?.()
+                || '';
+
+            heading.textContent = `${position}——${description}`;
+            paragraph.append(heading, document.createTextNode(`：${meaning}`));
+            fragment.appendChild(paragraph);
+        });
+        content.replaceChildren(fragment);
     }
 
     setAIInterpretationEnabled(enabled) {
@@ -177,7 +190,7 @@ class RuneDivinationApp {
             this._aiInterpretationAbortController?.abort();
             this._aiInterpretationAbortController = null;
             this._isInterpreting = false;
-            this._showAIInterpretationDisabled();
+            this._showStaticRuneMeanings();
             return;
         }
 
@@ -206,7 +219,7 @@ class RuneDivinationApp {
             const content = document.getElementById('interpretationContent');
 
             if (!this.aiInterpretationEnabled) {
-                this._showAIInterpretationDisabled();
+                this._showStaticRuneMeanings(this.currentSession);
             } else if (content && this.currentSession.interpretation) {
                 if (json.isStaticInterp) {
                     // 恢復 rate-limited 結果：檢查 quota 是否仍超限
@@ -1119,7 +1132,7 @@ class RuneDivinationApp {
         this._isInterpreting = false;
 
         if (!this.aiInterpretationEnabled) {
-            this._showAIInterpretationDisabled();
+            this._showStaticRuneMeanings(session);
             return;
         }
         if (session.interpretation && !session.isStaticInterp) {

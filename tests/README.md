@@ -52,7 +52,7 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | 腳本 | 在驗什麼 | 改什麼 |
 |---|---|---|
 | `verify-flip-shuffle.mjs` | 完整流程：頁面載入 → 洗牌 Canvas → 結果頁 → 翻牌渲染 | PORT |
-| `verify-ai-interpretation-toggle.mjs` | AI 解讀預設關閉；手動開啟才執行，偏好保存且可再次關閉 | PORT |
+| `verify-ai-interpretation-toggle.mjs` | 開關只控制 AI API 呼叫；關閉時仍顯示各符石牌義，手動開啟才執行 AI | PORT |
 | `verify-mobile-shuffle-bounds.mjs` | 320–430px 手機洗牌/四牌展開無裁切，且無 console INFO/debug 訊息 | PORT |
 | `verify-reversed-flip.mjs` | 逆位翻牌：canvas 建立時旋轉（無閃變） | PORT |
 | `verify-reversed-flip-preload.mjs` | 逆位由下往上揭牌 + 結果頁開啟前預載完成 | PORT |
