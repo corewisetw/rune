@@ -148,7 +148,7 @@ class RuneDivinationApp {
         this.ui.hideLoading();
         const content = document.getElementById('interpretationContent');
         if (content) {
-            content.innerHTML = '<p class="interpretation__placeholder">AI 智慧解讀目前已關閉。你可以先依符石自行判讀，或請老師協助解義；需要 AI 時再開啟上方開關。</p>';
+            content.innerHTML = '<p class="interpretation__placeholder">AI 智慧解讀功能目前關閉；開啟上方開關後才會使用 AI 解義。</p>';
         }
     }
 

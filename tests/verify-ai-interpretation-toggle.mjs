@@ -115,7 +115,7 @@ async (page) => {
     && defaultState.status === '已關閉'
     && defaultState.documentWidth <= defaultState.viewportWidth
     && defaultState.toggleWidth > 0
-    && defaultState.message.includes('老師協助')
+    && defaultState.message.includes('AI 智慧解讀功能目前關閉')
     && !defaultState.interpreterLoaded
     && !defaultState.quotaServiceLoaded
     && enabledState.checked === true
@@ -124,10 +124,10 @@ async (page) => {
     && enabledState.preferenceReadBack === true
     && enabledState.calls === 1
     && disabledAgain.checked === false
-    && disabledAgain.message.includes('老師協助')
+    && disabledAgain.message.includes('AI 智慧解讀功能目前關閉')
     && disabledAgain.storedPreference === 'false'
     && cancelledState.checked === false
-    && cancelledState.message.includes('老師協助')
+    && cancelledState.message.includes('AI 智慧解讀功能目前關閉')
     && !cancelledState.message.includes('晚到解讀')
     && cancelledState.consumeCalls === 0
     && cancelledState.requestAborted === true
