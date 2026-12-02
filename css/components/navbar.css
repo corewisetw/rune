@@ -222,7 +222,7 @@
 .navbar__nav-btn--feature:hover {
     background: #4a62884a;
     border-color: rgba(255, 255, 255, 0.45);
-    color: #e8d9b0;
+    color: #ffffff;
 }
 
 /* 首頁時隱藏（由 JS 切換） */
