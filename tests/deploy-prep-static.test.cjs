@@ -20,18 +20,31 @@ test('production SEO URLs stay under /rune while local icon paths remain base-re
     assert.equal(baseHref, './', `Expected relative base href for root and /rune deployments, got: ${baseHref}`);
     assert.match(html, new RegExp(`<link rel="canonical"\\s+href="${siteUrl.replaceAll('.', '\\.')}/">`));
     assert.match(html, new RegExp(`property="og:url"\\s+content="${siteUrl.replaceAll('.', '\\.')}/"`));
-    assert.match(html, new RegExp(`property="og:image"\\s+content="${siteUrl.replaceAll('.', '\\.')}/assets/icons/og-image\\.png"`));
-    assert.match(html, new RegExp(`name="twitter:image"\\s+content="${siteUrl.replaceAll('.', '\\.')}/assets/icons/og-image\\.png"`));
+    assert.match(html, new RegExp(`property="og:image"\\s+content="${siteUrl.replaceAll('.', '\\.')}/assets/og-image/og-image-square-1200x1200\\.jpg"`));
+    assert.match(html, new RegExp('property="og:image:type"\\s+content="image/jpeg"'));
+    assert.match(html, new RegExp('property="og:image:width"\\s+content="1200"'));
+    assert.match(html, new RegExp('property="og:image:height"\\s+content="1200"'));
+    assert.match(html, new RegExp(`name="twitter:image"\\s+content="${siteUrl.replaceAll('.', '\\.')}/assets/og-image/og-image-square-1200x1200\\.jpg"`));
     assert.doesNotMatch(html, /yourdomain\.com/);
 
     for (const [, urlPath] of html.matchAll(/(?:href|src)="((?:\/rune\/)?assets\/icons\/[^"#?]+)"/g)) {
         assert.ok(fs.existsSync(localFileForPath(urlPath)), `Missing referenced asset: ${urlPath}`);
     }
 
-    const og = fs.readFileSync(path.join(root, 'assets/icons/og-image.png'));
-    assert.equal(og.toString('ascii', 1, 4), 'PNG');
-    assert.equal(og.readUInt32BE(16), 1200);
-    assert.equal(og.readUInt32BE(20), 630);
+    const og = fs.readFileSync(path.join(root, 'assets/og-image/og-image-square-1200x1200.jpg'));
+    assert.deepEqual([...og.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+    const meta = require('../js/config/site-meta.js');
+    assert.equal(meta.og.imageWidth, 1200);
+    assert.equal(meta.og.imageHeight, 1200);
+    assert.equal(meta.og.imageType, 'image/jpeg');
+
+    const runePages = fs.readdirSync(path.join(root, 'runes')).filter(file => file.endsWith('.html'));
+    assert.ok(runePages.length > 0);
+    for (const file of runePages) {
+        const page = fs.readFileSync(path.join(root, 'runes', file), 'utf8');
+        assert.match(page, new RegExp(`property="og:image" content="${siteUrl.replaceAll('.', '\\.')}/assets/og-image/og-image-square-1200x1200\\.jpg"`), `${file} has stale OG image`);
+        assert.match(page, /property="og:image:type" content="image\/jpeg"/, `${file} has wrong OG image type`);
+    }
 });
 
 test('PWA manifest and icons resolve under both local root and /rune deployment base', () => {

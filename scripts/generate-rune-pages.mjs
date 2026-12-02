@@ -138,7 +138,10 @@ function buildPage(rune, allRunes) {
   <link rel="canonical"     href="${SITE_URL}/runes/${rune.slug}.html">
   <link rel="icon" type="image/png" sizes="512x512" href="${SITE_PATH}/assets/icons/transparent-symbol/bindrune-gold-512x512.png">
   <meta property="og:url"   content="${SITE_URL}/runes/${rune.slug}.html">
-  <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
+  <meta property="og:image" content="${SITE_URL}/assets/og-image/og-image-square-1200x1200.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
   <meta property="og:title" id="og-title"     content="${esc(langs['zh-TW'].metaTitle)}">
   <meta property="og:type"  content="article">
 
@@ -563,7 +566,10 @@ const indexHtml = `<!DOCTYPE html>
   <link rel="icon" type="image/png" sizes="512x512" href="${SITE_PATH}/assets/icons/transparent-symbol/bindrune-gold-512x512.png">
   <meta property="og:url" content="${SITE_URL}/runes/">
   <meta property="og:title" content="Elder Futhark 24 Runes + Wyrd Blank Rune Guide | Rune">
-  <meta property="og:image" content="${SITE_URL}/assets/icons/og-image.png">
+  <meta property="og:image" content="${SITE_URL}/assets/og-image/og-image-square-1200x1200.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
   <style>
     :root { --bg:#0a0a0a; --bg2:#131620; --text:#e8e6df; --text2:#b0aaa0;
             --gold:#d4af37; --gold2:#f4d03f; --border:#2a2d3e; --r:12px; }
