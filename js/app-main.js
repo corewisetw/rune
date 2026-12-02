@@ -161,10 +161,22 @@ class RuneDivinationApp {
         if (!content) return;
 
         const fragment = document.createDocumentFragment();
-        (session?.selectedRunes || []).forEach((rune, index) => {
+        const runes = [...(session?.selectedRunes || [])];
+        if (session?.type === 'four-runes') {
+            const positionOrder = ['left', 'center', 'right', 'top'];
+            const positionRank = rune => {
+                const rank = positionOrder.indexOf(rune.position);
+                return rank < 0 ? positionOrder.length : rank;
+            };
+            runes.sort((a, b) => positionRank(a) - positionRank(b));
+        }
+
+        runes.forEach((rune, index) => {
             const paragraph = document.createElement('p');
             const heading = document.createElement('strong');
-            const position = rune.position || `符石 ${index + 1}`;
+            const position = session?.type === 'four-runes'
+                ? POSITION_MEANINGS[rune.position] || rune.position || `符石 ${index + 1}`
+                : rune.position || `符石 ${index + 1}`;
             const description = rune.getFullDescription?.() || rune.name || `符石 ${index + 1}`;
             const meaning = rune.getDetailedInterpretation?.()
                 || rune.getShortInterpretation?.()

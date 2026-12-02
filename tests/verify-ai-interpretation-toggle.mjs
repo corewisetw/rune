@@ -2,7 +2,7 @@
 // 偵測目標：開關只控制 AI API；關閉仍顯示符石牌義，開啟才呼叫 AI，並可中止請求。
 // 跑法：node pool-run.mjs tests/verify-ai-interpretation-toggle.mjs
 async (page) => {
-  const PORT = 'http://localhost:8000';
+  const PORT = 'http://localhost:8021';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.setViewportSize({ width: 320, height: 740 });
@@ -65,18 +65,25 @@ async (page) => {
       { id: 'tiwaz', symbol: 'ᛏ', name: 'Tiwaz', chineseName: '戰神', detail: '勇氣牌義' },
       { id: 'berkano', symbol: 'ᛒ', name: 'Berkano', chineseName: '樺樹', detail: '成長牌義' },
     ];
-    runes.forEach(rune => session.addRune(new RuneCard({
-      ...rune,
-      meaning: rune.detail,
-      keywords: [],
-      upright: { short: rune.detail, detailed: rune.detail },
-      reversed: { short: `逆位${rune.detail}`, detailed: `逆位${rune.detail}` },
-    })));
+    const layoutPositions = ['top', 'left', 'center', 'right'];
+    runes.forEach((rune, index) => {
+      const card = new RuneCard({
+        ...rune,
+        meaning: rune.detail,
+        keywords: [],
+        upright: { short: rune.detail, detailed: rune.detail },
+        reversed: { short: `逆位${rune.detail}`, detailed: `逆位${rune.detail}` },
+      });
+      session.addRune(card);
+      card.setPosition(layoutPositions[index]);
+    });
     app.currentSession = session;
     await app.showResult();
+    const message = document.getElementById('interpretationContent')?.textContent || '';
     return {
       title: document.getElementById('interpretationTitle')?.textContent,
-      message: document.getElementById('interpretationContent')?.textContent || '',
+      message,
+      labelOrder: ['過去影響', '當下狀況', '未來趨勢', '總體建議'].map(label => message.indexOf(label)),
     };
   });
 
@@ -186,10 +193,13 @@ async (page) => {
     && !defaultState.interpreterLoaded
     && !defaultState.quotaServiceLoaded
     && fourRuneState.title === '符石牌義'
-    && fourRuneState.message.includes('總體建議')
-    && fourRuneState.message.includes('過去影響')
-    && fourRuneState.message.includes('當下狀況')
-    && fourRuneState.message.includes('未來趋勢')
+    && fourRuneState.labelOrder.every((index, position, order) =>
+      index >= 0 && (position === 0 || index > order[position - 1])
+    )
+    && fourRuneState.message.includes('過去影響——Uruz（野牛）')
+    && fourRuneState.message.includes('當下狀況——Tiwaz（戰神）')
+    && fourRuneState.message.includes('未來趨勢——Berkano（樺樹）')
+    && fourRuneState.message.includes('總體建議——Fehu（財富）')
     && fourRuneState.message.includes('豐盛')
     && fourRuneState.message.includes('力量牌義')
     && fourRuneState.message.includes('勇氣牌義')
