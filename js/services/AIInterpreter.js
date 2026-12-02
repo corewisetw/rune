@@ -28,7 +28,8 @@ class AIInterpreter {
     async _loadReadings() {
         if (this._readingsCache) return this._readingsCache;
         try {
-            const res = await fetch('/rune-readings.json');
+            // Resolve from the document base so local root and production /rune/ builds both work.
+            const res = await fetch('rune-readings.json');
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             this._readingsCache = await res.json();
             return this._readingsCache;

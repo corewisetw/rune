@@ -21,12 +21,17 @@ test('production build stages the app and rewrites paths to /rune/', () => {
     const runePage = fs.readFileSync(path.join(outputDir, 'rune', 'runes', 'fehu.html'), 'utf8');
     const redirects = fs.readFileSync(path.join(outputDir, '_redirects'), 'utf8');
     const previewIndex = fs.readFileSync(path.join(outputDir, 'index.html'), 'utf8');
+    const builtReadings = JSON.parse(fs.readFileSync(path.join(outputDir, 'rune', 'rune-readings.json'), 'utf8'));
+    const sourceReadings = JSON.parse(fs.readFileSync(path.join(root, 'rune-readings.json'), 'utf8'));
+    const interpreter = fs.readFileSync(path.join(outputDir, 'rune', 'js', 'services', 'AIInterpreter.js'), 'utf8');
 
     assert.match(index, /<base href="\/rune\/">/);
     assert.match(index, /href="css\/main\.css"/);
     assert.match(runePage, /href="\/rune\/"/);
     assert.match(redirects, /^\/rune\/runes\/:slug \/rune\/runes\/:slug\.html 200/m);
     assert.match(previewIndex, /url=\/rune\//);
+    assert.match(interpreter, /fetch\(['"]rune-readings\.json['"]\)/);
+    assert.deepEqual(builtReadings, sourceReadings);
     assert.ok(fs.existsSync(path.join(outputDir, 'rune', 'css', 'main.css')));
     assert.ok(fs.existsSync(path.join(outputDir, 'rune', 'js', 'app-main.js')));
   } finally {

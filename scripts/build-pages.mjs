@@ -28,6 +28,7 @@ const staticEntries = [
   'favicon.ico',
   'site.webmanifest',
   'runes-data.js',
+  'rune-readings.json',
   'robots.txt',
   'sitemap.xml',
   'assets',
