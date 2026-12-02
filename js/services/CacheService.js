@@ -56,6 +56,26 @@ class CacheService {
     }
 
     /**
+     * 更新單筆記錄
+     * @param {string} id
+     * @param {Object} changes - 要合並的字段
+     * @returns {boolean}
+     */
+    update(id, changes) {
+        try {
+            const cache = this.load();
+            const idx = cache.findIndex(r => r.id === id);
+            if (idx === -1) return false;
+            cache[idx] = { ...cache[idx], ...changes };
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(cache));
+            return true;
+        } catch (e) {
+            console.error('❌ 更新記錄失敗:', e);
+            return false;
+        }
+    }
+
+    /**
      * 讀取所有快取記錄
      * @returns {Array} 快取記錄陣列
      */

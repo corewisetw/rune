@@ -157,12 +157,12 @@ async (page) => {
   // ── C7：點進詳情有靜態解讀 + notice ──
   await page.locator('#historyList .history__item').first().click();
   await page.waitForTimeout(500);
-  const hasStaticNotice = await page.locator('.hd-static-notice').count();
+  const lockedInDetail = await page.locator('#historyDetail .interp-locked').count();
   const detailInterp = await page.evaluate(() => {
     const el = document.querySelector('#historyDetail .interpretation__content');
     return el?.innerText?.length || 0;
   });
-  results.push({ test: 'C7 詳情有🔒 AI 未解讀 notice', pass: hasStaticNotice === 1, detail: `noticeCount=${hasStaticNotice}` });
+  results.push({ test: 'C7 詳情有 interp-locked 區塊', pass: lockedInDetail >= 1, detail: `lockedCount=${lockedInDetail}` });
   results.push({ test: 'C8 詳情有靜態解讀文字', pass: detailInterp > 20, detail: `len=${detailInterp}` });
 
   await page.click('#closeHistory').catch(() => page.keyboard.press('Escape'));

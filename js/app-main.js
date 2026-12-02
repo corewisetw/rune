@@ -585,6 +585,59 @@ class RuneDivinationApp {
     }
 
     /**
+     * 檢查今日剩餘額度（不需要載入 RateLimiter 服務）
+     */
+    _getQuotaRemaining() {
+        const key   = window.RUNE_CONFIG?.usageLimits?.storageKey || 'rune_quota';
+        const limit = window.RUNE_CONFIG?.usageLimits?.dailyFreeInterpretations || 3;
+        const raw   = localStorage.getItem(key);
+        const quota = raw ? JSON.parse(raw) : null;
+        const today = new Date().toLocaleDateString('sv-SE');
+        const used  = (quota?.date === today) ? (quota.count || 0) : 0;
+        return Math.max(0, limit - used);
+    }
+
+    /**
+     * 用戶主動發起：對歷史紀錄啟用 AI 解讀（用 1 次額度，解讀整筆）
+     */
+    async _unlockHistoryRecord(record) {
+        const btn = document.getElementById('hdAiUnlockBtn');
+        if (btn) { btn.disabled = true; btn.textContent = 'AI 解讀中…'; }
+
+        try {
+            await this._ensureAIServices();
+
+            if (this.rateLimiter.isExceeded()) {
+                this.ui.showToast('AI 解讀額度已用完，請明日再試');
+                if (btn) { btn.disabled = false; btn.textContent = '🤖 啟用 AI 解讀'; }
+                return;
+            }
+
+            this.rateLimiter.consume(); // 1 筆用 1 次額度
+
+            // 從歷史資料重建 session
+            const session = DivinationSession.fromJSON(record);
+
+            // 取得完整 AI 解讀
+            const interpretation = await this.interpreter.interpret(session);
+
+            // 更新快取
+            const updated = { interpretation, isStaticInterp: false };
+            this.cache.update(record.id, updated);
+
+            // 重新顯示詳情（用更新後的記錄）
+            const freshRecord = { ...record, ...updated };
+            this.showHistoryDetail(freshRecord);
+            this.ui.showToast('AI 解讀完成！');
+
+        } catch (e) {
+            console.error('AI 解讀失敗:', e);
+            this.ui.showToast('AI 解讀失敗，請稍後再試');
+            if (btn) { btn.disabled = false; btn.textContent = '🤖 啟用 AI 解讀'; }
+        }
+    }
+
+    /**
      * 顯示單筆紀錄詳情
      */
     showHistoryDetail(record) {
@@ -628,20 +681,31 @@ class RuneDivinationApp {
                             </div>
                         </div>`;
 
+                    const remaining = this._getQuotaRemaining();
+                    const canUnlock = remaining > 0;
+
+                    const unlockBtn = canUnlock
+                        ? `<div class="hd-ai-unlock">
+                            <button class="hd-ai-unlock__btn" id="hdAiUnlockBtn">
+                                🤖 啟用 AI 解讀·今日剩 ${remaining} 次額度
+                            </button>
+                           </div>`
+                        : '';
+
                     if (record.interpretation) {
-                        // 有靜態解讀：顯示內容 + 鎖定標題
+                        // 有靜態解讀：顯示內容 + 鎖定標題 + 選用啟用按鈕
                         const locked = record.isStaticInterp
                             ? (record.type === 'four-runes'
                                 ? lockedBlock('總體建議') + lockedBlock('建議與行動')
                                 : lockedBlock('建議與行動'))
                             : '';
-                        return `<div class="interpretation__content">${record.interpretation}</div>${locked}`;
+                        return `<div class="interpretation__content">${record.interpretation}</div>${locked}${record.isStaticInterp ? unlockBtn : ''}`;
                     } else {
-                        // 舊版空白紀錄：用同樣的鎖定樣式
+                        // 舊版空白紀錄
                         return `<div class="interp-locked">
                             <span class="interp-locked__icon">🔒</span>
                             <span class="interp-locked__text">AI 解讀未提供（當日額度已達上限）</span>
-                        </div>`;
+                        </div>${unlockBtn}`;
                     }
                 })()
                 }
@@ -653,6 +717,12 @@ class RuneDivinationApp {
             subtitle: '單筆紀錄詳情',
             rightHint: this._formatTime(record.timestamp)
         });
+
+        // 啟用 AI 解讀按鈕（如果有的話）
+        const unlockBtn = document.getElementById('hdAiUnlockBtn');
+        if (unlockBtn) {
+            unlockBtn.addEventListener('click', () => this._unlockHistoryRecord(record));
+        }
     }
 
     /**

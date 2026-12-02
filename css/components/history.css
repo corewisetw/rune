@@ -249,6 +249,43 @@
     text-align: center;
 }
 
+/* 啟用 AI 解讀按鈕區 */
+.hd-ai-unlock {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-md);
+}
+
+.hd-ai-unlock__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-lg);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: var(--radius-full);
+    color: var(--color-accent-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    font-family: var(--font-family-base);
+    cursor: pointer;
+    transition:
+        background var(--duration-fast) ease,
+        border-color var(--duration-fast) ease,
+        transform var(--duration-fast) ease;
+}
+
+.hd-ai-unlock__btn:hover:not(:disabled) {
+    background: rgba(212, 175, 55, 0.2);
+    border-color: rgba(212, 175, 55, 0.7);
+    transform: translateY(-1px);
+}
+
+.hd-ai-unlock__btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* 解讀區塊 */
 .hd-interp {
     background: #1e1e1ecc;
