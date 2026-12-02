@@ -122,10 +122,9 @@
 /* ==================== AI 解讀區塊 ==================== */
 
 .interpretation {
-    background: #6666669c;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: var(--radius-xl);
+    background: rgba(255, 255, 255, 0.07);  /* 和 Modal 內嵌卡片一致 */
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: var(--radius-lg);            /* 12px */
     padding: var(--space-xl);
     margin: var(--space-xl) 0;
     min-height: 160px;
@@ -150,7 +149,9 @@
 
 .interpretation__title {
     font-size: var(--font-size-2xl);
-    color: var(--color-accent-primary);
+    color: var(--color-gold);
+    padding-left: var(--space-sm);
+    border-left: 3px solid rgba(212, 175, 55, 0.50); /* 左側金色細線點綴 */
 }
 
 .interpretation__loading {
@@ -187,7 +188,7 @@
 }
 
 .interpretation__content {
-    color: var(--color-text-secondary);
+    color: rgba(242, 232, 210, 0.92); /* 暖奉奉色，高可讀度 */
     line-height: var(--line-height-relaxed);
 }
 

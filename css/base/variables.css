@@ -84,7 +84,7 @@
     --color-success:       #7ed321;
     --color-error:         #d0021b;
     --color-info:          #4a90e2;
-    --color-overlay:       rgba(5, 8, 18, 0.50);  /* 靈蒂深藍透成，讓星空/極光隐約透出 */
+    --color-overlay:       rgba(6, 9, 18, 0.60);  /* 靈蒂深藍，保留星空層次又降低干擾 */
     --color-overlay-light: rgba(0, 0, 0, 0.60);
 
     /* warning 衍生 */
