@@ -31,10 +31,13 @@ const POSITION_MEANINGS = {
 
 class RuneDivinationApp {
     constructor() {
-        // 當前會話與 AI 解讀偏好（新使用者預設關閉）
+        // 當前會話與 AI 解讀偏好（受全域 app-config 開關限制）
         this.currentSession = null;
         this._aiInterpretationPreferenceKey = 'rune_ai_interpretation_enabled';
-        this.aiInterpretationEnabled = this._loadAIInterpretationPreference();
+        this.aiInterpretationAvailable = globalThis.RUNE_CONFIG?.features?.aiInterpretationEnabled === true;
+        const savedAIPreference = this._loadAIInterpretationPreference();
+        this.aiInterpretationEnabled = this.aiInterpretationAvailable
+            && (savedAIPreference === null ? true : savedAIPreference);
         this._aiInterpretationRunId = 0;
         this._aiInterpretationAbortController = null;
 
@@ -128,10 +131,11 @@ class RuneDivinationApp {
         this._restoreLastResult();
     }
 
-    /** 讀取 AI 解讀偏好；未設定時一律預設關閉。 */
+    /** 讀取使用者偏好；未設定時交由 app-config.js 決定初始狀態。 */
     _loadAIInterpretationPreference() {
         try {
-            return localStorage.getItem(this._aiInterpretationPreferenceKey) === 'true';
+            const saved = localStorage.getItem(this._aiInterpretationPreferenceKey);
+            return saved === null ? null : saved === 'true';
         } catch {
             return false;
         }
@@ -139,8 +143,13 @@ class RuneDivinationApp {
 
     _syncAIInterpretationToggle() {
         const toggle = document.getElementById('aiInterpretationToggle');
+        const control = toggle?.closest('.ai-interpretation-toggle');
         const status = document.getElementById('aiInterpretationStatus');
-        if (toggle) toggle.checked = this.aiInterpretationEnabled;
+        if (control) control.hidden = !this.aiInterpretationAvailable;
+        if (toggle) {
+            toggle.checked = this.aiInterpretationEnabled;
+            toggle.disabled = !this.aiInterpretationAvailable;
+        }
         if (status) status.textContent = this.aiInterpretationEnabled ? '已開啟' : '已關閉';
     }
 
@@ -148,12 +157,16 @@ class RuneDivinationApp {
         this.ui.hideLoading();
         const content = document.getElementById('interpretationContent');
         if (content) {
-            content.innerHTML = '<p class="interpretation__placeholder">AI 智慧解讀功能目前關閉；開啟上方開關後才會使用 AI 解義。</p>';
+            const message = this.aiInterpretationAvailable
+                ? 'AI 智慧解讀功能目前關閉；開啟上方開關後才會使用 AI 解義。'
+                : 'AI 智慧解讀功能目前由設定關閉。';
+            content.innerHTML = `<p class="interpretation__placeholder">${message}</p>`;
         }
     }
 
     setAIInterpretationEnabled(enabled) {
-        this.aiInterpretationEnabled = Boolean(enabled);
+        const requested = Boolean(enabled);
+        this.aiInterpretationEnabled = this.aiInterpretationAvailable && requested;
         this._syncAIInterpretationToggle();
         try {
             localStorage.setItem(this._aiInterpretationPreferenceKey, String(this.aiInterpretationEnabled));

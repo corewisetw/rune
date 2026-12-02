@@ -21,6 +21,7 @@ async (page) => {
     localStorage.removeItem('rune_quota');
     localStorage.setItem('rune_ai_interpretation_enabled', 'true');
     sessionStorage.removeItem('rune_last_result');
+    window.RuneApp.aiInterpretationAvailable = true;
     window.RuneApp.aiInterpretationEnabled = true;
   });
 

@@ -157,6 +157,10 @@
     gap: var(--space-md);
 }
 
+.ai-interpretation-toggle[hidden] {
+    display: none;
+}
+
 .ai-interpretation-toggle {
     position: relative;
     display: inline-flex;

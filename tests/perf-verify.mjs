@@ -18,6 +18,7 @@ async (page) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(PORT + '/', { waitUntil: 'networkidle' });
   await page.evaluate(() => {
+    window.RuneApp.aiInterpretationAvailable = true;
     window.RuneApp.aiInterpretationEnabled = true; // 此回歸測試明確驗證完整 AI 流程
     localStorage.setItem('rune_ai_interpretation_enabled', 'true');
   });
