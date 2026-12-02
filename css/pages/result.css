@@ -122,8 +122,10 @@
 /* ==================== AI 解讀區塊 ==================== */
 
 .interpretation {
-    background: rgba(16, 22, 38, 0.86);  /* 深藍灰穩定底，減少星點干擾 */
-    border: 1px solid rgba(212, 175, 55, 0.30);
+    background: rgba(26, 33, 52, 0.88);  /* 深藍灰，比星空背景明顯亮一階 */
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(212, 175, 55, 0.32);
     border-radius: var(--radius-lg);
     padding: var(--space-xl);
     margin: var(--space-xl) 0;
@@ -188,7 +190,7 @@
 }
 
 .interpretation__content {
-    color: rgba(248, 243, 232, 0.95); /* 更亮暖白，深色底內高對比 */
+    color: #f3efe6;                    /* 高對比暖白，深色底內清晰易讀 */
     line-height: var(--line-height-relaxed);
 }
 

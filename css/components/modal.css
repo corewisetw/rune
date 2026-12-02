@@ -188,14 +188,15 @@
     font-size: 1.8rem;
     font-weight: var(--font-weight-bold);
     line-height: 1;
-    color: #e5c158;
-    background: rgba(18, 25, 44, 0.85);
-    border: 1px solid rgba(212, 175, 55, 0.35);
+    color: #f0d060;
+    background: rgba(36, 44, 66, 0.92);    /* 深藍灰、比黑色背景明顯亮一階 */
+    border: 1px solid rgba(212, 175, 55, 0.45);
     border-radius: var(--radius-md);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     cursor: pointer;
     z-index: calc(var(--z-index-modal) + 10);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     transition:
         color            var(--duration-fast) var(--easing-ease),
         background-color var(--duration-fast) var(--easing-ease),
@@ -224,8 +225,8 @@
 }
 
 .modal__nav:hover {
-    background: rgba(212, 175, 55, 0.18);
-    border-color: rgba(212, 175, 55, 0.65);
+    background: rgba(212, 175, 55, 0.22);
+    border-color: rgba(212, 175, 55, 0.75);
     color: #f0d060;
 }
 
