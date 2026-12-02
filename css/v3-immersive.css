@@ -112,7 +112,9 @@
   color: rgba(255,255,255,0.5);
   letter-spacing: 0.5em;
   text-align: center;
-  margin: 0; padding-right: 0.5em;
+  margin: 0; padding: 0;
+  /* translateX 補正 letter-spacing 右偏：0.5em/2 */
+  transform: translateX(0.25em);
   user-select: none;
   animation: v3-text-pulse 3.6s ease-in-out infinite;
   transition: opacity 1.5s ease;
@@ -191,10 +193,11 @@
 
 .v3-hint {
   position: absolute; top: 11%; left: 50%; transform: translateX(-50%);
-  color: rgba(255,255,255,0.5); font-family: 'Noto Serif TC',serif;
-  font-size: clamp(13px,2.8vw,17px); letter-spacing: 0.3em; text-align: center;
+  color: rgba(255,255,255,0.78); font-family: 'Noto Serif TC',serif;
+  font-size: clamp(15px,3.2vw,20px); letter-spacing: 0.35em; text-align: center;
   pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
-  white-space: nowrap; z-index: 3; padding-right: 0.3em;
+  white-space: nowrap; z-index: 3; padding-right: 0.35em;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.6);
 }
 .v3-hint--on { opacity: 1; }
 
@@ -243,9 +246,19 @@
   border: 1px solid rgba(255,255,255,0.08);
   transition: border-color 0.4s, box-shadow 0.4s;
 }
+/* 石頭落入槽位：路小聞轉諟動畫 (pop flash) */
 .v3-picked__item--filled .v3-picked__ring {
   border-color: rgba(255,210,70,0.45);
   box-shadow: 0 0 14px rgba(255,210,70,0.1);
+  animation: v3-slot-pop 0.75s ease-out;
+}
+@keyframes v3-slot-pop {
+  0%   { transform: scale(1.4); border-color: rgba(255,255,255,0.9);
+         box-shadow: 0 0 30px rgba(255,255,255,0.5); }
+  40%  { transform: scale(1.1); border-color: rgba(255,210,70,0.9);
+         box-shadow: 0 0 22px rgba(255,210,70,0.4); }
+  100% { transform: scale(1);   border-color: rgba(255,210,70,0.45);
+         box-shadow: 0 0 14px rgba(255,210,70,0.1); }
 }
 .v3-picked__item--system .v3-picked__ring {
   border-style: dashed; border-color: rgba(255,255,255,0.12);
@@ -370,4 +383,30 @@
 @keyframes v3-card-rise {
   from { opacity:0; transform:translateY(28px); }
   to   { opacity:1; transform:translateY(0); }
+}
+
+/* ══════════════
+   影片播放時淡入的「請靜心沉思」
+   畫面中央下方 margin+1rem
+   ══════════════ */
+.v3-video-text {
+  /* 絕對定位在 #v3-idle 內：畫面中心下方外距 */
+  position: absolute;
+  top: calc(50% + clamp(75px,12vw,105px) + 1rem);
+  left: 50%; transform: translateX(-50%);
+  font-family: 'Noto Serif TC','Georgia','宋體',serif;
+  font-size: clamp(15px,3.5vw,20px);
+  color: rgba(255,255,255,0); /* 初始透明 */
+  letter-spacing: 0.5em;
+  padding-left: 0.5em; /* letter-spacing 補倵 */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  z-index: 11; /* 高於影片層 */
+  white-space: nowrap;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.7);
+}
+.v3-video-text--on {
+  opacity: 1;
+  color: rgba(255,255,255,0.72);
 }

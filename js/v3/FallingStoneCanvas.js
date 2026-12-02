@@ -271,8 +271,13 @@ class FallingStoneCanvas {
       if (s.x + hw > W)  { s.x = W - hw; s.vx = -Math.abs(s.vx); }
       if (s.y - s.drawH / 2 > H + 10) { s.dead = true; continue; }
 
+      const wasHovered = s.hovered;
       s.hovered = this._hits(s, this._mx, this._my);
-      if (s.hovered) hov = true;
+      if (s.hovered) {
+        hov = true;
+        // 懸停：滑鼠停在石頭上時不更新位置
+        continue;
+      }
     }
 
     this.canvas.style.cursor = (hov && this._selected < 3) ? 'pointer' : 'default';
@@ -291,6 +296,9 @@ class FallingStoneCanvas {
       ctx.rotate(s.rot);
 
       let sc = 1, al = 1;
+      // 懸停時微放大（無光暈，純尺寸）
+      if (s.hovered && !s.selecting) sc = 1.1;
+
       if (s.selecting) {
         const t = s._selT || 0;
         // 0–20%: 金光爆炸放大；20–100%: 縮小消失

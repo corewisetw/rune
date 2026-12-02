@@ -95,10 +95,17 @@ class ImmersiveController {
     this.state = 'VIDEO_A';
 
     // ── 4. 播影片（有聲音）
+    const $vt = document.getElementById('v3-video-text');
     try { await this.$vidW.play(); } catch (e) {
       console.warn('[v3] 影片播放失敗，直接進入石頭階段', e);
       this._startStonePhase();
       return;
+    }
+
+    // 「請靜心沉思」淡入（1.5s）
+    if ($vt) {
+      $vt.style.transition = 'opacity 1.5s ease, color 1.5s ease';
+      $vt.classList.add('v3-video-text--on');
     }
 
     // ── 5. 影片結束 → 冥想背景浮現 → 2s後石頭登場
@@ -108,6 +115,9 @@ class ImmersiveController {
       setTimeout(() => {
         this.$idle.querySelector('.v3-breathing')
           ?.classList.add('v3-breathing--fade');
+        // 「請靜心沉思」同步淡出
+        const $vt2 = document.getElementById('v3-video-text');
+        if ($vt2) $vt2.classList.remove('v3-video-text--on');
       }, 1000);
 
       setTimeout(() => {
@@ -132,6 +142,7 @@ class ImmersiveController {
     this._systemRuneId    = null;
 
     // 石頭 stage 淡入（同時開始物理）
+    this.$idle.classList.remove('v3-stage--active'); // 隙藏 IDLE（包含 v3-video-text）
     this.$stones.classList.add('v3-stage--active');
 
     this._starFx = new StarfieldCanvas(this.$starCvs);
@@ -468,6 +479,8 @@ class ImmersiveController {
 
     if (this.$qInput) this.$qInput.value = '';
     this._pendingQuestion = '';
+    const $vtR = document.getElementById('v3-video-text');
+    if ($vtR) { $vtR.classList.remove('v3-video-text--on'); $vtR.style.transition = ''; }
 
     this.$shell.style.display = '';
     this.$shell.style.transition = '';
