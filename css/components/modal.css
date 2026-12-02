@@ -224,6 +224,14 @@
     right: max(8px, calc(50vw - 220px - 48px));
 }
 
+/* 占卜紀錄（620px 內容）：緊貼 content 兩側，與其他 Modal 一致 */
+#historyModal > .modal__nav--prev {
+    left: max(8px, calc(50vw - 310px - 56px));
+}
+#historyModal > .modal__nav--next {
+    right: max(8px, calc(50vw - 310px - 56px));
+}
+
 .modal__nav:hover {
     background: rgba(212, 175, 55, 0.22);
     border-color: rgba(212, 175, 55, 0.75);
