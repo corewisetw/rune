@@ -27,8 +27,8 @@
     --gold-glow:rgba(212, 175, 55, 0.30); /* 光暈 — shadow/glow  */
 
     /* ── 玻璃面板 ── */
-    --glass-bg:   rgba(225, 232, 255, 0.14); /* 微冷星空調玻璃，清晰且比底色亮 */
-    --glass-blur: blur(16px) saturate(1.4);
+    --glass-bg:   rgba(225, 232, 255, 0.18); /* 微冷星空調，+0.04 減少背後文字透出干擾 */
+    --glass-blur: blur(18px) saturate(1.4);   /* 16→18px，更柔和模糊 */
     /* glass border → 直接用 var(--gold-25) */
 
     /* ── 文字層次（3 層）── */
