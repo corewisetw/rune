@@ -34,7 +34,9 @@ async (page) => {
         vx: 0, vy: 1, rot: 0, rotV: 0,
         drawW: 100, drawH: 100,
         img, imgSrc,
-        hovered: false, selecting: false, selStart: 0, dead: false
+        isUpright: true,
+        hovered: false, selecting: false, selStart: 0, dead: false,
+        dying: false, dieStart: 0
       });
     }
 
@@ -42,13 +44,14 @@ async (page) => {
     fx._tryPick(300, 400);
 
     // 立即檢查（同步，RAF 還沒跑）
-    const selecting = fx._stones.filter(s => s.selecting).length;
-    const killedNow = fx._stones.filter(s => s.dead && !s.selecting).length;
+    const selecting  = fx._stones.filter(s => s.selecting).length;
+    // 現在同圖石頭改為 dying（淡出）而非直接 dead
+    const dyingNow   = fx._stones.filter(s => s.dying && !s.selecting).length;
     const usedHasSrc = fx._usedSrcs.has(imgSrc);
 
-    return { selecting, killedNow, usedHasSrc,
+    return { selecting, dyingNow, usedHasSrc,
              total: fx._stones.length,
-             pass: selecting === 1 && killedNow === 2 && usedHasSrc }
+             pass: selecting === 1 && dyingNow === 2 && usedHasSrc }
   });
 
   return result
