@@ -213,15 +213,16 @@
     color: #000;
 }
 
-/* 「占卜紀錄」「盧恩符石圖鑑」— 有色 + 白邊 */
+/* 「占卜紀錄」「盧恩符石圖鑑」— 提亮提高在深色星空導覽列辨識度 */
 .navbar__nav-btn--feature {
-    color: #ffffff;
-    background: #384d6ee0;
+    color: #f0f4fa;
+    background: rgba(56, 77, 110, 0.75);
+    border: 1px solid rgba(171, 204, 243, 0.28);
 }
 
 .navbar__nav-btn--feature:hover {
-    background: #4a62884a;
-    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(72, 98, 136, 0.88);
+    border-color: rgba(171, 204, 243, 0.55);
     color: #ffffff;
 }
 

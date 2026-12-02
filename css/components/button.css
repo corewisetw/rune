@@ -190,12 +190,12 @@
     align-items: center;
     gap: var(--space-xs);
     padding: var(--space-md) var(--space-xl);
-    background: linear-gradient(135deg, var(--color-accent-primary), var(--color-accent-secondary));
-    color: var(--color-bg-primary);
+    background: linear-gradient(135deg, #e5c158 0%, #c89f2d 100%);
+    color: #14120c;                          /* 深色文字，高對比 */
     border-radius: var(--radius-full);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
-    box-shadow: var(--shadow-md), var(--shadow-glow-gold);
+    box-shadow: var(--shadow-md), 0 0 20px rgba(212, 175, 55, 0.28); /* 柔和外發光 */
     transition:
         color var(--duration-normal) var(--easing-ease),
         background-color var(--duration-normal) var(--easing-ease),

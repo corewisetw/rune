@@ -126,10 +126,10 @@
     border-radius: 5px;
 }
 
-/* 逆位符文：藍灰色，加高權重確保覆蓋金色 */
+/* 逆位符文：冷銀灰（區分正位金色，不突允跳色）*/
 .history-rune.history-rune--rev {
-    color: #7aade8;
-    border-color: rgba(122, 173, 232, 0.25);
+    color: #9aa6bd;
+    border-color: rgba(154, 166, 189, 0.30);
     transform: rotate(180deg);
 }
 
@@ -166,12 +166,11 @@
 
 .hd-question {
     font-size: var(--font-size-base);
-    /* 溫奇奉色：和金色主調融合，不用純白 */
-    color: rgba(235, 218, 185, 0.90);
+    color: rgba(245, 236, 218, 0.95);     /* 更亮暖白，提升深色框內對比 */
     font-weight: var(--font-weight-medium);
     padding: var(--space-sm) var(--space-md);
-    background: rgba(255, 255, 255, 0.06);
-    border-left: 2px solid var(--gold-text-rest);
+    background: rgba(255, 255, 255, 0.08);
+    border-left: 2px solid rgba(212, 175, 55, 0.45); /* 柔和金邊，不刺眼 */
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
     margin-bottom: var(--space-sm);
 }
@@ -295,8 +294,8 @@
 
 /* 解讀區塊 — 白色薄層（灰階可辨），金邊定義邊界 */
 .hd-interp {
-    background: rgba(255, 255, 255, 0.07);
-    /* border: 1px solid var(--glass-border); */
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.32);
     border-radius: var(--radius-lg);
     padding: var(--space-md) var(--space-lg);
 }

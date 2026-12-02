@@ -27,13 +27,13 @@
     --gold-glow:rgba(212, 175, 55, 0.30); /* 光暈 — shadow/glow  */
 
     /* ── 玻璃面板 ── */
-    --glass-bg:   rgba(255, 255, 255, 0.12); /* 灰白毛玻璃，清晰且不帶顏色 */
-    --glass-blur: blur(20px) saturate(1.5);
+    --glass-bg:   rgba(225, 232, 255, 0.14); /* 微冷星空調玻璃，清晰且比底色亮 */
+    --glass-blur: blur(16px) saturate(1.4);
     /* glass border → 直接用 var(--gold-25) */
 
     /* ── 文字層次（3 層）── */
     --text-primary:   #ffffff;
-    --text-secondary: rgba(255, 255, 255, 0.60);
+    --text-secondary: #c2c8d6;             /* 微星藍調，副標題/時間戳更清晰 */
     --text-muted:     rgba(255, 255, 255, 0.38);
 
     /* ══════════════════════════════════════════════════════
@@ -84,7 +84,7 @@
     --color-success:       #7ed321;
     --color-error:         #d0021b;
     --color-info:          #4a90e2;
-    --color-overlay:       rgba(0, 0, 0, 0.80);
+    --color-overlay:       rgba(5, 8, 18, 0.50);  /* 靈蒂深藍透成，讓星空/極光隐約透出 */
     --color-overlay-light: rgba(0, 0, 0, 0.60);
 
     /* warning 衍生 */
