@@ -55,17 +55,15 @@ class ImmersiveController {
         e.stopImmediatePropagation();
         this.reset();
       }, { capture: true });
-    // 首頁 startBtn：再次占卜時 shell 收起、homepage 顯現，點擊直接進影片（跳過IDLE）
+    // startBtn（首頁呼吸燈按鈕）：shell 永遠覆蓋 homepage，直接攔截讓 _onStart 處理
+    // ※ v3 流程中 homepage 不再顯示，此綁定僅作保險攔截
     document.getElementById('startBtn')
-      ?.addEventListener('click', e => {
-        e.stopImmediatePropagation();
-        this._startFromHomepage(e);
-      }, { capture: true });
+      ?.addEventListener('click', e => e.stopImmediatePropagation(), { capture: true });
   }
 
   /* ══════════════════════════════════════
-     首頁「開始占卜」直接進入影片（跳過 IDLE 漣漪畫面）
-     Step 0 黑幕 → Step 1 播影片 → 星空轉場 → 選石
+     @deprecated — shell 永遠覆蓋 homepage，此路徑已不觸發
+     保留以防外部呼叫；實際入口統一走 _onStart()
      ══════════════════════════════════════ */
   async _startFromHomepage(evt) {
     if (this.state !== 'IDLE') return;
@@ -668,26 +666,30 @@ class ImmersiveController {
     // 清除 v3-result-ready（第二次占卜結果頁卡片進場動畫再觸發）
     document.getElementById('resultPage')?.classList.remove('v3-result-ready');
 
-    // Shell 隱藏從首頁重新開始（不再顯示 IDLE 漣漪畫面）
-    this.$shell.style.transition = 'none';
-    this.$shell.style.opacity    = '1';
+    // ── Shell 留在原地，直接 fade 回 IDLE 第一幕
+    // （shell 在 _goToResult 裡已淡出至 opacity:0 + display:none，這裡拉回來）
+    this.$shell.style.display       = '';
     this.$shell.style.pointerEvents = '';
-    this.$shell.style.display    = 'none'; // 隱藏 shell，讓首頁重新可見
+    this.$shell.style.transition    = 'none';
+    this.$shell.style.opacity       = '0';    // 從透明開始
+    void this.$shell.offsetWidth;             // force reflow，確保 transition:none 已生效
 
-    // IDLE 狀態清除
+    // IDLE stage 就位（先讓內容 ready，再淡入）
     this.$idle.classList.add('v3-stage--active');
     if (this.$startBtn) this.$startBtn.disabled = false;
 
-    // 下一幀恢復 transition
-    requestAnimationFrame(() => { this.$shell.style.transition = ''; });
+    // 下一幀：恢復 transition + 淡入 shell → 使用者看到 IDLE 第一幕
+    requestAnimationFrame(() => {
+      this.$shell.style.transition = 'opacity 0.6s ease';
+      this.$shell.style.opacity    = '1';
+    });
 
     if (this._app) {
       this._app._isShuffling           = false;
       this._app._isInterpreting        = false;
-      this._app._aiInterpretationRunId += 1;         // 讓舊 AI 任務失效
+      this._app._aiInterpretationRunId += 1;
       this._app._aiInterpretationAbortController?.abort();
       this._app._aiInterpretationAbortController = null;
-      this._app.ui?.showPage('homepage');
     }
 
     console.log('[v3] 重設回 IDLE');

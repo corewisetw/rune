@@ -134,7 +134,8 @@ class FallingStoneCanvas {
         if (this.onSelect) this.onSelect(idx, s.imgSrc, s.x, s.y, s.isUpright);
         if (this._selected >= 3) {
           this._stopSpawn();
-          this.canvas.style.cursor = 'default';
+          this.canvas.style.cursor        = 'default';
+          this.canvas.style.pointerEvents = 'none'; // 選滿 3 顆：完全停止互動
         }
         return;
       }
@@ -216,8 +217,9 @@ class FallingStoneCanvas {
   }
   _stopSpawn() { clearInterval(this._spawnId); this._spawnId = null; }
 
-  /** 窗位移除後重新啟動生成器 */
+  /** 窗位移除後重新啟動生成器（同時恢復互動） */
   restartSpawn() {
+    this.canvas.style.pointerEvents = ''; // 恢復互動（移除覆蓋值，回到 CSS 預設）
     if (!this._active || this._spawnId) return;
     this._spawnId = setInterval(() => {
       if (!this._active) return;
