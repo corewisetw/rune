@@ -477,11 +477,10 @@
   align-items: center; justify-content: center;
   gap: 0.6em;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  /* 容器本身不控制 opacity，改由兩子元素各自淡入 */
 }
-#v3-starfield-text.v3-starfield-text--on { opacity: 1; }
 
+/* ── 第一行：心已如止水 ── */
 .v3-starfield-text__main {
   font-family: 'Noto Serif TC', serif;
   font-size: clamp(18px, 4vw, 28px);
@@ -492,8 +491,16 @@
     0 0 40px rgba(125, 211, 252, 0.5),
     0 2px 20px rgba(0, 0, 0, 0.9);
   margin: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease; /* 淡出速度 */
+}
+/* 淡入：1.4s 游減 */
+#v3-starfield-text.v3-starfield-text--on .v3-starfield-text__main {
+  opacity: 1;
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ── 第二行：抬頭便是整片星空（延遲 1.8s 後淡入） ── */
 .v3-starfield-text__sub {
   font-family: 'Noto Serif TC', serif;
   font-size: clamp(12px, 2vw, 16px);
@@ -502,6 +509,13 @@
   color: rgba(186, 230, 253, 0.55);
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
   margin: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease; /* 淡出速度 */
+}
+/* 淡入：1.2s，延遲 1.8s（第一行幾乎完全顯現後才出現） */
+#v3-starfield-text.v3-starfield-text--on .v3-starfield-text__sub {
+  opacity: 1;
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.8s;
 }
 
 /* ══════════════════════════════════════

@@ -3,7 +3,7 @@
  *
  * 流程：
  *   IDLE → click → 150ms 黑幕 → 播 video-a（one-shot，播完才轉場）
- *     └─ video.ended → 心已如水止 / 抬頭便是整片星空（星空轉場）→ 石頭落下
+ *     └─ video.ended → 心已如止水（先）→ 抬頭便是整片星空（延遲）→ 石頭落下
  *   選滿 3 顆 → 800ms → 整體石頭 → reveal → 結果頁 stagger
  */
 class ImmersiveController {
@@ -174,7 +174,7 @@ class ImmersiveController {
   }
 
   /* ══════════════════════════════════════
-     Step 1.5：「心已如水止」星空轉場
+     Step 1.5：星空轉場 — 心已如止水 → 抬頭便是整片星空
      移植自 code_artifact.html RIPPLE→STARRY 節奏
      ══════════════════════════════════════ */
   _startStarfieldTransition() {
@@ -197,19 +197,22 @@ class ImmersiveController {
     // 黑幕淡出，露出純黑星空背景（星星尚未亮）
     this._fadeOut(800).then(() => {
 
-      // ── 顯示「心已如水止」文字（和 code_artifact.html hintMain 一致）
+      // ── 第一行「心已如止水」立即淡入；第二行「抬頭便是整片星空」由 CSS delay 1.8s 後淡入
       if (this.$starfieldTxt) this.$starfieldTxt.classList.add('v3-starfield-text--on');
 
-      // ── 星空漸入（2s，移植 code_artifact.html starfieldOpacity += 0.008/frame）
+      // ── 星空與文字同步漸入（2s）
       this._starFx?.fadeIn(2000);
 
-      // ── 4.5s 後文字淡出（和 code_artifact.html setTimeout 4500 一致）
+      // ── 第二行完全顯現（~3s）後石頭開始落下
+      //    t=0:   心已如止水  淡入 1.4s
+      //    t=1.8: 抬頭便是整片星空 淡入 1.2s → t=3.0 完全顯現
+      //    t=3.0: 石頭開始落下
+      //    t=4.5: 文字淡出
       clearTimeout(this._starfieldTextTimer);
       this._starfieldTextTimer = setTimeout(() => {
         this.$starfieldTxt?.classList.remove('v3-starfield-text--on');
       }, 4500);
 
-      // ── 3s 後石頭開始落下（文字尚在，星空已約半亮）
       setTimeout(() => {
         if (this.state === 'STARFIELD') {
           this.state = 'STONES_ENTER';
