@@ -197,32 +197,56 @@ class ImmersiveController {
     // 黑幕淡出，露出純黑星空背景（星星尚未亮）
     this._fadeOut(800).then(() => {
 
-      // 文字时序（相對此步 .then 起點）:
-      //   t=0s    「心已如止水」  淡入 1.4s
-      //   t=1.8s  「抬頭便是整片星空」 淡入 1.4s （CSS delay）
-      //   t=3.2s  第二行完全顯現，星空此時才漸入 2s
-      //   t=5.0s  石頭開始落下
-      //   t=6.5s  文字淡出
+      // 輸流（相對此 .then 起點）:
+      //   t=0s     「心已如止水」 淡入 1.2s
+      //   t=2.2s   「心已如止水」 淡出 0.6s
+      //   t=2.8s   「抬頭便是整片星空」 淡入 1.2s
+      //   t=5.0s   「抬頭便是整片星空」 淡出 0.6s（顯示約 1s）
+      //   t=5.6s   星空漸入 2s
+      //   t=7.0s   石頭開始落下
 
-      // ── 顯示兩行文字
-      if (this.$starfieldTxt) this.$starfieldTxt.classList.add('v3-starfield-text--on');
+      const FADE_IN  = 'opacity 1.2s cubic-bezier(0.22,1,0.36,1)';
+      const FADE_OUT = 'opacity 0.6s ease';
+      const $main = this.$starfieldTxt?.querySelector('.v3-starfield-text__main');
+      const $sub  = this.$starfieldTxt?.querySelector('.v3-starfield-text__sub');
 
-      // ── 第二行完全顯現後（≈ 3.2s）星空才漸入
-      setTimeout(() => { this._starFx?.fadeIn(2000); }, 3200);
+      const show = (el, cb) => {
+        if (!el) return;
+        el.style.transition = FADE_IN;
+        el.style.opacity    = '1';
+        if (cb) setTimeout(cb, 1200);
+      };
+      const hide = (el, cb) => {
+        if (!el) return;
+        el.style.transition = FADE_OUT;
+        el.style.opacity    = '0';
+        if (cb) setTimeout(cb, 600);
+      };
 
-      // ── 5s 後石頭開始落下
+      // 「心已如止水」 出現
+      show($main);
+
+      // 2.2s 後淡出，接著「抬頭」出現
+      clearTimeout(this._starfieldTextTimer);
+      this._starfieldTextTimer = setTimeout(() => {
+        hide($main, () => show($sub));
+      }, 2200);
+
+      // 「抬頭」出現後約 1s 淡出，然後星空漸入
+      //   2.2 + 0.6 (hide main) + 1.2 (show sub) + 1.0 (stay) = 5.0s 開始淡出
+      setTimeout(() => {
+        hide($sub, () => {
+          this._starFx?.fadeIn(2000);
+        });
+      }, 5000);
+
+      // 石頭 7s 後落下（星空漸入 2s 後再経 0.8s）
       setTimeout(() => {
         if (this.state === 'STARFIELD') {
           this.state = 'STONES_ENTER';
           this._startStonePhase();
         }
-      }, 5000);
-
-      // ── 6.5s 後文字淡出
-      clearTimeout(this._starfieldTextTimer);
-      this._starfieldTextTimer = setTimeout(() => {
-        this.$starfieldTxt?.classList.remove('v3-starfield-text--on');
-      }, 6500);
+      }, 7000);
     });
   }
 
@@ -632,8 +656,11 @@ class ImmersiveController {
     });
 
     this._pendingQuestion = '';
-    // 星空轉場文字歸零
-    this.$starfieldTxt?.classList.remove('v3-starfield-text--on');
+    // 星空文字重置（清除 JS 直接設定的 inline opacity）
+    ['v3-starfield-text__main', 'v3-starfield-text__sub'].forEach(cls => {
+      const el = this.$starfieldTxt?.querySelector('.' + cls);
+      if (el) { el.style.transition = ''; el.style.opacity = ''; }
+    });
 
     // 清除 v3-result-ready（第二次占卜結果頁卡片進場動畫再觸發）
     document.getElementById('resultPage')?.classList.remove('v3-result-ready');
