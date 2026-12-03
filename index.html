@@ -60,14 +60,13 @@
          ════════════════════════════════════════════ -->
     <div id="v3-shell">
 
-      <!-- Stage 1: IDLE_STANDBY — 純 CSS，全黑背景，浮動矩形框 -->
+      <!-- Stage 1: IDLE_STANDBY — 呈呀呼吸框按鈕 -->
       <section id="v3-idle" class="v3-stage v3-stage--active">
-        <div class="v3-idle__center">
-          <div class="v3-idle__float-box">
-            <p class="v3-idle__hint">請靜心沉思</p>
-            <button class="v3-idle__btn" id="v3-start-btn">開始占卜</button>
+        <button class="v3-breathing" id="v3-start-btn" aria-label="開始占卜">
+          <div class="v3-breathing__frame">
+            <p class="v3-breathing__text">開始占卜</p>
           </div>
-        </div>
+        </button>
       </section>
 
       <!-- 影片結束後橋接文字：先「心已如止水」→ 再「抬頭便是整片星空」-->
@@ -167,15 +166,8 @@
             </div>
         </nav>
 
-        <!-- 首頁 v3：只有呼吸燈按鈕 -->
+        <!-- 首頁 v3： shell 永遠覆蓋，這裡不需要按鈕 -->
         <main class="page page--active" id="homepage">
-            <div class="v3-homepage">
-                <button class="v3-breathing" id="startBtn" aria-label="開始占卜">
-                    <div class="v3-breathing__frame">
-                        <p class="v3-breathing__text">開始占卜</p>
-                    </div>
-                </button>
-            </div>
         </main>
 
         <!-- 占卜類型選擇 -->

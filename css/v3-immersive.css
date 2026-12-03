@@ -480,42 +480,40 @@
   /* 容器本身不控制 opacity，改由兩子元素各自淡入 */
 }
 
-/* ── 第一行：心已如止水 ── */
+/* ── 第一行：心已如止水（小字，先出現） ── */
 .v3-starfield-text__main {
   font-family: 'Noto Serif TC', serif;
-  font-size: clamp(18px, 4vw, 28px);
-  font-weight: 400;
-  letter-spacing: 0.28em;
-  color: rgba(220, 230, 255, 0.90);
-  text-shadow:
-    0 0 40px rgba(125, 211, 252, 0.5),
-    0 2px 20px rgba(0, 0, 0, 0.9);
-  margin: 0;
+  font-size: clamp(12px, 1.6vw, 16px);
+  font-weight: 300;
+  letter-spacing: 0.38em;
+  color: rgba(186, 230, 253, 0.60);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+  margin: 0 0 0.6em;
   opacity: 0;
-  transition: opacity 0.6s ease; /* 淡出速度 */
+  transition: opacity 0.6s ease;
 }
-/* 淡入：1.4s 游減 */
 #v3-starfield-text.v3-starfield-text--on .v3-starfield-text__main {
   opacity: 1;
   transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ── 第二行：抬頭便是整片星空（延遲 1.8s 後淡入） ── */
+/* ── 第二行：抬頭便是整片星空（大字，延遲 1.8s） ── */
 .v3-starfield-text__sub {
   font-family: 'Noto Serif TC', serif;
-  font-size: clamp(12px, 2vw, 16px);
-  font-weight: 300;
-  letter-spacing: 0.22em;
-  color: rgba(186, 230, 253, 0.55);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+  font-size: clamp(22px, 4.5vw, 38px);
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  color: rgba(220, 235, 255, 0.92);
+  text-shadow:
+    0 0 50px rgba(125, 211, 252, 0.55),
+    0 2px 24px rgba(0, 0, 0, 0.9);
   margin: 0;
   opacity: 0;
-  transition: opacity 0.6s ease; /* 淡出速度 */
+  transition: opacity 0.6s ease;
 }
-/* 淡入：1.2s，延遲 1.8s（第一行幾乎完全顯現後才出現） */
 #v3-starfield-text.v3-starfield-text--on .v3-starfield-text__sub {
   opacity: 1;
-  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.8s;
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.8s;
 }
 
 /* ══════════════════════════════════════
@@ -529,7 +527,8 @@
   width: 100%;
 }
 
-/* 首頁的 startBtn 繼承 v3-breathing 樣式，但要 reset button 預設 */
+/* IDLE 和 homepage 的 .v3-breathing 當 button 使用，reset 原生樣式 */
+#v3-idle .v3-breathing,
 #homepage .v3-breathing {
   background: none;
   border: none;
@@ -546,8 +545,11 @@
    ══════════════════════════════════════ */
 #v3-idle {
   background: #000;
-  /* 覆蓋舊設定 */
   z-index: 10;
+  /* 置中呈呀呼吸框 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .v3-idle__center {
