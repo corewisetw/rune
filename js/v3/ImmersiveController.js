@@ -2,9 +2,8 @@
  * ImmersiveController — v3 沉浸式流程狀態機（完整版）
  *
  * 流程：
- *   IDLE → click → 150ms 黑幕 → 播 video-a（one-shot）
- *     ├─ timeupdate t=STONE_TRIGGER_T → 石頭落下（影片繼續在底層播）
- *     └─ video.ended（若石頭尚未啟動）→ 星空轉場 → 石頭落下
+ *   IDLE → click → 150ms 黑幕 → 播 video-a（one-shot，播完才轉場）
+ *     └─ video.ended → 心已如水止 / 抬頭便是整片星空（星空轉場）→ 石頭落下
  *   選滿 3 顆 → 800ms → 整體石頭 → reveal → 結果頁 stagger
  */
 class ImmersiveController {
@@ -31,7 +30,6 @@ class ImmersiveController {
     this._stoneFx = null;
     this._starFx  = null;
     this._pendingQuestion = '';
-    this._pendingTimeUpdateCleanup = null; // timeupdate 清理函式
 
     // 追蹤用戶選的 rune ID（3個）、方向及系統選的
     this._selectedRuneIds     = [null, null, null];
@@ -162,32 +160,16 @@ class ImmersiveController {
     await this._fadeOut(300);
     this.state = 'VIDEO_A';
 
-    // ── 4. 播影片（one-shot，非迴圈）
+    // ── 4. 播影片（one-shot，播完才轉場）
     try { await this.$vidW.play(); } catch (e) {
       console.warn('[v3] 影片播放失敗，跳入星空轉場', e);
       this._startStarfieldTransition();
       return;
     }
 
-    // ── 5a. timeupdate → 影片播放中途（t=STONE_TRIGGER_T）啟動石頭
-    const _onTimeUpdate = () => {
-      if (this.$vidW.currentTime >= ImmersiveController.STONE_TRIGGER_T
-          && this.state === 'VIDEO_A') {
-        this.$vidW.removeEventListener('timeupdate', _onTimeUpdate);
-        this._pendingTimeUpdateCleanup = null;
-        this._startStonePhaseDuringVideo();
-      }
-    };
-    this.$vidW.addEventListener('timeupdate', _onTimeUpdate);
-    this._pendingTimeUpdateCleanup =
-      () => this.$vidW.removeEventListener('timeupdate', _onTimeUpdate);
-
-    // ── 5b. 影片結束：若石頭尚未啟動 → 星空轉場（fallback）
+    // ── 5. 影片結束 → 星空轉場 → 石頭落下
     this.$vidW.addEventListener('ended', () => {
-      this.$vidW.removeEventListener('timeupdate', _onTimeUpdate);
-      this._pendingTimeUpdateCleanup = null;
       if (this.state === 'VIDEO_A') this._startStarfieldTransition();
-      // 已進石頭階段 → 影片自然停在最後一幀
     }, { once: true });
   }
 
@@ -237,27 +219,11 @@ class ImmersiveController {
     });
   }
 
-  /* ══════════════════════════════════════
-     Step 1.6：影片中途啟動石頭（timeupdate 路徑）
-     影片繼續在底層播，石頭 stage 疊加在上方
-     ══════════════════════════════════════ */
+  /* Step 1.6 _startStonePhaseDuringVideo — @removed
+   * 影片中途落石路徑已移除；現在永遠播完才轉場。
+   * 保留空方法避免外部呼叫 (e.g. 測試) 噴錯。 */
   _startStonePhaseDuringVideo() {
-    if (this.state !== 'VIDEO_A') return;
-    this.state = 'STONES_ENTER';
-
-    // 石頭 stage 疊加在影片上（v3-bg-med 不顯示，影片為背景）
-    this.$idle.classList.remove('v3-stage--active');
-    this.$stones.classList.add('v3-stage--active');
-
-    // 輕量星空疊加（從透明漸入，不搶影片視覺）
-    if (typeof StarfieldCanvas !== 'undefined') {
-      this._starFx?.destroy();
-      this._starFx = new StarfieldCanvas(this.$starCvs);
-      this._starFx.start(0);
-      this._starFx.fadeIn(3000);
-    }
-
-    this._startStonePhase();
+    console.warn('[v3] _startStonePhaseDuringVideo 已廢棄，請用 _startStarfieldTransition()');  
   }
 
   /* ══════════════════════════════════════
@@ -627,7 +593,6 @@ class ImmersiveController {
 
     this._stoneFx?.destroy();  this._stoneFx = null;
     this._starFx?.destroy();   this._starFx  = null;
-    this._pendingTimeUpdateCleanup?.();  this._pendingTimeUpdateCleanup = null;
     clearTimeout(this._starfieldTextTimer);
     this._selectedRuneIds     = [null, null, null];
     this._selectedRuneOrients  = [null, null, null];
@@ -701,5 +666,4 @@ class ImmersiveController {
   }
 }
 
-/** 影片播放幾秒後觸發石頭落下（可調整） */
-ImmersiveController.STONE_TRIGGER_T = 2.5;
+// STONE_TRIGGER_T 已移除：影片統一播完後才觸發星空轉場

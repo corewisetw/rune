@@ -10,25 +10,17 @@
 ```
 IDLE
  │  click #v3-start-btn (_onStart)
- │  或 click #startBtn  (_startFromHomepage，再次占卜路徑)
  ▼
 STARTING
- │  _onStart:         fadeIn(150) + fadeOut(300) = ~465ms 黑幕切換
- │  _startFromHomepage: 立即黑幕(0ms) + 1 frame + fadeOut(500) ~515ms
+ │  fadeIn(150) + fadeOut(300) = ~465ms 黑幕切換
  ▼
-VIDEO_A  ── video.play() 開始
+VIDEO_A  ── video.play() 開始，播完才轉場
  │
- ├─ [路徑 A] timeupdate → currentTime ≥ STONE_TRIGGER_T (2.5s)  ← 只有 _onStart 路徑有
- │    └─ _startStonePhaseDuringVideo()  →  STONES_ENTER → STONES
- │
- └─ [路徑 B] video.ended  (影片播完；或路徑 A 的 fallback)
-      └─ _startStarfieldTransition()  →  STARFIELD
-            │  fadeOut(800) = 800ms 黑幕淡出
-            │  + 顯示「心已如水止」文字
-            │  + StarfieldCanvas.fadeIn(2000ms)
-            │  + 文字 4500ms 後淡出
-            │  + 3000ms 後 →  STONES_ENTER → _startStonePhase() → STONES
-            ▼
+ └─ video.ended  →  _startStarfieldTransition()
+      │  「心已如水止 / 抬頭便是整片星空」
+      │  fadeOut(800) + StarfieldCanvas.fadeIn(2000ms)
+      │  3000ms 後 → _startStonePhase() → STONES
+      ▼
 
 STONES  ← 石頭落下互動
  │  UI 文字 800ms 後淡入
@@ -65,39 +57,19 @@ reset() → IDLE
 
 ## 各路徑詳細時序
 
-### Path A：首次占卜 `_onStart()`（IDLE → 影片 → timeupdate 路徑）
+### Path A：首次占卜 `_onStart()`
 
 | 時間（相對點擊） | 事件 / 動作 | 狀態 |
 |---|---|---|
-| t = 0ms | 點擊 `#v3-start-btn` | IDLE |
-| t = 0ms | `button.disabled = true` | → STARTING |
-| t = 0ms | 嘗試 `video.play()` 聲索 autoplay | |
-| t = 0ms | `_fadeIn(150)` 開始 | |
-| t ≈ 165ms | 黑幕完成；IDLE `v3-stage--active` 移除；影片層顯示 | |
-| t ≈ 165ms | `_fadeOut(300)` 開始 | |
-| t ≈ 480ms | 黑幕消散，影片曝出 | → VIDEO_A |
-| t ≈ 480ms | `video.play()` 正式播放 | |
-| t ≈ 480ms + 2.5s = ≈3s | `timeupdate` 偵測到 `currentTime ≥ 2.5s` | |
-| t ≈ 3s | `_startStonePhaseDuringVideo()` | → STONES_ENTER |
-| t ≈ 3s | 石頭 stage 疊加影片；StarfieldCanvas fadeIn(3000ms) | |
-| t ≈ 3s | `_startStonePhase()` | → STONES |
-| t ≈ 3s + 800ms | hint / counter / picked 文字淡入 | |
-| ⋮ | 使用者選石頭 | |
-
-### Path B：首次占卜 `_onStart()`（影片播完，starfield 路徑）
-
-| 時間（相對點擊） | 事件 / 動作 | 狀態 |
-|---|---|---|
-| ≈ 480ms | 影片開始 | VIDEO_A |
-| 影片時長（依 1-video.mp4） | `video.ended` | |
-| 影片結束 | `_startStarfieldTransition()` | → STARFIELD |
-| +0ms | 影片 pause；石頭 stage active | |
+| t ≈ 480ms | 影片開始播放 | VIDEO_A |
+| 影片播完 | `video.ended` → `_startStarfieldTransition()` | → STARFIELD |
+| 影片結束 +0ms | 影片 pause；石頭 stage active | |
 | +0ms | `_fadeOut(800)` 開始 | |
-| +815ms | 黑幕消散；顯示「心已如水止」文字 | |
+| +815ms | 黑幕消散；顯示「心已如水止 / 抬頭便是整片星空」 | |
 | +815ms | `StarfieldCanvas.fadeIn(2000ms)` 開始 | |
-| +815ms + 3000ms = +3815ms | `_startStonePhase()` | → STONES_ENTER → STONES |
-| +815ms + 4500ms = +5315ms | 「心已如水止」文字淡出 | |
-| +3815ms + 800ms | hint / counter / picked 文字淡入 | |
+| +815 + 3000 = +3815ms | `_startStonePhase()` 石頭開始落下 | → STONES |
+| +815 + 4500 = +5315ms | 文字淡出 | |
+| +3815 + 800 = +4615ms | hint / counter / picked 文字淡入 | |
 
 ### Path C：再次占卜（`reset()` 後回 IDLE）
 
@@ -170,7 +142,6 @@ t + 800 + 1200 + 1200 = t + 3200ms  → _startReveal()  ← 實際
 ```
 state = 'IDLE'
 _stoneFx.destroy() / _starFx.destroy()
-_pendingTimeUpdateCleanup()      ← 清掉 timeupdate listener
 clearTimeout(_starfieldTextTimer)
 重置 _selectedRuneIds / _selectedRuneOrients / _systemRuneId
 video.pause() + load()           ← load() 重置媒體狀態機（讓第二次 play 正常）
@@ -189,15 +160,12 @@ startBtn.disabled = false
 
 | 常數 | 位置 | 預設值 | 說明 |
 |---|---|---|---|
-| `STONE_TRIGGER_T` | `ImmersiveController.js` 底部 | `2.5` (秒) | 影片播放到幾秒觸發石頭落下 |
 | `_fadeIn(ms)` 預設 | `ImmersiveController._fadeIn` | `150ms` | IDLE→影片 黑幕淡入 |
 | `_fadeOut(ms)` 預設 | `ImmersiveController._fadeOut` | `300ms` | 黑幕淡出（播影片時） |
-| fadeOut（homepage路徑） | `_startFromHomepage` | `500ms` | 再次占卜黑幕淡出 |
 | fadeOut（starfield） | `_startStarfieldTransition` | `800ms` | 星空轉場黑幕淡出 |
 | starfield → stones delay | `_startStarfieldTransition` | `3000ms` | 黑幕消後 3s 才落石 |
 | starfield text hide | `_startStarfieldTransition` | `4500ms` | 「心已如水止」存在時長 |
-| StarfieldCanvas.fadeIn（路徑A） | `_startStonePhaseDuringVideo` | `3000ms` | 疊加在影片上的星空淡入 |
-| StarfieldCanvas.fadeIn（路徑B） | `_startStarfieldTransition` | `2000ms` | 純星空背景淡入 |
+| StarfieldCanvas.fadeIn | `_startStarfieldTransition` | `2000ms` | 星空背景淡入 |
 | 選石後等待 | `_onStoneSelected` | `800ms` | 3顆選完→整體石頭感應 |
 | 系統石頭感應 | `_revealSystemStone` | `1200ms` | 感應→顯示系統石頭 |
 | 系統石頭→reveal | `_revealSystemStone` | `1200ms` | 顯示→開始 reveal |
@@ -214,9 +182,7 @@ startBtn.disabled = false
 
 | 決策 | 原因 |
 |---|---|
-| `timeupdate` 而非 `setTimeout` 觸發石頭 | 影片播速可能因網路緩衝而變動；用時間戳才精確 |
-| 兩個觸發路徑（timeupdate + ended） | timeupdate = 正常路徑（影片中途）；ended = fallback（影片先播完才觸發） |
+| **影片播完才轉場** | 沉浸感和節奏感；影片還沒講完石頭就出來會打斷敘事 |
 | `video.load()` 在 `reset()` | 不 load() 的話第二次 `play()` 在某些瀏覽器上會失敗 |
 | `pointerEvents: none` 在選滿 3 顆後 | cursor:'default' 只改視覺，仍可 hover；none 才完全封住互動 |
-| `_startFromHomepage` 不走 timeupdate 路徑 | 再次占卜時用戶已看過完整流程，直接跳 starfield 節奏較流暢；若要改需複製 step 5a |
-| `button.disabled` 在 `_onStart` 但不在 `_startFromHomepage` | IDLE 按鈕在 homepage 路徑中不存在（已是 shell 內部狀態） |
+| shell 永遠覆蓋 | reset() 回 IDLE 第一幕，不再跳出到 homepage |
