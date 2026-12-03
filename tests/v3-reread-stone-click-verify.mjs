@@ -1,7 +1,7 @@
 // Regression: reread must clear the inline pointer-events:none left after selecting 3 stones.
-// Run from repository root: node pool-run.mjs .wt/fix-v3-stone-fall-speed/tests/v3-reread-stone-click-verify.mjs
+// Run from repository root: node pool-run.mjs .wt/feat-interface-v3/tests/v3-reread-stone-click-verify.mjs
 async (page) => {
-  const PORT = 'http://localhost:8026';
+  const PORT = 'http://localhost:8027';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
 

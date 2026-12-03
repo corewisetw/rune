@@ -1,7 +1,7 @@
 // End-to-end V3 flow: start → stones → result → reread → stones clickable again.
-// Run from repository root: node pool-run.mjs .wt/fix-v3-stone-fall-speed/tests/v3-flow-verify.mjs
+// Run from repository root: node pool-run.mjs .wt/feat-interface-v3/tests/v3-flow-verify.mjs
 async (page) => {
-  const PORT = 'http://localhost:8026';
+  const PORT = 'http://localhost:8027';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.goto(PORT + '/');
