@@ -206,42 +206,46 @@ class FallingStoneCanvas {
     };
   }
 
-  /* ── Spawner：全部從頂部落下 ── */
+  /* ── Spawner：RAF 內部計時，避免 setInterval 500ms 間隙 ──
+   * _startSpawn：初始填滿全螢幕，_spawnTick：每幀判斷是否補石。 */
   _startSpawn() {
-    // 初始批：索引越大 y 越高，陶錯進入模擬在飛效果
-    for (let i = 0; i < 7; i++) {
-      setTimeout(() => {
-        if (!this._active) return;
-        const s = this._makeStone(false);
-        if (!s) return;
-        s.y = -s.drawH - (i / 7) * this._H * 0.5;
-        this._stones.push(s);
-      }, i * 300);
-    }
-    // 持續生成
-    this._spawnId = setInterval(() => {
-      if (!this._active) return;
-      const alive = this._stones.filter(s => !s.dead).length;
-      if (alive < 12 && this._selected < 3) {
-        const s = this._makeStone(false);
-        if (s) this._stones.push(s);
-      }
-    }, 500);
-  }
-  _stopSpawn() { clearInterval(this._spawnId); this._spawnId = null; }
+    this._spawnActive   = true;
+    this._lastSpawnTime = performance.now();
 
-  /** 窗位移除後重新啟動生成器（同時恢復互動） */
+    // 初始填充：12 顆均勻分佈在整個螢幕高度，立即有石頭在畫面上
+    for (let i = 0; i < 12; i++) {
+      const s = this._makeStone(false);
+      if (!s) continue;
+      const spread = this._H + s.drawH * 2;
+      s.y = -s.drawH + (i / 11) * spread
+            + (Math.random() - 0.5) * spread * 0.08;
+      this._stones.push(s);
+    }
+  }
+
+  /* 每幀呼叫 — 在 _tick 內 */
+  _spawnTick() {
+    if (!this._spawnActive || this._selected >= 3) return;
+    const now   = performance.now();
+    const alive = this._stones.filter(s => !s.dead && !s.dying).length;
+    // 正常 1.2s 補一顆；若少於 5 顆則縮至 300ms 快速補滿
+    const interval = alive < 5 ? 300 : 1200;
+    if (alive < 15 && (now - this._lastSpawnTime) > interval) {
+      const s = this._makeStone(false);
+      if (s) { this._stones.push(s); this._lastSpawnTime = now; }
+    }
+  }
+
+  _stopSpawn() {
+    this._spawnActive = false;
+    clearInterval(this._spawnId); this._spawnId = null;
+  }
+
+  /** 槽位移除後重新啟動生成（同時恢復互動） */
   restartSpawn() {
-    this.canvas.style.pointerEvents = ''; // 恢復互動（移除覆蓋值，回到 CSS 預設）
-    if (!this._active || this._spawnId) return;
-    this._spawnId = setInterval(() => {
-      if (!this._active) return;
-      const alive = this._stones.filter(s => !s.dead).length;
-      if (alive < 12 && this._selected < 3) {
-        const s = this._makeStone(false);
-        if (s) this._stones.push(s);
-      }
-    }, 500);
+    this.canvas.style.pointerEvents = '';
+    this._spawnActive   = true;
+    this._lastSpawnTime = performance.now();
   }
 
   /* ── Main loop ── */
@@ -271,6 +275,7 @@ class FallingStoneCanvas {
     this._rafId = requestAnimationFrame(() => {
       if (!this._active) return;
       this._update();
+      this._spawnTick(); // RAF 內計時補石，不再用 setInterval
       this._draw();
       this._tick();
     });
