@@ -34,7 +34,7 @@ class FallingStoneCanvas {
     'assets/stones/rune-25-wyrd.webp',
   ];
 
-  constructor({ canvas, onSelect }) {
+  constructor({ canvas, onSelect, backSrc = null }) {
     this.canvas   = canvas;
     this.ctx      = canvas.getContext('2d');
     this.onSelect = onSelect;
@@ -51,6 +51,10 @@ class FallingStoneCanvas {
     this._mx       = -9999;
     this._my       = -9999;
 
+    // 背面石（選外）：調別選石時顯示，onSelect 仍回傳真實 imgSrc
+    this._backImg  = null;
+    this._backSrc  = backSrc;
+
     // 圖片池：隨機打亂順序，載入完才放入池
     this._imgPool  = [];
     this._preload();
@@ -63,6 +67,14 @@ class FallingStoneCanvas {
 
   /* ── 預載（全部 25 張，打亂順序） ── */
   _preload() {
+    // 背面石（優先載入）
+    if (this._backSrc) {
+      const back = new Image();
+      back.onload  = () => { this._backImg = back; };
+      back.onerror = () => {};
+      back.src = this._backSrc;
+    }
+    // 真實符石圖片池（供 onSelect callback 識別符石 ID 用）
     const srcs = [...FallingStoneCanvas.STONE_SRCS];
     for (let i = srcs.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -71,7 +83,7 @@ class FallingStoneCanvas {
     srcs.forEach(src => {
       const img = new Image();
       img.onload  = () => this._imgPool.push(img);
-      img.onerror = () => {};   // 失敗就跳過，不加入池
+      img.onerror = () => {};
       img.src = src;
     });
   }
@@ -162,10 +174,11 @@ class FallingStoneCanvas {
     const pool2use  = availPool.length ? availPool : this._imgPool;
     const img = pool2use[Math.floor(Math.random() * pool2use.length)];
 
-    // 顯示尺寸：依螢幕寬度縮放
+    // 顯示尺寸：優先用背面石尺寸（統一外觀），如未載入則用真實石頭
+    const dispImg = this._backImg || img;
     const targetSize = Math.min(Math.max(W * 0.11, 80), 130);
-    const iw = img.naturalWidth  || 512;
-    const ih = img.naturalHeight || 512;
+    const iw = dispImg.naturalWidth  || 512;
+    const ih = dispImg.naturalHeight || 512;
     const sc = targetSize / Math.max(iw, ih);
     const drawW = iw * sc;
     const drawH = ih * sc;
@@ -358,7 +371,8 @@ class FallingStoneCanvas {
       }
 
       // ── 繪製石頭圖片 ──
-      ctx.drawImage(s.img, -s.drawW / 2, -s.drawH / 2, s.drawW, s.drawH);
+      // 顯示背面石（如有），否則 fallback 到真實符石圖
+      ctx.drawImage(this._backImg || s.img, -s.drawW / 2, -s.drawH / 2, s.drawW, s.drawH);
 
       ctx.restore();
     }

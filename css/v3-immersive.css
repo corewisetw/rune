@@ -481,21 +481,30 @@
 }
 
 /* 兩行文字基礎樣式（相同大小，輸流起點 0） */
+/* 共用結構 */
 .v3-starfield-text__main,
 .v3-starfield-text__sub {
   font-family: 'Noto Serif TC', serif;
   font-size: clamp(20px, 3.5vw, 30px);
   font-weight: 300;
   letter-spacing: 0.30em;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+}
+/* 心已如止水：暗淡灰藍，較不教眼 */
+.v3-starfield-text__main {
+  color: rgba(180, 200, 230, 0.55);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+}
+/* 抬頭便是整片星空：亮白發光 */
+.v3-starfield-text__sub {
   color: rgba(220, 235, 255, 0.90);
   text-shadow:
     0 0 40px rgba(125, 211, 252, 0.45),
     0 2px 20px rgba(0, 0, 0, 0.9);
-  margin: 0;
-  opacity: 0; /* JS 起始設定，不用 CSS transition */
-  position: absolute; /* 輸流占同一個位置，不會推拠對方 */
-  left: 50%; transform: translateX(-50%);
-  white-space: nowrap;
 }
 
 /* ══════════════════════════════════════

@@ -309,6 +309,7 @@ class ImmersiveController {
 
     this._stoneFx = new FallingStoneCanvas({
       canvas: this.$stoneCvs,
+      backSrc: 'assets/images/rune-stones/front/rune-stone-back.webp', // 選石期全部顯示背面
       onSelect: (idx, imgSrc, pickX, pickY, isUpright) =>
         this._onStoneSelected(idx, imgSrc, pickX, pickY, isUpright),
     });
@@ -355,14 +356,14 @@ class ImmersiveController {
       this._stoneFx._selected = targetSlot + 1;
     }
 
-    // 填充槽位圖片（正逆位功能）
+    // 填充槽位：顯示背面石（卵牧期不暴露符石身份）
+    const BACK = 'assets/images/rune-stones/front/rune-stone-back.webp';
     const item = this.$picked.querySelector(`[data-slot="${targetSlot}"]`);
     if (item) {
       const img = item.querySelector('.v3-picked__img');
-      if (img && imgSrc) {
-        img.src = imgSrc;
-        // 逆位則加旋轉 class
-        img.classList.toggle('v3-img--reversed', !isUpright);
+      if (img) {
+        img.src = this._stoneFx?._backSrc || BACK;
+        img.classList.remove('v3-img--reversed'); // 背面石不顯示逆位
       }
       requestAnimationFrame(() => item.classList.add('v3-picked__item--filled'));
     }
@@ -478,7 +479,8 @@ class ImmersiveController {
       if (rndImg) {
         this._systemRuneId = this._extractRuneId(rndImg.src);
         const img = slot3.querySelector('.v3-picked__img');
-        if (img) img.src = rndImg.src;
+        // 整體槽位也顯示背面石
+        if (img) img.src = this._stoneFx?._backSrc || 'assets/images/rune-stones/front/rune-stone-back.webp';
       }
       slot3.classList.remove('v3-picked__item--sensing');
       requestAnimationFrame(() => slot3.classList.add('v3-picked__item--filled'));
