@@ -605,6 +605,10 @@ class ImmersiveController {
     this.$vidW.classList.remove('v3-video--on');
 
     this.$stones.classList.remove('v3-stage--active');
+    // 選滿三顆時 FallingStoneCanvas 會設 inline pointer-events:none；
+    // reset 後重用同一個 canvas，必須清掉 inline 狀態，否則下一輪 CSS 無法恢復點擊。
+    this.$stoneCvs.style.pointerEvents = '';
+    this.$stoneCvs.style.cursor = '';
     this.$bgMed.classList.remove('v3-bg-med--on');
     this.$hint.classList.remove('v3-hint--on');
     this.$counter.classList.remove('v3-counter--on');
