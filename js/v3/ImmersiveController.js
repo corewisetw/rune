@@ -29,7 +29,6 @@ class ImmersiveController {
     this._app     = null;
     this._stoneFx = null;
     this._starFx  = null;
-    this._pendingQuestion = '';
 
     // 追蹤用戶選的 rune ID（3個）、方向及系統選的
     this._selectedRuneIds     = [null, null, null];
@@ -57,68 +56,6 @@ class ImmersiveController {
     // ※ v3 流程中 homepage 不再顯示，此綁定僅作保險攔截
     document.getElementById('startBtn')
       ?.addEventListener('click', e => e.stopImmediatePropagation(), { capture: true });
-  }
-
-  /* ══════════════════════════════════════
-     @deprecated — shell 永遠覆蓋 homepage，此路徑已不觸發
-     保留以防外部呼叫；實際入口統一走 _onStart()
-     ══════════════════════════════════════ */
-  async _startFromHomepage(evt) {
-    if (this.state !== 'IDLE') return;
-    if (!this._app) return;
-
-    this.state = 'STARTING';
-    this._pendingQuestion = '';
-
-    // ── 第一步：同步残留中立即聲索 autoplay 權限（await 前）
-    this.$vidW.currentTime = 0;
-    this.$vidW.play()
-      .then(() => { this.$vidW.pause(); this.$vidW.currentTime = 0; })
-      .catch(() => {});
-
-    // ── 顯示 shell（全黑）再淡入
-    this.$shell.style.display = '';
-    void this.$shell.offsetWidth; // force reflow
-    this.$fade.classList.add('v3-fade--on');
-    this.$fade.style.transition = 'none'; // 立即黑幕，不要游變
-
-    // 一幀之後恢復 transition，再淡出發光影片
-    await new Promise(r => requestAnimationFrame(r));
-    this.$fade.style.transition = '';
-
-    // ── 顯示影片層
-    this.$vidW.classList.add('v3-video--on');
-
-    // ── 黑幕淡出，露出影片
-    await this._fadeOut(500);
-
-    this.state = 'VIDEO_A';
-
-    // ── 正式播影片
-    const $vt = document.getElementById('v3-video-text');
-    try {
-      await this.$vidW.play();
-    } catch (e) {
-      console.warn('[v3] 影片播放失敗，跳入星空轉場', e);
-      this._startStarfieldTransition();
-      return;
-    }
-
-    // 「請靜心沉思」淡入
-    if ($vt) {
-      $vt.style.transition = 'opacity 1.5s ease, color 1.5s ease';
-      $vt.classList.add('v3-video-text--on');
-    }
-    clearTimeout(this._videoTextTimer);
-    this._videoTextTimer = setTimeout(() => {
-      document.getElementById('v3-video-text')?.classList.remove('v3-video-text--on');
-    }, 5000);
-
-    // 影片結束 → 星空轉場 → 選石
-    this.$vidW.addEventListener('ended', () => {
-      document.getElementById('v3-video-text')?.classList.remove('v3-video-text--on');
-      if (this.state === 'VIDEO_A') this._startStarfieldTransition();
-    }, { once: true });
   }
 
   /* ── Fade helpers ── */
@@ -201,14 +138,6 @@ class ImmersiveController {
 
     // 黑幕淡出，露出純黑星空背景（星星尚未亮）
     this._fadeOut(800).then(() => {
-
-      // 輸流（相對此 .then 起點）:
-      //   t=0s     「心已如止水」 淡入 1.2s
-      //   t=2.2s   「心已如止水」 淡出 0.6s
-      //   t=2.8s   「抬頭便是整片星空」 淡入 1.2s
-      //   t=5.0s   「抬頭便是整片星空」 淡出 0.6s（顯示約 1s）
-      //   t=5.6s   星空漸入 2s
-      //   t=7.0s   石頭開始落下
 
       const FADE_OUT = 'opacity 0.6s ease';
       const $main = this.$starfieldTxt?.querySelector('.v3-starfield-text__main');
@@ -320,16 +249,17 @@ class ImmersiveController {
     });
     this._stoneFx.start();
 
-    // 綁定槽位點擊移除
+    // 綁定槽位點擊移除（clone 清舊 listener，避免第二次占卜累積）
     for (let i = 0; i < 3; i++) {
-      const slot = this.$picked.querySelector(`[data-slot="${i}"]`);
-      if (slot) {
-        slot.addEventListener('click', () => {
-          if (slot.classList.contains('v3-picked__item--filled')) {
-            this._removeStone(i, slot);
-          }
-        });
-      }
+      const old = this.$picked.querySelector(`[data-slot="${i}"]`);
+      if (!old) continue;
+      const slot = old.cloneNode(true);
+      old.replaceWith(slot);
+      slot.addEventListener('click', () => {
+        if (slot.classList.contains('v3-picked__item--filled')) {
+          this._removeStone(i, slot);
+        }
+      });
     }
 
     // UI 文字延遲出現
@@ -362,13 +292,13 @@ class ImmersiveController {
     }
 
     // 填充槽位：顯示背面石（卵牧期不暴露符石身份）
-    const BACK = 'assets/images/rune-stones/front/rune-stone-back.webp';
     const item = this.$picked.querySelector(`[data-slot="${targetSlot}"]`);
     if (item) {
+      item.dataset.runeSrc = imgSrc; // 存真實符石路徑，供 _removeStone 解鎖用
       const img = item.querySelector('.v3-picked__img');
       if (img) {
-        img.src = this._stoneFx?._backSrc || BACK;
-        img.classList.remove('v3-img--reversed'); // 背面石不顯示逆位
+        img.src = this._stoneFx?._backSrc || ImmersiveController.BACK_SRC;
+        img.classList.remove('v3-img--reversed');
       }
       requestAnimationFrame(() => item.classList.add('v3-picked__item--filled'));
     }
@@ -389,9 +319,10 @@ class ImmersiveController {
 
   /* ── 移除槽位石頭（重選） ── */
   _removeStone(slotIdx, item) {
-    // 1. 設定視覺重置前先取得原始 imgSrc
+    // 1. 取真實符石路徑（img.src 是背面石 URL，不可用）
     const img = item.querySelector('.v3-picked__img');
-    const oldSrc = img?.src || '';
+    const oldSrc = item.dataset.runeSrc || '';
+    delete item.dataset.runeSrc;
 
     // 2. 移除 filled 類別
     item.classList.remove('v3-picked__item--filled');
@@ -485,7 +416,7 @@ class ImmersiveController {
         this._systemRuneId = this._extractRuneId(rndImg.src);
         const img = slot3.querySelector('.v3-picked__img');
         // 整體槽位也顯示背面石
-        if (img) img.src = this._stoneFx?._backSrc || 'assets/images/rune-stones/front/rune-stone-back.webp';
+        if (img) img.src = this._stoneFx?._backSrc || ImmersiveController.BACK_SRC;
       }
       slot3.classList.remove('v3-picked__item--sensing');
       requestAnimationFrame(() => slot3.classList.add('v3-picked__item--filled'));
@@ -672,7 +603,6 @@ class ImmersiveController {
       this.$vidW.load(); // 重置媒體狀態機，避免二次 play() 失敗
     } catch (_) {}
     this.$vidW.classList.remove('v3-video--on');
-    clearTimeout(this._videoTextTimer);  // 清掉舊的文字 timer
 
     this.$stones.classList.remove('v3-stage--active');
     this.$bgMed.classList.remove('v3-bg-med--on');
@@ -689,7 +619,6 @@ class ImmersiveController {
       if (img) img.removeAttribute('src');
     });
 
-    this._pendingQuestion = '';
     // 星空文字重置（清除 JS 直接設定的 inline opacity）
     ['v3-starfield-text__main', 'v3-starfield-text__sub'].forEach(cls => {
       const el = this.$starfieldTxt?.querySelector('.' + cls);

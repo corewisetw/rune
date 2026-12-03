@@ -21,59 +21,12 @@
    IDLE Stage
    ══════════════ */
 #v3-idle {
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  gap: clamp(20px, 4vh, 40px);
   background: #000;
-  transition: background 0.5s ease;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-
-/* 水波紋畫布：最底層，充滿整個 IDLE 背景 */
-.v3-ripple-cvs {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  display: block; pointer-events: none;
-  z-index: 0;
-}
-
-/* 進入進牆遇叠：含呼吸框 + 問題框，裆在水波紋上方 */
-.v3-entry-overlay {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  gap: clamp(20px, 4vh, 40px);
-  z-index: 2;
-  /* 點擊後淡出：放大穿門消散（和 code_artifact.html hidden-overlay 一致） */
-  transition:
-    opacity 1.5s cubic-bezier(0.22,1,0.36,1),
-    transform 1.6s cubic-bezier(0.22,1,0.36,1),
-    filter 1.4s ease,
-    visibility 1.5s ease;
-}
-.v3-entry-overlay--gone {
-  opacity: 0;
-  transform: scale(1.85);
-  filter: blur(10px);
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* video-mode：只留 .v3-breathing 的標題文字懸浮 */
-#v3-idle.v3-idle--video-mode {
-  background: transparent;
-  pointer-events: none !important;
-}
-#v3-idle.v3-idle--video-mode * { pointer-events: none !important; }
-#v3-idle.v3-idle--video-mode .v3-breathing__frame {
-  border-color: transparent !important;
-  box-shadow: none !important;
-  animation: none;
-}
-#v3-idle.v3-idle--video-mode .v3-breathing__frame::before,
-#v3-idle.v3-idle--video-mode .v3-breathing__frame::after { opacity: 0; }
-#v3-idle.v3-idle--video-mode .v3-breathing__text { opacity: 0; }
-#v3-idle.v3-idle--video-mode .v3-idle-actions { opacity: 0; transition: opacity 0.3s; }
 
 /* ── 呼吸框（整體浮動）── */
 .v3-breathing {
@@ -162,41 +115,6 @@
 }
 
 /* ── 操作區 ── */
-.v3-idle-actions {
-  display: flex; flex-direction: column;
-  align-items: center; gap: 18px;
-  width: clamp(200px,68vw,320px);
-  transition: opacity 0.3s ease;
-}
-.v3-question-input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(255,255,255,0.15);
-  color: rgba(255,255,255,0.6);
-  font-size: 13px; padding: 8px 4px;
-  outline: none; font-family: inherit;
-  letter-spacing: 0.08em; text-align: center;
-  caret-color: rgba(255,255,255,0.5);
-  box-sizing: border-box; transition: border-color 0.25s;
-}
-.v3-question-input::placeholder { color: rgba(255,255,255,0.22); }
-.v3-question-input:focus         { border-bottom-color: rgba(255,255,255,0.4); }
-.v3-start-btn {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.28);
-  color: rgba(255,255,255,0.65);
-  padding: 11px 48px; font-size: 14px;
-  letter-spacing: 0.35em;
-  font-family: 'Noto Serif TC',serif;
-  cursor: pointer;
-  transition: border-color .25s, color .25s, background .25s;
-  user-select: none; -webkit-tap-highlight-color: transparent;
-}
-.v3-start-btn:hover  { border-color: rgba(255,255,255,.7); color:#fff; background:rgba(255,255,255,.04); }
-.v3-start-btn:active { transform: scale(.97); }
-.v3-start-btn:disabled { opacity:.35; cursor:default; }
-
 /* ══════════════
    影片層
    ══════════════ */
@@ -437,30 +355,6 @@
    影片播放時淡入的「請靜心沉思」
    畫面中央下方 margin+1rem
    ══════════════ */
-.v3-video-text {
-  position: absolute;
-  top: calc(50% + clamp(75px,12vw,105px) + 1rem);
-  left: 50%; transform: translateX(-50%);
-  font-family: 'Noto Serif TC','Georgia','宋體',serif;
-  /* 大字、字距寬 */
-  font-size: clamp(24px, 5vw, 36px);
-  letter-spacing: 1.2em;
-  padding-left: 1.2em; /* 補倵 letter-spacing 偏移 */
-  color: rgba(255,255,255,0);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.5s ease;
-  z-index: 11;
-  white-space: nowrap;
-  text-shadow: 0 2px 20px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.8);
-}
-.v3-video-text--on {
-  opacity: 1;
-  /* 灰色若隱若現，不要太亮白 */
-  color: rgba(195, 190, 188, 0.48);
-}
-
-/* 隐藏尚未載入圖片的 img（防止移除後出現破圖） */
 .v3-picked__img:not([src]),
 .v3-picked__img[src=''],
 .v3-picked__img[src='data:,'] {
@@ -541,72 +435,3 @@
 #v3-idle .v3-breathing__frame::before,
 #v3-idle .v3-breathing__frame::after { display: none; }
 
-/* ══════════════════════════════════════
-   IDLE_STANDBY v3 新設計
-   全黑背景 + 置中浮動矩形框 + 文字 + 按鈕
-   ══════════════════════════════════════ */
-#v3-idle {
-  background: #000;
-  z-index: 10;
-  /* 置中呈呀呼吸框 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.v3-idle__center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-
-/* 浮動矩形框：慢呼吸 translateY，3.6s 一個週期 */
-.v3-idle__float-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(20px, 4vh, 36px);
-  border: 1px solid rgba(255,255,255,0.22);
-  padding: clamp(36px, 7vh, 64px) clamp(48px, 9vw, 96px);
-  animation: v3-idle-breathe 3.6s ease-in-out infinite;
-}
-
-@keyframes v3-idle-breathe {
-  0%, 100% { transform: translateY(-10px); }
-  50%       { transform: translateY( 10px); }
-}
-
-/* 文字：請靜心沉思 */
-.v3-idle__hint {
-  margin: 0;
-  font-family: 'Noto Serif TC', 'Noto Serif', serif;
-  font-size: clamp(14px, 1.8vw, 18px);
-  font-weight: 300;
-  letter-spacing: 0.45em;
-  color: rgba(255,255,255,0.55);
-}
-
-/* 按鈕：開始占卜 */
-.v3-idle__btn {
-  background: none;
-  border: 1px solid rgba(255,255,255,0.30);
-  color: rgba(255,255,255,0.80);
-  font-family: inherit;
-  font-size: clamp(14px, 1.6vw, 16px);
-  letter-spacing: 0.35em;
-  padding: 10px 36px;
-  cursor: pointer;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.25s, color 0.25s;
-}
-.v3-idle__btn:hover {
-  border-color: rgba(255,255,255,0.65);
-  color: #fff;
-}
-.v3-idle__btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}

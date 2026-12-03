@@ -164,7 +164,7 @@ class FallingStoneCanvas {
   }
 
   /* ── Stone factory：只用已載入且未被選中的圖片 ── */
-  _makeStone(randomY = false) {
+  _makeStone() {
     if (this._imgPool.length === 0) return null;
 
     const W   = this._W;
@@ -191,9 +191,6 @@ class FallingStoneCanvas {
       rot:  (Math.random() - 0.5) * 0.2,
       rotV: (Math.random() - 0.5) * 0.001,
       drawW, drawH,
-      // rx/ry 保留給碰撞（不再用）
-      rx: drawW / 2,
-      ry: drawH / 2,
       img,
       imgSrc:    img.src,
       isUpright: Math.random() >= 0.5, // 50% 正位 / 50% 逆位
