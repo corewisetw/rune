@@ -205,17 +205,37 @@ class ImmersiveController {
       //   t=5.6s   星空漸入 2s
       //   t=7.0s   石頭開始落下
 
-      const FADE_IN  = 'opacity 1.2s cubic-bezier(0.22,1,0.36,1)';
       const FADE_OUT = 'opacity 0.6s ease';
       const $main = this.$starfieldTxt?.querySelector('.v3-starfield-text__main');
       const $sub  = this.$starfieldTxt?.querySelector('.v3-starfield-text__sub');
 
+      // 普通淡入
       const show = (el, cb) => {
         if (!el) return;
-        el.style.transition = FADE_IN;
+        el.style.transition = 'opacity 1.2s cubic-bezier(0.22,1,0.36,1)';
         el.style.opacity    = '1';
         if (cb) setTimeout(cb, 1200);
       };
+
+      // 向上推移入场（對準「抬頭」的意涟）
+      const showSlideUp = (el, cb) => {
+        if (!el) return;
+        // 先設定起始位置（停用 transition）
+        el.style.transition = 'none';
+        el.style.opacity    = '0';
+        el.style.transform  = 'translateX(-50%) translateY(32px)';
+        // 下兩幀再啟動動畫，確保起始幀已 commit
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          el.style.transition = [
+            'opacity 1.2s cubic-bezier(0.22,1,0.36,1)',
+            'transform 1.0s cubic-bezier(0.34,1.56,0.64,1)',   // 微弹性緩慢曲
+          ].join(', ');
+          el.style.opacity   = '1';
+          el.style.transform = 'translateX(-50%) translateY(0)';
+          if (cb) setTimeout(cb, 1200);
+        }));
+      };
+
       const hide = (el, cb) => {
         if (!el) return;
         el.style.transition = FADE_OUT;
@@ -223,13 +243,13 @@ class ImmersiveController {
         if (cb) setTimeout(cb, 600);
       };
 
-      // 「心已如止水」 出現
+      // 「心已如止水」 淡入
       show($main);
 
-      // 2.2s 後淡出，接著「抬頭」出現
+      // 2.2s 後淡出，接著「抬頭」由下往上推移出現
       clearTimeout(this._starfieldTextTimer);
       this._starfieldTextTimer = setTimeout(() => {
-        hide($main, () => show($sub));
+        hide($main, () => showSlideUp($sub));
       }, 2200);
 
       // 「抬頭」出現後約 1s 淡出，然後星空漸入
@@ -659,7 +679,7 @@ class ImmersiveController {
     // 星空文字重置（清除 JS 直接設定的 inline opacity）
     ['v3-starfield-text__main', 'v3-starfield-text__sub'].forEach(cls => {
       const el = this.$starfieldTxt?.querySelector('.' + cls);
-      if (el) { el.style.transition = ''; el.style.opacity = ''; }
+      if (el) { el.style.transition = ''; el.style.opacity = ''; el.style.transform = ''; }
     });
 
     // 清除 v3-result-ready（第二次占卜結果頁卡片進場動畫再觸發）
