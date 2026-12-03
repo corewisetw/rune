@@ -246,27 +246,34 @@ class ImmersiveController {
       // 「心已如止水」 淡入
       show($main);
 
-      // 2.2s 後淡出，接著「抬頭」由下往上推移出現
+      // 時序（相對此 .then 起點）
+      //   t=0s    「心已如止水」 淡入 1.2s
+      //   t=2.2s  「心已如止水」 淡出 0.6s
+      //   t=2.8s  「抬頭」 緩慢推入 + 星空同步漸入 2s
+      //   t=5.0s  「抬頭」 完全顯現，停留 1s
+      //   t=6.0s  「抬頭」 淡出
+      //   t=7.0s  石頭落下
+
       clearTimeout(this._starfieldTextTimer);
       this._starfieldTextTimer = setTimeout(() => {
-        hide($main, () => showSlideUp($sub));
-      }, 2200);
-
-      // 「抬頭」出現後停留 1s，再淡出→星空漸入
-      //   2.2 (main show) + 0.6 (hide main) + 2.2 (sub opacity) + 1.0 (stay) = 6.0s
-      setTimeout(() => {
-        hide($sub, () => {
+        hide($main, () => {
+          // 「抬頭」緩慢推入 「星空」同時漸入
+          showSlideUp($sub);
           this._starFx?.fadeIn(2000);
         });
-      }, 6000);
+      }, 2200);
 
-      // 石頭 8.5s 後落下（星空漸入約 1.5s 後再起）
+      // 「抬頭」停留 1s 後淡出（星空繼續在底層）
+      //   2.2 + 0.6 + 2.2 + 1.0 = 6.0s
+      setTimeout(() => hide($sub), 6000);
+
+      // 石頭 7s 後落下
       setTimeout(() => {
         if (this.state === 'STARFIELD') {
           this.state = 'STONES_ENTER';
           this._startStonePhase();
         }
-      }, 8500);
+      }, 7000);
     });
   }
 
