@@ -21,8 +21,10 @@ async (page) => {
     const el = document.getElementById('v3-idle');
     return !!(el && el.classList.contains('v3-stage--active'));
   });
+  // 新 IDLE：呼吸框按鈕
   const floatBoxOk = await page.evaluate(() =>
-    !!document.querySelector('.v3-idle__float-box')
+    !!(document.querySelector('#v3-idle .v3-breathing') &&
+       document.querySelector('#v3-idle .v3-breathing__frame'))
   );
   const startBtnOk = await page.isVisible('#v3-start-btn');
 
