@@ -210,12 +210,14 @@ class FallingStoneCanvas {
     this._lastSpawnTime = performance.now();
 
     // 初始填充：12 顆均勻分佈在整個螢幕高度，立即有石頭在畫面上
-    for (let i = 0; i < 12; i++) {
-      const s = this._makeStone(false);
+    // 初始批：10 顆全部從螢幕頂部以上進入，由近到遠錯落落下
+    // 最近的 ~1s 內入畫面，最遠的 ~4s 內入，無石頭在螢幕中間憑空出現
+    for (let i = 0; i < 10; i++) {
+      const s = this._makeStone();
       if (!s) continue;
-      const spread = this._H + s.drawH * 2;
-      s.y = -s.drawH + (i / 11) * spread
-            + (Math.random() - 0.5) * spread * 0.08;
+      // y 全部在螢幕頂部以上（-drawH 到 -drawH * 5）
+      s.y = -s.drawH * (1 + (i / 9) * 4)
+            + (Math.random() - 0.5) * s.drawH * 0.5;
       this._stones.push(s);
     }
   }

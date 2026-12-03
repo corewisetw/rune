@@ -390,8 +390,8 @@
 }
 /* 心已如止水：暗淡灰藍，較不教眼 */
 .v3-starfield-text__main {
-  color: rgba(180, 200, 230, 0.55);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+  color: rgba(210, 225, 255, 0.78);
+  text-shadow: 0 0 24px rgba(150, 200, 255, 0.25), 0 2px 16px rgba(0, 0, 0, 0.8);
 }
 /* 抬頭便是整片星空：亮白發光 */
 .v3-starfield-text__sub {
