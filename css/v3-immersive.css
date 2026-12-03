@@ -530,6 +530,17 @@
   outline: none;
 }
 
+/* IDLE 呼吸框改為圆圈 */
+#v3-idle .v3-breathing__frame {
+  width:  clamp(140px, 22vmin, 200px);
+  height: clamp(140px, 22vmin, 200px);
+  border-radius: 50%;
+  /* 覆蓋原有矩形大小 */
+}
+/* 圆圈不用四角小唱 */
+#v3-idle .v3-breathing__frame::before,
+#v3-idle .v3-breathing__frame::after { display: none; }
+
 /* ══════════════════════════════════════
    IDLE_STANDBY v3 新設計
    全黑背景 + 置中浮動矩形框 + 文字 + 按鈕

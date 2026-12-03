@@ -185,6 +185,11 @@ class ImmersiveController {
     try { this.$vidW.pause(); } catch (_) {}
     this.$vidW.classList.remove('v3-video--on');
 
+    // 清除石頭画布殊影（第二次占卜時舊內容可能殘留）
+    if (this.$stoneCvs) {
+      const ctx = this.$stoneCvs.getContext('2d');
+      ctx?.clearRect(0, 0, this.$stoneCvs.width, this.$stoneCvs.height);
+    }
     // stones stage 就位（但石頭尚未生成），IDLE 淡出
     this.$stones.classList.add('v3-stage--active');
     this.$idle.classList.remove('v3-stage--active');
