@@ -29,6 +29,36 @@
   z-index: 10;
 }
 
+/* 水波紋畫布：最底層，充滿整個 IDLE 背景 */
+.v3-ripple-cvs {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block; pointer-events: none;
+  z-index: 0;
+}
+
+/* 進入進牆遇叠：含呼吸框 + 問題框，裆在水波紋上方 */
+.v3-entry-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: clamp(20px, 4vh, 40px);
+  z-index: 2;
+  /* 點擊後淡出：放大穿門消散（和 code_artifact.html hidden-overlay 一致） */
+  transition:
+    opacity 1.5s cubic-bezier(0.22,1,0.36,1),
+    transform 1.6s cubic-bezier(0.22,1,0.36,1),
+    filter 1.4s ease,
+    visibility 1.5s ease;
+}
+.v3-entry-overlay--gone {
+  opacity: 0;
+  transform: scale(1.85);
+  filter: blur(10px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* video-mode：只留 .v3-breathing 的標題文字懸浮 */
 #v3-idle.v3-idle--video-mode {
   background: transparent;
@@ -428,4 +458,41 @@
 .v3-picked__img[src=''],
 .v3-picked__img[src='data:,'] {
   visibility: hidden;
+}
+
+/* ══════════════════════════════════════
+   影片結束後「心已如水止」星空轉場文字
+   移植自 code_artifact.html 的 center-hint 節奏
+   ══════════════════════════════════════ */
+#v3-starfield-text {
+  position: fixed; inset: 0; z-index: 1010;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.6em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#v3-starfield-text.v3-starfield-text--on { opacity: 1; }
+
+.v3-starfield-text__main {
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(18px, 4vw, 28px);
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  color: rgba(220, 230, 255, 0.90);
+  text-shadow:
+    0 0 40px rgba(125, 211, 252, 0.5),
+    0 2px 20px rgba(0, 0, 0, 0.9);
+  margin: 0;
+}
+
+.v3-starfield-text__sub {
+  font-family: 'Noto Serif TC', serif;
+  font-size: clamp(12px, 2vw, 16px);
+  font-weight: 300;
+  letter-spacing: 0.22em;
+  color: rgba(186, 230, 253, 0.55);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+  margin: 0;
 }

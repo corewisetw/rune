@@ -62,26 +62,37 @@
 
       <!-- Stage 1: IDLE_STANDBY -->
       <section id="v3-idle" class="v3-stage">
-        <!-- 整個呼吸框 = 按鈕 -->
-        <div class="v3-breathing" id="v3-start-btn" role="button" tabindex="0"
-             aria-label="開始占卜">
-          <div class="v3-breathing__frame">
-            <p class="v3-breathing__text">開始占卜</p>
+        <!-- 水波紋漣漣畫布（最底層背景） -->
+        <canvas id="v3-ripple-cvs" class="v3-ripple-cvs"></canvas>
+        <!-- 進入遠牆遇叠（黑幕 + 按鈕）-->
+        <div id="v3-entry-overlay" class="v3-entry-overlay">
+          <!-- 整個呼吸框 = 按鈕 -->
+          <div class="v3-breathing" id="v3-start-btn" role="button" tabindex="0"
+               aria-label="進入靜心">
+            <div class="v3-breathing__frame">
+              <p class="v3-breathing__text">進入靜心</p>
+            </div>
           </div>
-        </div>
-        <div class="v3-idle-actions">
-          <input
-            id="v3-question-input"
-            class="v3-question-input"
-            type="text"
-            placeholder="帶著什麼問題進入？（選填）"
-            autocomplete="off"
-            maxlength="80"
-          >
+          <div class="v3-idle-actions">
+            <input
+              id="v3-question-input"
+              class="v3-question-input"
+              type="text"
+              placeholder="帶著什麼問題進入？（選填）"
+              autocomplete="off"
+              maxlength="80"
+            >
+          </div>
         </div>
         <!-- 影片播放時淡入的「請靜心沉思」-->
         <p id="v3-video-text" class="v3-video-text">請靜心沉思</p>
       </section>
+
+      <!-- 影片結束後「心已如水止」橋接文字（显示在星空轉場期間） -->
+      <div id="v3-starfield-text" class="v3-starfield-text">
+        <p class="v3-starfield-text__main">心已如水止</p>
+        <p class="v3-starfield-text__sub">抑頭便是整片星空</p>
+      </div>
 
       <!-- 影片 A：水滴黑色（one-shot，有聲音） -->
       <video
@@ -443,6 +454,7 @@
     <!-- 由 app-main.js shareResult() 動態 import -->
 
     <!-- V3 沉浸式特效 -->
+    <script src="js/v3/RippleCanvas.js" defer></script>
     <script src="js/v3/FallingStoneCanvas.js" defer></script>
     <script src="js/v3/StarfieldCanvas.js" defer></script>
     <script src="js/v3/LightBurstCanvas.js" defer></script>
