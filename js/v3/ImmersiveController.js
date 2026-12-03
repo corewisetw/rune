@@ -11,8 +11,7 @@ class ImmersiveController {
   constructor() {
     this.$shell       = document.getElementById('v3-shell');
     this.$idle        = document.getElementById('v3-idle');
-    this.$entryOverlay= document.getElementById('v3-entry-overlay');
-    this.$rippleCvs   = document.getElementById('v3-ripple-cvs');
+    // v3-entry-overlay / v3-ripple-cvs 已在 index.html 移除（IDLE 改為純CSS浮框）
     this.$starfieldTxt= document.getElementById('v3-starfield-text');
     this.$stones      = document.getElementById('v3-stones');
     this.$vidW        = document.getElementById('v3-vid-water');
@@ -25,13 +24,12 @@ class ImmersiveController {
     this.$count       = document.getElementById('v3-count');
     this.$picked      = document.getElementById('v3-picked');
     this.$startBtn    = document.getElementById('v3-start-btn');
-    this.$qInput      = document.getElementById('v3-question-input');
+    // v3-question-input 已移除（問題輸入欄在新版 IDLE 不再顯示）
 
     this.state    = 'IDLE';
     this._app     = null;
     this._stoneFx = null;
     this._starFx  = null;
-    this._rippleFx= null;  // IDLE 水波紋畫布
     this._pendingQuestion = '';
     this._pendingTimeUpdateCleanup = null; // timeupdate 清理函式
 
@@ -40,24 +38,13 @@ class ImmersiveController {
     this._selectedRuneOrients = [null, null, null]; // true=正位, false=逆位
     this._systemRuneId        = null;
 
-    // Shell 一開就顯示，IDLE stage 是入口
-    this.$idle.classList.add('v3-stage--active');
+    // Shell 一開就顯示，IDLE stage 已在 HTML 設定 v3-stage--active（純CSS浮框）
 
     // 綁定 IDLE 按鈕
     this.$startBtn.addEventListener('click', (e) => this._onStart(e));
     this.$startBtn.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._onStart(e); }
     });
-  }
-
-  /* 啟動水波紋畫布 */
-  _startRipple() {
-    if (!this.$rippleCvs || typeof RippleCanvas === 'undefined') return;
-    this._rippleFx?.destroy();
-    this._rippleFx = new RippleCanvas(this.$rippleCvs);
-    this._rippleFx.start();
-    // 進入時在中央濃起一道漣漣
-    setTimeout(() => this._rippleFx?.disturbCenter(6, 700), 300);
   }
 
   attachApp(app) {
@@ -68,9 +55,12 @@ class ImmersiveController {
         e.stopImmediatePropagation();
         this.reset();
       }, { capture: true });
-    // 首頁 startBtn 被 shell 蓋住，阻断預設的 startDivination
+    // 首頁 startBtn：再次占卜時 shell 收起、homepage 顯現，點擊直接進影片（跳過IDLE）
     document.getElementById('startBtn')
-      ?.addEventListener('click', e => e.stopImmediatePropagation(), { capture: true });
+      ?.addEventListener('click', e => {
+        e.stopImmediatePropagation();
+        this._startFromHomepage(e);
+      }, { capture: true });
   }
 
   /* ══════════════════════════════════════
@@ -276,7 +266,7 @@ class ImmersiveController {
      Step 2：石頭選取
      ══════════════════════════════════════ */
   _startStonePhase() {
-    if (!['VIDEO_A', 'STONES_ENTER', 'STARTING'].includes(this.state)) return;
+    if (!['VIDEO_A', 'STONES_ENTER', 'STARTING', 'STARFIELD'].includes(this.state)) return;
     this.state = 'STONES';
 
     // 重置選取狀態
@@ -645,8 +635,7 @@ class ImmersiveController {
     this._selectedRuneOrients  = [null, null, null];
     this._systemRuneId         = null;
 
-    // 恢復呼吸框
-    this.$idle.querySelector('.v3-breathing')?.classList.remove('v3-breathing--gone');
+    // IDLE 按鈕恢復可用
 
     // 完整重置影片狀態：load() 確保第二次 play() 能正常啟動
     try {
@@ -672,14 +661,9 @@ class ImmersiveController {
       if (img) img.removeAttribute('src');
     });
 
-    if (this.$qInput) this.$qInput.value = '';
     this._pendingQuestion = '';
-    const $vtR = document.getElementById('v3-video-text');
-    if ($vtR) { $vtR.classList.remove('v3-video-text--on'); $vtR.style.transition = ''; }
     // 星空轉場文字歸零
     this.$starfieldTxt?.classList.remove('v3-starfield-text--on');
-    // entry overlay 復原（下次點擊才有穿門動畫）
-    this.$entryOverlay?.classList.remove('v3-entry-overlay--gone');
 
     // 清除 v3-result-ready（第二次占卜結果頁卡片進場動畫再觸發）
     document.getElementById('resultPage')?.classList.remove('v3-result-ready');
@@ -690,10 +674,8 @@ class ImmersiveController {
     this.$shell.style.pointerEvents = '';
     this.$shell.style.display    = 'none'; // 隱藏 shell，讓首頁重新可見
 
-    // IDLE 狀態清除（下次 _startFromHomepage 路徑不需要）
+    // IDLE 狀態清除
     this.$idle.classList.add('v3-stage--active');
-    this.$idle.classList.remove('v3-idle--video-mode');
-    this.$idle.querySelector('.v3-breathing')?.classList.remove('v3-breathing--fade');
     if (this.$startBtn) this.$startBtn.disabled = false;
 
     // 下一幀恢復 transition
