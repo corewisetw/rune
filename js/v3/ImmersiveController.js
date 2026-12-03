@@ -1,14 +1,11 @@
 /**
  * ImmersiveController — v3 沉浸式流程狀態機（完整版）
  *
- * 改動：
- *   1. IDLE 標題「請靜心沉思」(大) + 框內「開始占卜」
- *   2. video-mode 標題懸浮在影片上（框消）
- *   3. 石頭槽位可點擊移除（重選）
- *   4. 拾取的石頭 = 實際 rune（image 對應 rune ID）
- *   5. 整體（系統）從未選過的石頭中隨機取
- *   6. 拾取時顯示小金色光環，不觸發全局特效
- *   7. 結果頁十字佈局：整體上，過去左，現在中，未來右
+ * 流程：
+ *   IDLE → click → 150ms 黑幕 → 播 video-a（one-shot）
+ *     ├─ timeupdate t=STONE_TRIGGER_T → 石頭落下（影片繼續在底層播）
+ *     └─ video.ended（若石頭尚未啟動）→ 星空轉場 → 石頭落下
+ *   選滿 3 顆 → 800ms → 整體石頭 → reveal → 結果頁 stagger
  */
 class ImmersiveController {
   constructor() {
@@ -36,24 +33,20 @@ class ImmersiveController {
     this._starFx  = null;
     this._rippleFx= null;  // IDLE 水波紋畫布
     this._pendingQuestion = '';
+    this._pendingTimeUpdateCleanup = null; // timeupdate 清理函式
 
     // 追蹤用戶選的 rune ID（3個）、方向及系統選的
     this._selectedRuneIds     = [null, null, null];
     this._selectedRuneOrients = [null, null, null]; // true=正位, false=逆位
     this._systemRuneId        = null;
 
-    // 啟動 IDLE 水波紋背景
-    this._startRipple();
-
+    // Shell 一開就顯示，IDLE stage 是入口
     this.$idle.classList.add('v3-stage--active');
-    // 呼吸框（div）click + 鍵盤支援
+
+    // 綁定 IDLE 按鈕
     this.$startBtn.addEventListener('click', (e) => this._onStart(e));
     this.$startBtn.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._onStart(e); }
-    });
-    // 問題輸入框 Enter
-    this.$qInput?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); this._onStart(e); }
     });
   }
 
@@ -69,69 +62,58 @@ class ImmersiveController {
 
   attachApp(app) {
     this._app = app;
+    // 「再次占卜」 返回 IDLE
     document.getElementById('newDivinationBtn')
       ?.addEventListener('click', e => {
         e.stopImmediatePropagation();
         this.reset();
       }, { capture: true });
+    // 首頁 startBtn 被 shell 蓋住，阻断預設的 startDivination
+    document.getElementById('startBtn')
+      ?.addEventListener('click', e => e.stopImmediatePropagation(), { capture: true });
   }
-
-  /* ── Fade helpers ── */
-  _fade(to, ms) {
-    return new Promise(resolve => {
-      this.$fade.style.transition = `opacity ${ms}ms linear`;
-      this.$fade.classList.toggle('v3-fade--on', to >= 1);
-      setTimeout(resolve, ms + 15);
-    });
-  }
-  _fadeIn(ms = 150)  { return this._fade(1, ms); }
-  _fadeOut(ms = 300) { return this._fade(0, ms); }
 
   /* ══════════════════════════════════════
-     Step 1：點擊「進入靜心」
-     漣漪 → 穿門消散 → 黑幕 → 影片 →
-     「請靜心沉思」→ 影片結束 → 星空轉場
+     首頁「開始占卜」直接進入影片（跳過 IDLE 漣漪畫面）
+     Step 0 黑幕 → Step 1 播影片 → 星空轉場 → 選石
      ══════════════════════════════════════ */
-  async _onStart(evt) {
+  async _startFromHomepage(evt) {
     if (this.state !== 'IDLE') return;
     if (!this._app) return;
 
     this.state = 'STARTING';
-    this.$startBtn.style.pointerEvents = 'none';
-    this._pendingQuestion = this.$qInput?.value.trim() || '';
+    this._pendingQuestion = '';
 
-    // ── 0. 在 click 位置激起水波紋（即時可見）
-    if (this._rippleFx && evt) {
-      const rect = this.$rippleCvs?.getBoundingClientRect() || { left:0, top:0, width:0, height:0 };
-      const ex = (evt.clientX ?? (evt.touches?.[0]?.clientX ?? rect.width  / 2)) - rect.left;
-      const ey = (evt.clientY ?? (evt.touches?.[0]?.clientY ?? rect.height / 2)) - rect.top;
-      this._rippleFx.disturb(ex, ey, 8, 1100);
-      // 多激兩道同心漣漪，模擬進場感
-      setTimeout(() => this._rippleFx?.disturbCenter(5, 600), 180);
-    }
-    // 短暫停留讓使用者看到漣漪（300ms）
-    await new Promise(r => setTimeout(r, 300));
+    // ── 第一步：同步残留中立即聲索 autoplay 權限（await 前）
+    this.$vidW.currentTime = 0;
+    this.$vidW.play()
+      .then(() => { this.$vidW.pause(); this.$vidW.currentTime = 0; })
+      .catch(() => {});
 
-    // ── 1. entry overlay 穿門消散（和 code_artifact.html hidden-overlay 一致）
-    this.$entryOverlay?.classList.add('v3-entry-overlay--gone');
+    // ── 顯示 shell（全黑）再淡入
+    this.$shell.style.display = '';
+    void this.$shell.offsetWidth; // force reflow
+    this.$fade.classList.add('v3-fade--on');
+    this.$fade.style.transition = 'none'; // 立即黑幕，不要游變
 
-    // ── 2. 黑幕淡入
-    await this._fadeIn(400);
+    // 一幀之後恢復 transition，再淡出發光影片
+    await new Promise(r => requestAnimationFrame(r));
+    this.$fade.style.transition = '';
 
-    // ── 3. 水波紋暫停（黑幕遮住，省 RAF）
-    this._rippleFx?.stop();
-
-    // ── 4. IDLE 背景透明，影片就位
-    this.$idle.classList.add('v3-idle--video-mode');
+    // ── 顯示影片層
     this.$vidW.classList.add('v3-video--on');
+
+    // ── 黑幕淡出，露出影片
     await this._fadeOut(500);
 
     this.state = 'VIDEO_A';
 
-    // ── 5. 播影片
+    // ── 正式播影片
     const $vt = document.getElementById('v3-video-text');
-    try { await this.$vidW.play(); } catch (e) {
-      console.warn('[v3] 影片播放失敗，直接進入星空轉場', e);
+    try {
+      await this.$vidW.play();
+    } catch (e) {
+      console.warn('[v3] 影片播放失敗，跳入星空轉場', e);
       this._startStarfieldTransition();
       return;
     }
@@ -146,10 +128,78 @@ class ImmersiveController {
       document.getElementById('v3-video-text')?.classList.remove('v3-video-text--on');
     }, 5000);
 
-    // ── 6. 影片結束 → 星空轉場
+    // 影片結束 → 星空轉場 → 選石
     this.$vidW.addEventListener('ended', () => {
       document.getElementById('v3-video-text')?.classList.remove('v3-video-text--on');
       if (this.state === 'VIDEO_A') this._startStarfieldTransition();
+    }, { once: true });
+  }
+
+  /* ── Fade helpers ── */
+  _fade(to, ms) {
+    return new Promise(resolve => {
+      this.$fade.style.transition = `opacity ${ms}ms linear`;
+      this.$fade.classList.toggle('v3-fade--on', to >= 1);
+      setTimeout(resolve, ms + 15);
+    });
+  }
+  _fadeIn(ms = 150)  { return this._fade(1, ms); }
+  _fadeOut(ms = 300) { return this._fade(0, ms); }
+
+  /* ══════════════════════════════════════
+     Step 1：點擊「開始占卜」
+     150ms 黑幕 → 隱藏 IDLE → 播影片（one-shot）→ 星空轉場
+     ══════════════════════════════════════ */
+  async _onStart(evt) {
+    if (this.state !== 'IDLE') return;
+    if (!this._app) return;
+
+    this.state = 'STARTING';
+    if (this.$startBtn) this.$startBtn.disabled = true;
+
+    // ── 同步段落內立即聲索 autoplay 權限（await 前必須先 play）
+    this.$vidW.currentTime = 0;
+    this.$vidW.play()
+      .then(() => { this.$vidW.pause(); this.$vidW.currentTime = 0; })
+      .catch(() => {});
+
+    // ── 1. 黑幕淡入 150ms（瞬間切黑）
+    await this._fadeIn(150);
+
+    // ── 2. 隱藏 IDLE，影片就位
+    this.$idle.classList.remove('v3-stage--active');
+    this.$vidW.classList.add('v3-video--on');
+
+    // ── 3. 黑幕淡出 300ms，露出影片
+    await this._fadeOut(300);
+    this.state = 'VIDEO_A';
+
+    // ── 4. 播影片（one-shot，非迴圈）
+    try { await this.$vidW.play(); } catch (e) {
+      console.warn('[v3] 影片播放失敗，跳入星空轉場', e);
+      this._startStarfieldTransition();
+      return;
+    }
+
+    // ── 5a. timeupdate → 影片播放中途（t=STONE_TRIGGER_T）啟動石頭
+    const _onTimeUpdate = () => {
+      if (this.$vidW.currentTime >= ImmersiveController.STONE_TRIGGER_T
+          && this.state === 'VIDEO_A') {
+        this.$vidW.removeEventListener('timeupdate', _onTimeUpdate);
+        this._pendingTimeUpdateCleanup = null;
+        this._startStonePhaseDuringVideo();
+      }
+    };
+    this.$vidW.addEventListener('timeupdate', _onTimeUpdate);
+    this._pendingTimeUpdateCleanup =
+      () => this.$vidW.removeEventListener('timeupdate', _onTimeUpdate);
+
+    // ── 5b. 影片結束：若石頭尚未啟動 → 星空轉場（fallback）
+    this.$vidW.addEventListener('ended', () => {
+      this.$vidW.removeEventListener('timeupdate', _onTimeUpdate);
+      this._pendingTimeUpdateCleanup = null;
+      if (this.state === 'VIDEO_A') this._startStarfieldTransition();
+      // 已進石頭階段 → 影片自然停在最後一幀
     }, { once: true });
   }
 
@@ -197,6 +247,29 @@ class ImmersiveController {
         }
       }, 3000);
     });
+  }
+
+  /* ══════════════════════════════════════
+     Step 1.6：影片中途啟動石頭（timeupdate 路徑）
+     影片繼續在底層播，石頭 stage 疊加在上方
+     ══════════════════════════════════════ */
+  _startStonePhaseDuringVideo() {
+    if (this.state !== 'VIDEO_A') return;
+    this.state = 'STONES_ENTER';
+
+    // 石頭 stage 疊加在影片上（v3-bg-med 不顯示，影片為背景）
+    this.$idle.classList.remove('v3-stage--active');
+    this.$stones.classList.add('v3-stage--active');
+
+    // 輕量星空疊加（從透明漸入，不搶影片視覺）
+    if (typeof StarfieldCanvas !== 'undefined') {
+      this._starFx?.destroy();
+      this._starFx = new StarfieldCanvas(this.$starCvs);
+      this._starFx.start(0);
+      this._starFx.fadeIn(3000);
+    }
+
+    this._startStonePhase();
   }
 
   /* ══════════════════════════════════════
@@ -292,7 +365,7 @@ class ImmersiveController {
     // 3 顆都選完 → 500ms 後整體石頭感應
     if (filled >= 3) {
       this._stoneFx?._stopSpawn();
-      setTimeout(() => this._revealSystemStone(), 500);
+      setTimeout(() => this._revealSystemStone(), 800);  // 等待 800ms
     }
   }
 
@@ -566,6 +639,7 @@ class ImmersiveController {
 
     this._stoneFx?.destroy();  this._stoneFx = null;
     this._starFx?.destroy();   this._starFx  = null;
+    this._pendingTimeUpdateCleanup?.();  this._pendingTimeUpdateCleanup = null;
     clearTimeout(this._starfieldTextTimer);
     this._selectedRuneIds     = [null, null, null];
     this._selectedRuneOrients  = [null, null, null];
@@ -607,25 +681,23 @@ class ImmersiveController {
     // entry overlay 復原（下次點擊才有穿門動畫）
     this.$entryOverlay?.classList.remove('v3-entry-overlay--gone');
 
-    // shell 立即顯示（不走 0.9s fade transition，避免使用者在半透明狀態下操作）
-    this.$shell.style.transition = 'none';
-    this.$shell.style.opacity    = '1';
-    this.$shell.style.display    = '';
-    this.$shell.style.pointerEvents = '';
-    // 下一幀後恢復 CSS transition，讓下一次 _goToResult() 的淡出動畫正常
-    requestAnimationFrame(() => { this.$shell.style.transition = ''; });
-
     // 清除 v3-result-ready（第二次占卜結果頁卡片進場動畫再觸發）
     document.getElementById('resultPage')?.classList.remove('v3-result-ready');
 
-    // 恢復 IDLE 狀態
+    // Shell 隱藏從首頁重新開始（不再顯示 IDLE 漣漪畫面）
+    this.$shell.style.transition = 'none';
+    this.$shell.style.opacity    = '1';
+    this.$shell.style.pointerEvents = '';
+    this.$shell.style.display    = 'none'; // 隱藏 shell，讓首頁重新可見
+
+    // IDLE 狀態清除（下次 _startFromHomepage 路徑不需要）
+    this.$idle.classList.add('v3-stage--active');
     this.$idle.classList.remove('v3-idle--video-mode');
     this.$idle.querySelector('.v3-breathing')?.classList.remove('v3-breathing--fade');
-    this.$startBtn.style.pointerEvents = '';
-    this.$idle.classList.add('v3-stage--active');
+    if (this.$startBtn) this.$startBtn.disabled = false;
 
-    // 重啟水波紋背景
-    this._startRipple();
+    // 下一幀恢復 transition
+    requestAnimationFrame(() => { this.$shell.style.transition = ''; });
 
     if (this._app) {
       this._app._isShuffling           = false;
@@ -644,3 +716,6 @@ class ImmersiveController {
     this._starFx?.destroy();
   }
 }
+
+/** 影片播放幾秒後觸發石頭落下（可調整） */
+ImmersiveController.STONE_TRIGGER_T = 2.5;

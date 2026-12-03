@@ -377,7 +377,14 @@
   display: flex; flex-direction: column;
   align-items: center; gap: 8px;
   cursor: pointer; transition: transform 0.2s;
+  opacity: 0;
+  animation: v3-card-rise 0.65s ease forwards;
 }
+/* 過去→現在→未來→整體 依序淡入 */
+.v3-spread__item:nth-child(1) { animation-delay: 0.15s; }
+.v3-spread__item:nth-child(2) { animation-delay: 0.35s; }
+.v3-spread__item:nth-child(3) { animation-delay: 0.55s; }
+.v3-spread__item:nth-child(4) { animation-delay: 0.75s; }
 .v3-spread__item:hover { transform: translateY(-4px); }
 
 .v3-spread__stone-wrap {
@@ -495,4 +502,93 @@
   color: rgba(186, 230, 253, 0.55);
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
   margin: 0;
+}
+
+/* ══════════════════════════════════════
+   首頁 v3：全螢幕置中呼吸燈按鈕
+   ══════════════════════════════════════ */
+.v3-homepage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* 首頁的 startBtn 繼承 v3-breathing 樣式，但要 reset button 預設 */
+#homepage .v3-breathing {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+/* ══════════════════════════════════════
+   IDLE_STANDBY v3 新設計
+   全黑背景 + 置中浮動矩形框 + 文字 + 按鈕
+   ══════════════════════════════════════ */
+#v3-idle {
+  background: #000;
+  /* 覆蓋舊設定 */
+  z-index: 10;
+}
+
+.v3-idle__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* 浮動矩形框：慢呼吸 translateY，3.6s 一個週期 */
+.v3-idle__float-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 4vh, 36px);
+  border: 1px solid rgba(255,255,255,0.22);
+  padding: clamp(36px, 7vh, 64px) clamp(48px, 9vw, 96px);
+  animation: v3-idle-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes v3-idle-breathe {
+  0%, 100% { transform: translateY(-10px); }
+  50%       { transform: translateY( 10px); }
+}
+
+/* 文字：請靜心沉思 */
+.v3-idle__hint {
+  margin: 0;
+  font-family: 'Noto Serif TC', 'Noto Serif', serif;
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 300;
+  letter-spacing: 0.45em;
+  color: rgba(255,255,255,0.55);
+}
+
+/* 按鈕：開始占卜 */
+.v3-idle__btn {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.30);
+  color: rgba(255,255,255,0.80);
+  font-family: inherit;
+  font-size: clamp(14px, 1.6vw, 16px);
+  letter-spacing: 0.35em;
+  padding: 10px 36px;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.25s, color 0.25s;
+}
+.v3-idle__btn:hover {
+  border-color: rgba(255,255,255,0.65);
+  color: #fff;
+}
+.v3-idle__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
