@@ -18,19 +18,20 @@ async (page) => {
     return !!(el && el.classList.contains('v3-stage--active'))
   });
 
-  // ── B. 點「開始占卜」（現在是 div，用 evaluate 觸發）
+  // ── B. 點「進入靜心」（現在是 div，用 evaluate 觸發）
   await page.evaluate(() => document.getElementById('v3-start-btn').click());
-  await page.waitForTimeout(700);
+  // 新流程：300ms 漣漣 + 400ms 黑幕 + 500ms 淡出 = ~1200ms
+  await page.waitForTimeout(1400);
 
-  // 新設計：IDLE 變透明（video-mode），不移除 active
+  // 新設計：IDLE 變透明（video-mode）
   const idleVideoMode = await page.evaluate(() => {
     const el = document.getElementById('v3-idle');
     return !!(el && el.classList.contains('v3-idle--video-mode'))
   });
-  // 現在 actions 只有問題輸入（按鈕移除了），模式轉換就溟就好
   const actionsHidden = await page.evaluate(() => {
-    const el = document.getElementById('v3-idle');
-    return !!(el && el.classList.contains('v3-idle--video-mode'))
+    // entry overlay 空消（gone 類別已加）
+    const ov = document.getElementById('v3-entry-overlay');
+    return !ov || ov.classList.contains('v3-entry-overlay--gone');
   });
 
   await page.screenshot({ path: SHOT + 'after-start-click.png' });
