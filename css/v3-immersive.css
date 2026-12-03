@@ -480,37 +480,29 @@
   /* 容器本身不控制 opacity，改由兩子元素各自淡入 */
 }
 
-/* ── 第一行：心已如止水（小字，先出現） ── */
-.v3-starfield-text__main {
+/* 兩行共用的文字樣式（相同大小） */
+.v3-starfield-text__main,
+.v3-starfield-text__sub {
   font-family: 'Noto Serif TC', serif;
-  font-size: clamp(12px, 1.6vw, 16px);
+  font-size: clamp(20px, 3.5vw, 30px);
   font-weight: 300;
-  letter-spacing: 0.38em;
-  color: rgba(186, 230, 253, 0.60);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
-  margin: 0 0 0.6em;
+  letter-spacing: 0.30em;
+  color: rgba(220, 235, 255, 0.90);
+  text-shadow:
+    0 0 40px rgba(125, 211, 252, 0.45),
+    0 2px 20px rgba(0, 0, 0, 0.9);
+  margin: 0;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.6s ease; /* 淡出速度 */
 }
+.v3-starfield-text__main { margin-bottom: 0.5em; }
+
+/* 第一行：心已如止水（先淡入） */
 #v3-starfield-text.v3-starfield-text--on .v3-starfield-text__main {
   opacity: 1;
   transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-/* ── 第二行：抬頭便是整片星空（大字，延遲 1.8s） ── */
-.v3-starfield-text__sub {
-  font-family: 'Noto Serif TC', serif;
-  font-size: clamp(22px, 4.5vw, 38px);
-  font-weight: 400;
-  letter-spacing: 0.25em;
-  color: rgba(220, 235, 255, 0.92);
-  text-shadow:
-    0 0 50px rgba(125, 211, 252, 0.55),
-    0 2px 24px rgba(0, 0, 0, 0.9);
-  margin: 0;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
+/* 第二行：抬頭便是整片星空（delay 1.8s 後淡入） */
 #v3-starfield-text.v3-starfield-text--on .v3-starfield-text__sub {
   opacity: 1;
   transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.8s;

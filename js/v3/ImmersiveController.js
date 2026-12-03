@@ -197,28 +197,32 @@ class ImmersiveController {
     // 黑幕淡出，露出純黑星空背景（星星尚未亮）
     this._fadeOut(800).then(() => {
 
-      // ── 第一行「心已如止水」立即淡入；第二行「抬頭便是整片星空」由 CSS delay 1.8s 後淡入
+      // 文字时序（相對此步 .then 起點）:
+      //   t=0s    「心已如止水」  淡入 1.4s
+      //   t=1.8s  「抬頭便是整片星空」 淡入 1.4s （CSS delay）
+      //   t=3.2s  第二行完全顯現，星空此時才漸入 2s
+      //   t=5.0s  石頭開始落下
+      //   t=6.5s  文字淡出
+
+      // ── 顯示兩行文字
       if (this.$starfieldTxt) this.$starfieldTxt.classList.add('v3-starfield-text--on');
 
-      // ── 星空與文字同步漸入（2s）
-      this._starFx?.fadeIn(2000);
+      // ── 第二行完全顯現後（≈ 3.2s）星空才漸入
+      setTimeout(() => { this._starFx?.fadeIn(2000); }, 3200);
 
-      // ── 第二行完全顯現（~3s）後石頭開始落下
-      //    t=0:   心已如止水  淡入 1.4s
-      //    t=1.8: 抬頭便是整片星空 淡入 1.2s → t=3.0 完全顯現
-      //    t=3.0: 石頭開始落下
-      //    t=4.5: 文字淡出
-      clearTimeout(this._starfieldTextTimer);
-      this._starfieldTextTimer = setTimeout(() => {
-        this.$starfieldTxt?.classList.remove('v3-starfield-text--on');
-      }, 4500);
-
+      // ── 5s 後石頭開始落下
       setTimeout(() => {
         if (this.state === 'STARFIELD') {
           this.state = 'STONES_ENTER';
           this._startStonePhase();
         }
-      }, 3000);
+      }, 5000);
+
+      // ── 6.5s 後文字淡出
+      clearTimeout(this._starfieldTextTimer);
+      this._starfieldTextTimer = setTimeout(() => {
+        this.$starfieldTxt?.classList.remove('v3-starfield-text--on');
+      }, 6500);
     });
   }
 

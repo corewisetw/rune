@@ -9,7 +9,7 @@
 
 ```
 IDLE
- │  click #v3-start-btn (_onStart)
+ │  click #v3-start-btn（.v3-breathing 呼吸框按鈕）
  ▼
 STARTING
  │  fadeIn(150) + fadeOut(300) = ~465ms 黑幕切換
@@ -17,9 +17,11 @@ STARTING
 VIDEO_A  ── video.play() 開始，播完才轉場
  │
  └─ video.ended  →  _startStarfieldTransition()
-      │  「心已如水止 / 抬頭便是整片星空」
-      │  fadeOut(800) + StarfieldCanvas.fadeIn(2000ms)
-      │  3000ms 後 → _startStonePhase() → STONES
+      │  fadeOut(800ms) + 星空漸亮
+      │  +815ms  「心已如止水」小字淡入
+      │  +2615ms 「抬頭便是整片星空」大字淡入
+      │  +5000ms 石頭開始落下 → STONES
+      │  +6500ms 文字淡出
       ▼
 
 STONES  ← 石頭落下互動
@@ -65,9 +67,10 @@ reset() → IDLE
 | 影片播完 | `video.ended` → `_startStarfieldTransition()` | → STARFIELD |
 | 影片結束 +0ms | 影片 pause；石頭 stage active | |
 | +0ms | `_fadeOut(800)` 開始 | |
-| +815ms | 黑幕消散；顯示「心已如水止 / 抬頭便是整片星空」 | |
-| +815ms | `StarfieldCanvas.fadeIn(2000ms)` 開始 | |
-| +815 + 3000 = +3815ms | `_startStonePhase()` 石頭開始落下 | → STONES |
+| +815ms | 黑幕消散；**「心已如止水」** 小字淡入 1.4s | |
+| +815ms | StarfieldCanvas.fadeIn(2000ms) 開始（星空漸亮） | |
+| +2615ms | **「抬頭便是整片星空」** 大字淡入 1.4s（CSS delay 1.8s）| |
+| +3815ms | 石頭開始落下 | → STONES |
 | +815 + 4500 = +5315ms | 文字淡出 | |
 | +3815 + 800 = +4615ms | hint / counter / picked 文字淡入 | |
 
@@ -164,7 +167,7 @@ startBtn.disabled = false
 | `_fadeOut(ms)` 預設 | `ImmersiveController._fadeOut` | `300ms` | 黑幕淡出（播影片時） |
 | fadeOut（starfield） | `_startStarfieldTransition` | `800ms` | 星空轉場黑幕淡出 |
 | starfield → stones delay | `_startStarfieldTransition` | `3000ms` | 黑幕消後 3s 才落石 |
-| starfield text hide | `_startStarfieldTransition` | `4500ms` | 「心已如水止」存在時長 |
+| starfield text hide | `_startStarfieldTransition` | `4500ms` | 兩行文字存在總時長（淡出 0.6s） |
 | StarfieldCanvas.fadeIn | `_startStarfieldTransition` | `2000ms` | 星空背景淡入 |
 | 選石後等待 | `_onStoneSelected` | `800ms` | 3顆選完→整體石頭感應 |
 | 系統石頭感應 | `_revealSystemStone` | `1200ms` | 感應→顯示系統石頭 |
@@ -182,7 +185,7 @@ startBtn.disabled = false
 
 | 決策 | 原因 |
 |---|---|
-| **影片播完才轉場** | 沉浸感和節奏感；影片還沒講完石頭就出來會打斷敘事 |
+| **影片播完才轉場** | 敘事完整性；中途冒出石頭打斷沉浸感 |
 | `video.load()` 在 `reset()` | 不 load() 的話第二次 `play()` 在某些瀏覽器上會失敗 |
 | `pointerEvents: none` 在選滿 3 顆後 | cursor:'default' 只改視覺，仍可 hover；none 才完全封住互動 |
 | shell 永遠覆蓋 | reset() 回 IDLE 第一幕，不再跳出到 homepage |
