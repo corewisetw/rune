@@ -17,8 +17,8 @@ async (page) => {
   page.on('pageerror', e => errors.push(e.message))
 
   await page.goto(PORT + '/')
-  await page.waitForLoadState('domcontentloaded')
-  await page.waitForTimeout(1500)
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(500)
 
   // ── 推進到 STONES 階段（模擬第一次占卜中途 reset）
   await page.evaluate(() => document.getElementById('v3-start-btn').click())
@@ -44,6 +44,9 @@ async (page) => {
     if (rp) rp.classList.add('v3-result-ready')
     window.v3Controller.reset()
   })
+
+  // 等 opacity 淡入完成（transition 0.6s）
+  await page.waitForTimeout(800)
 
   // ── 驗 reset 後的狀態
   const afterReset = await page.evaluate(() => {
