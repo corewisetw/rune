@@ -1,7 +1,7 @@
 // End-to-end V3 flow: start → stones → result → reread → stones clickable again.
-// Run from repository root: node pool-run.mjs .wt/feat-interface-v3/tests/v3-flow-verify.mjs
+// Run from repository root: node pool-run.mjs .wt/fix-v3-stone-fall-speed/tests/v3-flow-verify.mjs
 async (page) => {
-  const PORT = 'http://localhost:8024';
+  const PORT = 'http://localhost:8026';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.goto(PORT + '/');
@@ -31,7 +31,10 @@ async (page) => {
     await page.waitForTimeout(50); // allow the one-shot ended listener to attach
     await page.evaluate(() => document.getElementById('v3-vid-water').dispatchEvent(new Event('ended')));
     await waitUntil(() => window.v3Controller.state === 'STONES', 15000, 'STONES');
-    await waitUntil(() => window.v3Controller._stoneFx?._imgPool.length >= 5, 6000, 'rune images');
+    await waitUntil(() => {
+      const fx = window.v3Controller._stoneFx;
+      return fx?._imgPool.length >= 5 && fx._stones.length >= 5;
+    }, 6000, 'rune images and falling stones');
   };
 
   const clickNextStone = async (expectedCount) => {
@@ -65,6 +68,15 @@ async (page) => {
   };
 
   await beginStonePhase();
+  const fallingSpeed = await page.evaluate(() => {
+    const speeds = window.v3Controller._stoneFx._stones.map(stone => stone.vy);
+    return {
+      count: speeds.length,
+      min: Math.min(...speeds),
+      max: Math.max(...speeds),
+      pass: speeds.length >= 5 && speeds.every(speed => speed >= 1.6 && speed < 2.6),
+    };
+  });
   await clickNextStone(1);
   await clickNextStone(2);
   await clickNextStone(3);
@@ -90,11 +102,12 @@ async (page) => {
     pointerEvents: getComputedStyle(document.getElementById('v3-stone-cvs')).pointerEvents,
   }));
 
-  const pass = lockedAfterThree && resetCanvasStyle.pointerEvents === '' &&
+  const pass = fallingSpeed.pass && lockedAfterThree && resetCanvasStyle.pointerEvents === '' &&
     resetCanvasStyle.cursor === '' && secondRunPick.count === 1 &&
     secondRunPick.pointerEvents === 'auto';
   return {
     pass,
+    fallingSpeed,
     lockedAfterThree,
     resultStoneCount: 4,
     resetCanvasStyle,

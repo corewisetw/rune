@@ -187,7 +187,7 @@ class FallingStoneCanvas {
       x:    drawW / 2 + Math.random() * Math.max(0, W - drawW),
       y:    -drawH,  // 始終從畫面上方進入
       vx:   (Math.random() - 0.5) * 0.4,
-      vy:   0.5 + Math.random() * 0.5,  // 速度 0.5~1 px/frame
+      vy:   1.6 + Math.random() * 1.0,  // 速度 1.6~2.6 px/frame（約 96~156 px/s @ 60fps）
       rot:  (Math.random() - 0.5) * 0.2,
       rotV: (Math.random() - 0.5) * 0.001,
       drawW, drawH,
@@ -209,7 +209,6 @@ class FallingStoneCanvas {
     this._spawnActive   = true;
     this._lastSpawnTime = performance.now();
 
-    // 初始填充：12 顆均勻分佈在整個螢幕高度，立即有石頭在畫面上
     // 初始批：10 顆全部從螢幕頂部以上進入，由近到遠錯落落下
     // 最近的 ~1s 內入畫面，最遠的 ~4s 內入，無石頭在螢幕中間憑空出現
     for (let i = 0; i < 10; i++) {

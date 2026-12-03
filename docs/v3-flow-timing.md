@@ -57,7 +57,7 @@ IDLE
 | 約 7815ms | `STONES_ENTER` → `_startStonePhase()` → `STONES` |
 | 約 8615ms | 提示、計數、槽位 UI 加上顯示 class，開始淡入 |
 
-落石 canvas 在進入 `STONES` 時立即啟動；符石素材先行載入，至少載入 5 張或等待最多 3 秒後開始生成。因而實際第一顆可見落石還受素材載入速度影響。
+落石 canvas 在進入 `STONES` 時立即啟動；符石素材先行載入，至少載入 5 張或等待最多 3 秒後開始生成。因而實際第一顆可見落石還受素材載入速度影響。石頭垂直速度為 `1.6–2.6 px/frame`（約 `96–156 px/s @ 60fps`），水平速度與旋轉速度維持原值。
 
 ## 選石與系統石時序
 
@@ -121,6 +121,7 @@ IDLE
 | 星空文字第二句推入 | 前句淡出 callback 後；opacity 2.2s、transform 2.5s | `_startStarfieldTransition()` |
 | 星空漸亮 | 2000ms，與第二句推入同步 | `StarfieldCanvas.fadeIn()` |
 | 星空轉場至落石 | 7000ms（自 fade-out promise callback 起計） | `_startStarfieldTransition()` |
+| 石頭垂直速度 | 1.6–2.6 px/frame（約 96–156 px/s @ 60fps） | `FallingStoneCanvas._makeStone()` |
 | 選石 UI 延遲 | 800ms | `_startStonePhase()` |
 | 第三顆至感應 | 800ms | `_onStoneSelected()` |
 | 感應至系統石 | 1200ms | `_revealSystemStone()` |
