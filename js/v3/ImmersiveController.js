@@ -223,16 +223,16 @@ class ImmersiveController {
         // 先設定起始位置（停用 transition）
         el.style.transition = 'none';
         el.style.opacity    = '0';
-        el.style.transform  = 'translateX(-50%) translateY(32px)';
+        el.style.transform  = 'translateX(-50%) translateY(18px)'; // 輕微偏影
         // 下兩幀再啟動動畫，確保起始幀已 commit
         requestAnimationFrame(() => requestAnimationFrame(() => {
           el.style.transition = [
-            'opacity 1.2s cubic-bezier(0.22,1,0.36,1)',
-            'transform 1.0s cubic-bezier(0.34,1.56,0.64,1)',   // 微弹性緩慢曲
+            'opacity 2.2s ease-out',               // 慕慣淡入
+            'transform 2.5s cubic-bezier(0.16, 1, 0.3, 1)', // 緩慢滑入，無彈性
           ].join(', ');
           el.style.opacity   = '1';
           el.style.transform = 'translateX(-50%) translateY(0)';
-          if (cb) setTimeout(cb, 1200);
+          if (cb) setTimeout(cb, 2200); // 等 opacity 淡入完
         }));
       };
 
@@ -252,21 +252,21 @@ class ImmersiveController {
         hide($main, () => showSlideUp($sub));
       }, 2200);
 
-      // 「抬頭」出現後約 1s 淡出，然後星空漸入
-      //   2.2 + 0.6 (hide main) + 1.2 (show sub) + 1.0 (stay) = 5.0s 開始淡出
+      // 「抬頭」出現後停留 1s，再淡出→星空漸入
+      //   2.2 (main show) + 0.6 (hide main) + 2.2 (sub opacity) + 1.0 (stay) = 6.0s
       setTimeout(() => {
         hide($sub, () => {
           this._starFx?.fadeIn(2000);
         });
-      }, 5000);
+      }, 6000);
 
-      // 石頭 7s 後落下（星空漸入 2s 後再経 0.8s）
+      // 石頭 8.5s 後落下（星空漸入約 1.5s 後再起）
       setTimeout(() => {
         if (this.state === 'STARFIELD') {
           this.state = 'STONES_ENTER';
           this._startStonePhase();
         }
-      }, 7000);
+      }, 8500);
     });
   }
 
