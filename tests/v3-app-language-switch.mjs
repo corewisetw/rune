@@ -4,13 +4,31 @@ async (page) => {
   const PORT = 'http://localhost:8009';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
-  await page.addInitScript(() => localStorage.setItem('rune_divination_language', 'ja'));
 
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(PORT + '/', { waitUntil: 'domcontentloaded' });
+  const originalLanguage = await page.evaluate(() => localStorage.getItem('rune_divination_language'));
+  await page.evaluate(() => localStorage.setItem('rune_divination_language', 'ja'));
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.RuneApp && window.v3Controller, { timeout: 10000 });
   await page.addScriptTag({ url: PORT + '/js/services/AIInterpreter.js' });
+
+  const llmClientConfig = await page.evaluate(() => {
+    const originalConfig = window.RUNE_CONFIG;
+    const offline = new AIInterpreter();
+    window.RUNE_CONFIG = { ...originalConfig, llm: { workerUrl: 'https://rune-llm.example.workers.dev///' } };
+    const configured = new AIInterpreter();
+    window.RUNE_CONFIG = originalConfig;
+    const explicitOffline = new AIInterpreter(null);
+    return {
+      configuredUrl: configured.apiUrl,
+      configuredUsesWorker: !configured.useBackup,
+      defaultUsesBackup: offline.useBackup,
+      explicitNullUsesBackup: explicitOffline.useBackup,
+      configuredFeaturesEnabled: originalConfig.features.aiInterpretationEnabled,
+    };
+  });
 
   const japaneseEntry = await page.evaluate(() => ({
     language: getSelectedLanguage(),
@@ -187,8 +205,13 @@ async (page) => {
     legacyHistoryUsesJapaneseFallback: legacyHistory.includes('過去の影響') && legacyHistory.includes('正位置') && !legacyHistory.includes('財富增長'),
     japaneseRuneDetails: generated.runeDetail.includes('フェフ') && generated.runeDetail.includes('正位置') && !generated.runeDetail.includes('財富增長'),
     japaneseRuneOrientation: generated.runeOrientation === '逆位置',
+    clientUsesConfiguredWorkerUrl: llmClientConfig.configuredUrl === 'https://rune-llm.example.workers.dev' && llmClientConfig.configuredUsesWorker && llmClientConfig.defaultUsesBackup && llmClientConfig.explicitNullUsesBackup && !llmClientConfig.configuredFeaturesEnabled,
     noPageErrors: errors.length === 0,
   };
   const failed = Object.entries(checks).filter(([, pass]) => !pass).map(([name]) => name);
-  return { pass: failed.length === 0, checks, failed, japaneseEntry, traditionalChinese, englishResultLabels, aiFallback, explicitLanguageParameters, aiRequest, legacyHistory, persistedJapanese, generated, errors };
+  await page.evaluate(value => {
+    if (value === null) localStorage.removeItem('rune_divination_language');
+    else localStorage.setItem('rune_divination_language', value);
+  }, originalLanguage);
+  return { pass: failed.length === 0, checks, failed, llmClientConfig, japaneseEntry, traditionalChinese, englishResultLabels, aiFallback, explicitLanguageParameters, aiRequest, legacyHistory, persistedJapanese, generated, errors };
 }

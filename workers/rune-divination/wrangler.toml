@@ -1,0 +1,26 @@
+name = "rune-divination-llm"
+main = "src/index.mjs"
+compatibility_date = "2025-03-01"
+workers_dev = true
+
+[vars]
+# Replace with the exact origin(s) hosting the web app before production deployment.
+ALLOWED_ORIGINS = "http://localhost:8000,http://127.0.0.1:8000"
+# Set to "true" in production after adding the API_RATE_LIMITER binding.
+REQUIRE_RATE_LIMITER = "false"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "none"
+run_worker_first = ["/api/*", "/health", "/admin", "/admin/config"]
+
+# Create a KV namespace, then add its id here before deployment so the admin page
+# can save runtime settings without a new Worker deployment:
+#   npx wrangler kv namespace create RUNE_LLM_CONFIG
+# [[kv_namespaces]]
+# binding = "LLM_CONFIG"
+# id = "<YOUR_KV_NAMESPACE_ID>"
+
+# Optional but strongly recommended in production. Configure a Cloudflare Workers
+# Rate Limiting binding named API_RATE_LIMITER (e.g. 10 requests / IP / minute).

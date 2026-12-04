@@ -1,9 +1,14 @@
-/* Shared browser/server configuration. Use features.aiInterpretationEnabled as the global AI switch. */
+/* Shared browser configuration. The Worker remains the authority for provider/model availability. */
 (function installRuneConfig(global) {
+    // Set this public URL once after deploying the Cloudflare Worker. Never put provider secrets here.
+    const llmWorkerUrl = '';
     const config = Object.freeze({
         features: Object.freeze({
-            // Global AI switch: false disables all AI calls; true enables AI unless the user turns it off in the UI.
-            aiInterpretationEnabled: false,
+            // The UI is available only after a Worker URL is configured; the Worker JSON can still disable upstream calls.
+            aiInterpretationEnabled: Boolean(llmWorkerUrl),
+        }),
+        llm: Object.freeze({
+            workerUrl: llmWorkerUrl,
         }),
         usageLimits: Object.freeze({
             // Allows the first 3 readings; attempt 4 and later is locked until reset.

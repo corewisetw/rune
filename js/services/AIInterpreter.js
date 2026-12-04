@@ -6,9 +6,13 @@
  *   3. 內建靜態文字 ← 最後防線
  */
 class AIInterpreter {
-    constructor(apiUrl = null) {
-        this.apiUrl = apiUrl || 'http://localhost:3000';
-        this.useBackup = !apiUrl;
+    constructor(apiUrl = undefined) {
+        const configuredUrl = apiUrl === undefined
+            ? globalThis.RUNE_CONFIG?.llm?.workerUrl
+            : apiUrl;
+        const normalizedUrl = this._normalizeApiUrl(configuredUrl);
+        this.apiUrl = normalizedUrl || 'http://localhost:3000';
+        this.useBackup = !normalizedUrl;
         this.timeout = 30000;
         this._readingsCache = null; // 快取 rune-readings.json
         this.outputGuard = typeof InterpretationGuard !== 'undefined' ? new InterpretationGuard() : null;
@@ -18,8 +22,20 @@ class AIInterpreter {
      * 設定 API URL
      */
     setApiUrl(url) {
-        this.apiUrl = url;
-        this.useBackup = !url;
+        const normalizedUrl = this._normalizeApiUrl(url);
+        this.apiUrl = normalizedUrl || 'http://localhost:3000';
+        this.useBackup = !normalizedUrl;
+    }
+
+    _normalizeApiUrl(url) {
+        if (typeof url !== 'string' || !url.trim()) return null;
+        const normalized = url.trim().replace(/\/+$/, '');
+        try {
+            const parsed = new URL(normalized);
+            return ['http:', 'https:'].includes(parsed.protocol) ? normalized : null;
+        } catch {
+            return null;
+        }
     }
 
     /**
@@ -161,7 +177,13 @@ class AIInterpreter {
                     body: JSON.stringify({ draft: sourceDraft }),
                     signal: controller.signal
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    const errorBody = await res.json().catch(() => ({}));
+                    const requestId = errorBody.requestId ? ` (requestId: ${errorBody.requestId})` : '';
+                    const error = new Error(`${errorBody.error || `HTTP ${res.status}`}${requestId}`);
+                    error.code = errorBody.code;
+                    throw error;
+                }
                 const data = await res.json();
                 if (!data.success || !data.interpretation) throw new Error(data.error || 'AI 未回傳解讀');
                 return data.interpretation;
@@ -185,6 +207,7 @@ class AIInterpreter {
 
             console.warn('[AIInterpreter] 二次潤飾仍未通過機械檢查，退回純演算法解讀', checked.issues);
         } catch (e) {
+            if (e.code === 'FEATURE_DISABLED') return null;
             if (e.name !== 'AbortError') {
                 console.warn('[AIInterpreter] math-interpret 失敗，退回純演算法解讀', e.message);
             }
@@ -276,19 +299,30 @@ class AIInterpreter {
      * 將 AI 回傳的 JSON 渲染成 HTML
      * 標籤由 i18n.js getLabels() 提供，與 AI 輸出內容完全分離
      */
+    _escapeHtml(value) {
+        return String(value).replace(/[&<>\"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;',
+        }[char]));
+    }
+
     renderJSON(json, lang) {
         const labels = (typeof getLabels === 'function')
             ? getLabels(lang)
             : { past:'Past', present:'Present', future:'Future', overall:'Overall',
                 guidance:'Guidance', advice:'Advice', upright:'Upright', reversed:'Reversed' };
+        const allowedKeys = new Set(['past', 'present', 'future', 'overall', 'guidance']);
+        if (!json || !Array.isArray(json.positions) || json.positions.length < 1 || json.positions.length > 4) return null;
+        if (json.positions.some(p => !p || !allowedKeys.has(p.key) || typeof p.rune !== 'string'
+            || typeof p.text !== 'string' || typeof p.upright !== 'boolean')) return null;
+        if (json.advice !== undefined && typeof json.advice !== 'string') return null;
 
-        const parts = (json.positions || []).map(p => {
+        const parts = json.positions.map(p => {
             const label  = labels[p.key] || p.key;
             const orient = p.upright ? labels.upright : labels.reversed;
-            return `<p><strong>${label}</strong>——${p.rune} · ${orient}：${p.text}</p>`;
+            return `<p><strong>${label}</strong>——${this._escapeHtml(p.rune)} · ${orient}：${this._escapeHtml(p.text)}</p>`;
         });
         if (json.advice) {
-            parts.push(`<p><strong>${labels.advice}</strong><br>${json.advice}</p>`);
+            parts.push(`<p><strong>${labels.advice}</strong><br>${this._escapeHtml(json.advice)}</p>`);
         }
         return parts.join('\n');
     }
@@ -318,7 +352,9 @@ class AIInterpreter {
             clearTimeout(timeoutId);
             
             if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+                const errorBody = await response.json().catch(() => ({}));
+                const requestId = errorBody.requestId || response.headers.get('X-Request-ID');
+                throw new Error(`HTTP error! status: ${response.status}${requestId ? ` (requestId: ${requestId})` : ''}`);
             }
             
             const data = await response.json();
@@ -331,9 +367,9 @@ class AIInterpreter {
                     const parsed  = JSON.parse(jsonStr);
                     return this.renderJSON(parsed, lang);
                 } catch (parseErr) {
-                    // AI 沒照格式輸出，直接顯示原文（降級）
-                    console.warn('JSON 解析失敗，使用原始文字:', parseErr.message);
-                    return data.interpretation;
+                    // Never inject an untrusted raw model response as HTML; let interpret() use its local fallback.
+                    console.warn('[AIInterpreter] AI JSON 無效，改用本地備用牌義', parseErr.message);
+                    return null;
                 }
             } else {
                 throw new Error(data.error || '解讀失敗');

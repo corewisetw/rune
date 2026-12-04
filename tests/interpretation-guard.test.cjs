@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const context = vm.createContext({ console: { warn() {} }, setTimeout, clearTimeout, AbortController });
+const context = vm.createContext({ console: { warn() {} }, setTimeout, clearTimeout, AbortController, URL });
 vm.runInContext(fs.readFileSync(path.join(root, 'js/services/InterpretationGuard.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(path.join(root, 'js/services/AIInterpreter.js'), 'utf8'), context);
 vm.runInContext('this.InterpretationGuard = InterpretationGuard; this.AIInterpreter = AIInterpreter;', context);
@@ -110,6 +110,21 @@ test('minor overlength is truncated only at a complete sentence boundary', () =>
     assert.ok(/[。！？!?]$/.test(lastParagraph));
 });
 
+test('AI JSON renderer validates the schema and escapes untrusted HTML before rendering', () => {
+    const interpreter = new context.AIInterpreter('https://api.example.test');
+    const rendered = interpreter.renderJSON({
+        positions: [{ key: 'past', rune: '<img src=x onerror=alert(1)>', upright: true, text: '<script>alert(1)</script>' }],
+        advice: '<svg onload=alert(1)>',
+    }, 'en');
+
+    assert.ok(rendered.includes('&lt;img src=x onerror=alert(1)&gt;'));
+    assert.ok(rendered.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+    assert.ok(rendered.includes('&lt;svg onload=alert(1)&gt;'));
+    assert.doesNotMatch(rendered, /<img|<script|<svg/i);
+    assert.equal(interpreter.renderJSON({ positions: [{ key: 'attacker-key', rune: 'x', upright: true, text: 'x' }] }, 'en'), null);
+    assert.equal(interpreter.renderJSON({ positions: [] }, 'en'), null);
+});
+
 test('AI polish retries once with violations and then returns algorithmic fallback', async () => {
     const session = makeSession();
     let calls = 0;
@@ -130,4 +145,48 @@ test('AI polish retries once with violations and then returns algorithmic fallba
     assert.equal((result.match(/<p>/g) || []).length, 3);
     assert.ok(!paragraphText(result).includes('客觀結構'));
     assert.ok(paragraphText(result).includes('勇氣'));
+});
+
+test('disabled math-polish feature falls through to the regular language-aware AI route', async () => {
+    const originalFetch = context.fetch;
+    const originalMathEngine = context.RuneMathEngine;
+    const calls = [];
+    context.RuneMathEngine = {};
+    context.fetch = async (url) => {
+        calls.push(url);
+        if (url.endsWith('/api/math-interpret')) {
+            return { ok: false, status: 503, json: async () => ({ code: 'FEATURE_DISABLED', error: 'feature disabled' }) };
+        }
+        return {
+            ok: true,
+            json: async () => ({
+                success: true,
+                interpretation: JSON.stringify({
+                    positions: [{ key: 'overall', rune: 'Fehu', upright: true, text: 'General AI interpretation.' }],
+                    advice: 'Take one step.',
+                }),
+            }),
+        };
+    };
+
+    try {
+        const session = {
+            type: 'four-runes',
+            language: 'zh-TW',
+            generatePrompt: () => 'reading prompt',
+        };
+        const interpreter = new context.AIInterpreter('https://api.example.test');
+        interpreter._buildMathDraft = () => 'math draft';
+        const result = await interpreter.interpret(session);
+
+        assert.deepEqual(calls, [
+            'https://api.example.test/api/math-interpret',
+            'https://api.example.test/api/interpret',
+        ]);
+        assert.match(result, /General AI interpretation\./);
+    } finally {
+        context.fetch = originalFetch;
+        if (originalMathEngine === undefined) delete context.RuneMathEngine;
+        else context.RuneMathEngine = originalMathEngine;
+    }
 });

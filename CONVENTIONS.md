@@ -53,8 +53,11 @@ rune-divination/
 ├── docs/                       # 所有文件
 │   └── guides/DEPLOY.md        # ⭐ 上架手冊
 ├── scripts/                    # wt.mjs, generate-rune-pages.mjs, generate-sitemap.mjs
-├── tests/                      # E2E 測試腳本（24 支）
+├── tests/                      # Node 與 BrowserPool 回歸測試
 ├── examples/                   # server.example.js（後端 proxy 範例）
+├── workers/
+│   ├── shared/                 # 可由不同 shell 共用的 LLM config / provider adapter
+│   └── rune-divination/        # Cloudflare Worker、管理頁、KV 預設 JSON
 └── tools/                      # 開發用 HTML 工具
 ```
 

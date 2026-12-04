@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>LLM Worker 管理設定</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.55 system-ui, sans-serif; background: #0b1020; color: #edf0f6; }
+    body { max-width: 920px; margin: 0 auto; padding: 32px 18px 64px; }
+    h1 { color: #e6c879; font-size: 1.55rem; }
+    p, label { color: #c5cbd7; }
+    .panel { margin: 18px 0; padding: 18px; border: 1px solid #344057; border-radius: 12px; background: #121a2b; }
+    input, textarea, button { box-sizing: border-box; font: inherit; }
+    input, textarea { width: 100%; margin-top: 8px; padding: 12px; color: #f4f6fa; background: #080d18; border: 1px solid #46546e; border-radius: 8px; }
+    textarea { min-height: 420px; resize: vertical; font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 2; }
+    button { margin: 12px 8px 0 0; padding: 9px 16px; color: #101522; background: #e6c879; border: 0; border-radius: 8px; cursor: pointer; font-weight: 700; }
+    button:disabled { opacity: .55; cursor: wait; }
+    #status { min-height: 1.5em; overflow-wrap: anywhere; }
+    .warning { color: #f4c77a; }
+    code { color: #f3d994; }
+  </style>
+</head>
+<body>
+  <h1>NVIDIA LLM Worker 管理設定</h1>
+  <p>只編輯下方 JSON。API 金鑰不會出現在這裡；金鑰必須存於 Cloudflare Worker Secret。</p>
+  <p class="warning">請勿把管理 Token 貼進 JSON，也不要把此頁或 Token 截圖分享。儲存後可能需要短暫等待 Cloudflare KV 同步。</p>
+
+  <section class="panel">
+    <label for="token">管理 Token（只保留在此分頁記憶體，不寫入儲存空間）</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="輸入 ADMIN_TOKEN">
+    <button id="load" type="button">讀取目前 JSON</button>
+    <button id="save" type="button">驗證並儲存 JSON</button>
+  </section>
+
+  <section class="panel">
+    <label for="config">Worker 設定 JSON</label>
+    <textarea id="config" spellcheck="false" aria-label="LLM Worker 設定 JSON"></textarea>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <script>
+    const tokenInput = document.getElementById('token');
+    const configInput = document.getElementById('config');
+    const statusNode = document.getElementById('status');
+    const loadButton = document.getElementById('load');
+    const saveButton = document.getElementById('save');
+
+    function setBusy(busy) {
+      loadButton.disabled = busy;
+      saveButton.disabled = busy;
+    }
+
+    function setStatus(message, isError = false) {
+      statusNode.textContent = message;
+      statusNode.style.color = isError ? '#ff9c9c' : '#a9dbb6';
+    }
+
+    async function callAdmin(method, body) {
+      const token = tokenInput.value.trim();
+      if (!token) throw new Error('請先輸入管理 Token');
+      const response = await fetch('/admin/config', {
+        method,
+        cache: 'no-store',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const suffix = data.requestId ? `（追蹤 ID：${data.requestId}）` : '';
+        throw new Error(`${data.error || `HTTP ${response.status}`}${suffix}`);
+      }
+      return data;
+    }
+
+    loadButton.addEventListener('click', async () => {
+      setBusy(true);
+      setStatus('正在讀取設定…');
+      try {
+        const result = await callAdmin('GET');
+        configInput.value = JSON.stringify(result.config, null, 2);
+        setStatus(`已載入目前設定。追蹤 ID：${result.requestId || '—'}`);
+      } catch (error) {
+        setStatus(error.message, true);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    saveButton.addEventListener('click', async () => {
+      setBusy(true);
+      setStatus('正在驗證並儲存…');
+      try {
+        const config = JSON.parse(configInput.value);
+        const result = await callAdmin('PUT', config);
+        configInput.value = JSON.stringify(result.config, null, 2);
+        setStatus(`${result.message || '已儲存。'} 追蹤 ID：${result.requestId || '—'}`);
+      } catch (error) {
+        setStatus(error.message, true);
+      } finally {
+        setBusy(false);
+      }
+    });
+  </script>
+</body>
+</html>

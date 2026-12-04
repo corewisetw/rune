@@ -29,10 +29,16 @@ tests/verify-after-move.mjs
 # BrowserPool 連線端點
 .browser-ws
 
-# 環境變數（保留 .env.example）
+# Cloudflare Workers local state and build cache
+.wrangler/
+
+# 環境變數（保留範例檔）
 .env
 .env.local
 .env.*.local
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 
 # 機密 / 憑證（預防誤提交）
 *.key

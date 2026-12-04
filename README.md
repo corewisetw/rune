@@ -41,6 +41,12 @@ python -m http.server 8000
 
 ---
 
+## ☁️ NVIDIA API / Cloudflare Worker
+
+NVIDIA API key 與 LLM 呼叫都由 Cloudflare Worker 處理，不放進瀏覽器。Worker 有受 Bearer token 保護的 `/admin` JSON 管理頁，可切換 API 開關、active model 與 fallback model；設定儲存在 Cloudflare KV，修改後不必重新部署。部署、Secrets、CORS、限流與日誌追蹤方式見 [`workers/rune-divination/README.md`](workers/rune-divination/README.md)。
+
+---
+
 ## 📁 專案結構
 
 ```
