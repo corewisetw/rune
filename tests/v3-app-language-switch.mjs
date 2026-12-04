@@ -28,6 +28,7 @@ async (page) => {
     languageOptions: [...document.querySelector('#v3-language-select').options].map(option => ({ value: option.value, label: option.textContent })),
     supportedLanguages: [...SUPPORTED_APP_LANGUAGES],
     languageRegistryLabels: Object.fromEntries(Object.entries(APP_LANGUAGE_REGISTRY).map(([value, config]) => [value, config.label])),
+    runeLocalePacks: Object.fromEntries(Object.entries(window.RUNE_CONTENT_BY_LANGUAGE).map(([locale, content]) => [locale, Object.keys(content).length])),
     missingUiKeys: [...document.querySelectorAll('[data-i18n]')]
       .map(element => element.dataset.i18n)
       .filter(key => !APP_UI_COPY.ja[key]),
@@ -59,9 +60,9 @@ async (page) => {
     const standard = [...document.querySelectorAll('#selectedRunes .result-rune__position')].map(el => el.textContent.trim());
     const localizedContent = RUNES_DATA.every(rune => {
       const content = getLocalizedRuneContent(rune, 'en');
-      return content.meaning === window.RUNES_ORIENTATION_EN[rune.name.toLowerCase()].upright.short
-        && content.upright.detailed === window.RUNES_ORIENTATION_EN[rune.name.toLowerCase()].upright.detailed
-        && content.reversed.detailed === window.RUNES_ORIENTATION_EN[rune.name.toLowerCase()].reversed.detailed
+      return content.meaning === window.RUNE_CONTENT_BY_LANGUAGE.en[rune.name.toLowerCase()].upright.short
+        && content.upright.detailed === window.RUNE_CONTENT_BY_LANGUAGE.en[rune.name.toLowerCase()].upright.detailed
+        && content.reversed.detailed === window.RUNE_CONTENT_BY_LANGUAGE.en[rune.name.toLowerCase()].reversed.detailed
         && !/[\u3400-\u9fff]/.test(content.meaning + content.upright.detailed + content.reversed.detailed);
     });
     const interpretation = await new AIInterpreter(null).getTableInterpretation(session, 'en');
@@ -166,6 +167,7 @@ async (page) => {
     japaneseCountInterpolation: japaneseEntry.historySubtitle.includes('5') && japaneseEntry.drawSelected === '選択済み',
     allStaticTranslationsExist: japaneseEntry.missingUiKeys.length === 0 && japaneseEntry.missingAttributeKeys.length === 0 && japaneseEntry.missingJapaneseDictionaryKeys.length === 0,
     localeRegistryDrivesPicker: JSON.stringify(japaneseEntry.languageOptions) === JSON.stringify(japaneseEntry.supportedLanguages.map(value => ({ value, label: japaneseEntry.languageRegistryLabels[value] }))),
+    eachLocaleHasSeparateCompleteRuneFile: ['zh-TW', 'en', 'ja'].every(locale => japaneseEntry.runeLocalePacks[locale] === 25),
     selectedLanguageIsPassedAsParameter: explicitLanguageParameters.currentLanguage === 'ja' && explicitLanguageParameters.chineseStart === '開始占卜' && explicitLanguageParameters.japaneseStart === '占いを始める' && explicitLanguageParameters.japaneseRuneName === 'フェフ',
     localeConfigOwnsAiSettings: explicitLanguageParameters.japaneseOutputLanguage === 'Japanese (日本語)' && explicitLanguageParameters.japaneseDisablesChineseMathPolish,
     canSwitchToTraditionalChinese: traditionalChinese.language === 'zh-TW' && traditionalChinese.start === '開始占卜' && traditionalChinese.navHistory === '占卜紀錄',

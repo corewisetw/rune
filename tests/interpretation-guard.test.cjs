@@ -11,6 +11,8 @@ vm.runInContext(fs.readFileSync(path.join(root, 'js/services/AIInterpreter.js'),
 vm.runInContext('this.InterpretationGuard = InterpretationGuard; this.AIInterpreter = AIInterpreter;', context);
 const guard = new context.InterpretationGuard();
 const dataContext = vm.createContext({});
+dataContext.window = dataContext;
+vm.runInContext(fs.readFileSync(path.join(root, 'js/data/rune-content/zh-TW.js'), 'utf8'), dataContext);
 vm.runInContext(fs.readFileSync(path.join(root, 'runes-data.js'), 'utf8'), dataContext);
 vm.runInContext('this.runeRecords = RUNES_DATA;', dataContext);
 

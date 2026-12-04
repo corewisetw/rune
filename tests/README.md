@@ -113,6 +113,7 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `rune-directory-links-verify.mjs` | 點擊圖鑑連結驗證 Fehu / Wyrd 導頁，確認空白符石內容 | PORT |
 | `btn-kofi-hidden-verify.mjs` | Ko-fi 按鈕在結果頁正確顯示/隱藏 | PORT |
 | `rune-en-orientation.test.cjs` | 靜態檢查 25 個生成頁都有完整英文正逆位內容 | 無 |
+| `rune-content-locales.test.cjs` | 驗證 zh-TW／en／ja 各有完整 25 顆符石牌義檔，且 schema 一致 | `node --test tests/rune-content-locales.test.cjs` |
 | `rune-guide-doc.test.cjs` | 25 顆符文指南完整性（意義、正逆位、三大組、四元素） | 無 |
 
 ---

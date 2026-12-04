@@ -36,6 +36,10 @@ test('production build stages the app and rewrites paths to /rune/', () => {
     assert.deepEqual(builtReadings, sourceReadings);
     assert.ok(fs.existsSync(path.join(outputDir, 'rune', 'css', 'main.css')));
     assert.ok(fs.existsSync(path.join(outputDir, 'rune', 'js', 'app-main.js')));
+    for (const locale of ['zh-TW', 'en', 'ja']) {
+      assert.ok(fs.existsSync(path.join(outputDir, 'rune', 'js', 'data', 'rune-content', `${locale}.js`)), `${locale} rune content must ship`);
+      assert.match(index, new RegExp(`js/data/rune-content/${locale}\\.js`));
+    }
   } finally {
     fs.rmSync(outputDir, { recursive: true, force: true });
   }

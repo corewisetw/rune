@@ -36,6 +36,7 @@ rune-divination/
 │   ├── effects/
 │   │   └── canvas/             # Canvas 特效包（RuneCardRenderer 等）
 │   └── data/                   # i18n.js, runes-extended.js
+│       └── rune-content/       # zh-TW.js / en.js / ja.js：每個語系一份完整牌義
 │
 ├── css/
 │   ├── main.css                # 主 CSS（@import 匯總）
@@ -91,6 +92,11 @@ rune-divination/
 - **刪或搬檔案 → 同步更新所有引用**（`index.html` 的 `<script>`、JS 的 `import`/呼叫端）。
 - 一次提交只做一件事；訊息用 Conventional Commits。
 - 動結構前先 `git status` 乾淨、先開 worktree（見 AGENTS.md）。
+
+### 4.5 符石牌義依語系分檔
+- 每個語系在 `js/data/rune-content/<locale>.js` 維護完整牌義，例如 `zh-TW.js`、`en.js`、`ja.js`。
+- locale pack 共用同一結構：以 rune slug 為 key，提供 `displayName`、`meaning`、`keywords`、`upright` 與 `reversed`。
+- 新增語系時新增對應 locale 檔並在 `index.html` 載入；渲染端透過共用 `getLocalizedRuneContent(rune, locale)` 取資料，不增加語系專用分支。
 
 ---
 

@@ -1,7 +1,7 @@
 /**
  * Application localization resources and locale registry.
  * To add a locale, register its aliases/metadata here, add APP_UI_COPY and READING_LABELS,
- * then add optional rune content under RUNE_CONTENT_BY_LANGUAGE. The picker is generated from the registry.
+ * then place rune meanings in js/data/rune-content/<locale>.js. The picker is generated from the registry.
  */
 const APP_LANGUAGE_STORAGE_KEY = 'rune_divination_language';
 const DEFAULT_APP_LANGUAGE = 'zh-TW';
@@ -211,85 +211,22 @@ function t(key, values = {}, lang = getSelectedLanguage()) {
     return String(template).replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
 }
 
-const RUNE_CONTENT_JA = {
-    Fehu: ['フェフ', ['財産', '豊かさ', '循環'], '努力の成果を受け取り、豊かさを分かち合いましょう'],
-    Uruz: ['ウルズ', ['生命力', '強さ', '回復'], '内なる力を信じ、心身を整えて前へ進みましょう'],
-    Thurisaz: ['スリサズ', ['防御', '試練', '慎重さ'], '障害の意味を見極め、焦らず慎重に行動しましょう'],
-    Ansuz: ['アンスズ', ['知恵', '対話', 'ひらめき'], '人の言葉に耳を傾け、得た気づきを伝えましょう'],
-    Raidho: ['ライド', ['旅', '進展', '調和'], '進む方向を確かめ、自分の歩調で進みましょう'],
-    Kenaz: ['ケナズ', ['創造性', '学び', '情熱'], '好奇心と情熱を活かし、新しい可能性を形にしましょう'],
-    Gebo: ['ゲボ', ['贈り物', '協力', '対等さ'], '与えることと受け取ることの調和を大切にしましょう'],
-    Wunjo: ['ウンジョ', ['喜び', '調和', '達成'], '小さな喜びを分かち合い、心地よい関係を育てましょう'],
-    Hagalaz: ['ハガラズ', ['変化', '試練', '解放'], '予想外の変化を受け止め、不要なものを手放しましょう'],
-    Nauthiz: ['ナウシズ', ['必要性', '忍耐', '制約'], '限られた条件を見つめ直し、必要なことから着実に進めましょう'],
-    Isa: ['イサ', ['静止', '集中', '内省'], '立ち止まる時間を活かし、心を澄ませて状況を見つめましょう'],
-    Jera: ['イェラ', ['収穫', '周期', '積み重ね'], 'これまでの積み重ねを信じ、成果が実る時を待ちましょう'],
-    Eihwaz: ['エイワズ', ['忍耐', '変容', '保護'], '変化の過程を受け入れ、長い目で目標に向かいましょう'],
-    Perthro: ['ペルスロ', ['偶然', '可能性', '未知'], 'まだ見えない可能性に心を開き、柔軟に選択しましょう'],
-    Algiz: ['アルギズ', ['保護', '直感', '境界'], '直感を尊重し、自分を守るための境界を保ちましょう'],
-    Sowilo: ['ソウェイル', ['希望', '成功', '活力'], '目標に光を当て、自信を持って一歩を踏み出しましょう'],
-    Tiwaz: ['ティワズ', ['正義', '勇気', '目標'], '信念と誠実さを持ち、勇気ある選択をしましょう'],
-    Berkano: ['ベルカナ', ['成長', '癒やし', '始まり'], '新しい芽を大切に育て、焦らず成長を見守りましょう'],
-    Ehwaz: ['エーワズ', ['信頼', '協力', '移動'], '信頼できる相手と歩調を合わせ、共に前進しましょう'],
-    Mannaz: ['マンナズ', ['自己理解', '人間関係', '共同体'], '自分と周囲のつながりを見つめ、助け合いを受け入れましょう'],
-    Laguz: ['ラグズ', ['感情', '直感', '流れ'], '感情の流れを受け入れ、内なる直感に耳を傾けましょう'],
-    Ingwaz: ['イングワズ', ['実り', '内なる力', '完結'], '内側で育った力を信じ、次の段階へ進む準備をしましょう'],
-    Dagaz: ['ダガズ', ['転換', '光', '目覚め'], '視点を切り替え、新しい局面の訪れを受け入れましょう'],
-    Othala: ['オサラ', ['ルーツ', '継承', '居場所'], '自分のルーツを大切にし、受け継いだ価値を未来へつなぎましょう'],
-    Wyrd: ['ウィルド', ['運命', '未知', '可能性'], 'まだ定まっていない未来に心を開き、自分の選択を重ねましょう'],
-};
-const RUNE_CONTENT_BY_LANGUAGE = Object.freeze({ ja: RUNE_CONTENT_JA });
-const RUNE_NAMES_BY_LANGUAGE = Object.fromEntries(Object.entries(RUNE_CONTENT_BY_LANGUAGE).map(([language, content]) => [
-    language,
-    Object.fromEntries(Object.entries(content).map(([key, [name]]) => [key, name])),
-]));
+// Rune-specific meaning copy is kept in js/data/rune-content/<locale>.js.
+function getRuneLocaleEntry(rune, lang = getSelectedLanguage()) {
+    const language = normalizeSelectedLanguage(lang);
+    const localePacks = typeof window !== 'undefined' ? window.RUNE_CONTENT_BY_LANGUAGE : null;
+    return localePacks?.[language]?.[rune?.name?.toLowerCase()] || null;
+}
 
 function getRuneDisplayName(rune, lang = getSelectedLanguage()) {
-    const language = normalizeSelectedLanguage(lang);
-    const localizedName = RUNE_NAMES_BY_LANGUAGE[language]?.[rune?.name];
-    if (localizedName) return localizedName;
-    return language === DEFAULT_APP_LANGUAGE ? (rune?.chineseName || rune?.name || '') : (rune?.name || '');
+    const localized = getRuneLocaleEntry(rune, lang);
+    return localized?.displayName || localized?.chineseName || rune?.name || '';
 }
 
 function getLocalizedRuneContent(rune, lang = getSelectedLanguage()) {
-    const language = normalizeSelectedLanguage(lang);
-    if (language === 'en') {
-        const orientation = typeof window !== 'undefined'
-            ? window.RUNES_ORIENTATION_EN?.[rune?.name?.toLowerCase()]
-            : null;
-        if (orientation) {
-            return {
-                ...rune,
-                displayName: rune.name,
-                meaning: orientation.upright.short,
-                keywords: [],
-                upright: orientation.upright,
-                reversed: orientation.reversed,
-            };
-        }
-        const unavailable = {
-            short: 'English interpretation unavailable.',
-            detailed: 'An English interpretation for this rune is not available yet.',
-        };
-        return { ...rune, displayName: rune?.name || '', meaning: unavailable.short, keywords: [], upright: unavailable, reversed: unavailable };
-    }
-    const content = RUNE_CONTENT_BY_LANGUAGE[language];
-    if (!content) return rune;
-    const [name, keywords, theme] = content[rune?.name] || [rune?.name || 'ルーン', ['導き', '可能性'], '自分の直感を信じ、今できることから始めましょう'];
-    return {
-        ...rune,
-        displayName: name,
-        meaning: `${keywords.join('・')}を象徴するルーンです。`,
-        keywords,
-        upright: {
-            short: `${keywords[0]}が前向きに働くときです。`,
-            detailed: `正位置では、${theme}。周囲との調和を保ちながら、無理のない一歩を重ねていきましょう。`,
-        },
-        reversed: {
-            short: `${keywords[0]}の力が滞りやすい状態です。`,
-            detailed: `逆位置では、${theme}。焦って結論を出さず、今の状況や自分の本当の望みを見直してみましょう。`,
-        },
-    };
+    const localized = getRuneLocaleEntry(rune, lang);
+    if (localized) return { ...rune, ...localized };
+    return rune;
 }
 
 function getPositionLabel(position, lang = getSelectedLanguage()) {
