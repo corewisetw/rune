@@ -6,6 +6,24 @@
  *     └─ video.ended → 心已如止水（先）→ 抬頭便是整片星空（延遲）→ 石頭落下
  *   選滿 3 顆 → 800ms → 整體石頭 → reveal → 結果頁 stagger
  */
+const V3_LANGUAGE_COPY = {
+  'zh-TW': {
+    selectorLabel: '選擇語言', start: '開始占卜', calm: '心已如止水', stars: '抬頭便是整片星空',
+    hint: '伸手，抓住屬於你的石頭', past: '過去', present: '現在', future: '未來', overall: '整體',
+    upright: '正位', reversed: '逆位',
+  },
+  en: {
+    selectorLabel: 'Select language', start: 'Begin Divination', calm: 'Find stillness within',
+    stars: 'Look up to a sky of stars', hint: 'Reach out and choose your stones', past: 'Past',
+    present: 'Present', future: 'Future', overall: 'Overall', upright: 'Upright', reversed: 'Reversed',
+  },
+  ja: {
+    selectorLabel: '言語を選択', start: '占いを始める', calm: '心を静めて',
+    stars: '見上げれば、満天の星空', hint: '手を伸ばし、石を選んでください', past: '過去',
+    present: '現在', future: '未来', overall: '総合', upright: '正位置', reversed: '逆位置',
+  },
+};
+
 class ImmersiveController {
   constructor() {
     this.$shell       = document.getElementById('v3-shell');
@@ -23,6 +41,7 @@ class ImmersiveController {
     this.$count       = document.getElementById('v3-count');
     this.$picked      = document.getElementById('v3-picked');
     this.$startBtn    = document.getElementById('v3-start-btn');
+    this.$languageSelect = document.getElementById('v3-language-select');
     // v3-question-input 已移除（問題輸入欄在新版 IDLE 不再顯示）
 
     this.state    = 'IDLE';
@@ -36,6 +55,8 @@ class ImmersiveController {
     this._systemRuneId        = null;
 
     // Shell 一開就顯示，IDLE stage 已在 HTML 設定 v3-stage--active（純CSS浮框）
+
+    this._initLanguageSelector();
 
     // 綁定 IDLE 按鈕
     this.$startBtn.addEventListener('click', (e) => this._onStart(e));
@@ -56,6 +77,37 @@ class ImmersiveController {
     // ※ v3 流程中 homepage 不再顯示，此綁定僅作保險攔截
     document.getElementById('startBtn')
       ?.addEventListener('click', e => e.stopImmediatePropagation(), { capture: true });
+  }
+
+  _initLanguageSelector() {
+    if (!this.$languageSelect) return;
+    const selected = typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW';
+    this._applyLanguage(selected, false);
+    this._onLanguageChange = () => this._applyLanguage(this.$languageSelect.value, true);
+    this.$languageSelect.addEventListener('change', this._onLanguageChange);
+  }
+
+  _applyLanguage(language, persist = true) {
+    const selected = V3_LANGUAGE_COPY[language] ? language : 'zh-TW';
+    const copy = V3_LANGUAGE_COPY[selected];
+    this.language = selected;
+    if (persist && typeof setSelectedLanguage === 'function') setSelectedLanguage(selected);
+    else if (typeof window !== 'undefined') window.runeLanguage = selected;
+
+    document.documentElement.lang = selected === 'zh-TW' ? 'zh-Hant' : selected;
+    if (this.$languageSelect) {
+      this.$languageSelect.value = selected;
+      this.$languageSelect.setAttribute('aria-label', copy.selectorLabel);
+    }
+    this.$startBtn?.setAttribute('aria-label', copy.start);
+    document.querySelectorAll('[data-v3-text]').forEach(element => {
+      const value = copy[element.dataset.v3Text];
+      if (value) element.textContent = value;
+    });
+    document.querySelectorAll('[data-v3-alt]').forEach(element => {
+      const value = copy[element.dataset.v3Alt];
+      if (value) element.setAttribute('alt', value);
+    });
   }
 
   /* ── Fade helpers ── */
@@ -550,7 +602,8 @@ class ImmersiveController {
     container.className = 'v3-spread';
 
     // labels[i] 對應 session.selectedRunes[i]
-    const LABELS = ['過去', '現在', '未來', '整體'];
+    const copy = V3_LANGUAGE_COPY[this.language || 'zh-TW'];
+    const LABELS = [copy.past, copy.present, copy.future, copy.overall];
     // grid-area 對應 CSS template
     const AREAS  = ['past', 'present', 'future', 'overall'];
 
@@ -570,7 +623,7 @@ class ImmersiveController {
         <div class="v3-spread__info">
           <span class="v3-spread__position">${label}</span>
           <span class="v3-spread__name">${rune.name}</span>
-          <span class="v3-spread__orient">${reversed ? '逆位' : '正位'}</span>
+          <span class="v3-spread__orient">${reversed ? copy.reversed : copy.upright}</span>
         </div>`;
 
       item.addEventListener('click', () => {
@@ -662,6 +715,7 @@ class ImmersiveController {
   }
 
   destroy() {
+    this.$languageSelect?.removeEventListener('change', this._onLanguageChange);
     this._stoneFx?.destroy();
     this._starFx?.destroy();
   }

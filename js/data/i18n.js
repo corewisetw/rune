@@ -92,12 +92,48 @@ const READING_LABELS = {
     },
 };
 
+const APP_LANGUAGE_STORAGE_KEY = 'rune_divination_language';
+const SUPPORTED_APP_LANGUAGES = ['zh-TW', 'en', 'ja'];
+
+function normalizeSelectedLanguage(lang) {
+    const base = String(lang || '').toLowerCase().split('-')[0];
+    if (base === 'en') return 'en';
+    if (base === 'ja') return 'ja';
+    return 'zh-TW';
+}
+
+function getSelectedLanguage() {
+    try {
+        if (typeof localStorage !== 'undefined') {
+            const stored = localStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
+            if (stored) return normalizeSelectedLanguage(stored);
+        }
+    } catch (_) {}
+    if (typeof window !== 'undefined' && window.runeLanguage) {
+        return normalizeSelectedLanguage(window.runeLanguage);
+    }
+    return 'zh-TW';
+}
+
+function setSelectedLanguage(lang) {
+    const selected = normalizeSelectedLanguage(lang);
+    try {
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(APP_LANGUAGE_STORAGE_KEY, selected);
+        }
+    } catch (_) {}
+    if (typeof window !== 'undefined') window.runeLanguage = selected;
+    return selected;
+}
+
 /**
- * 取得目前瀏覽器語系對應的標籤集
+ * 取得目前選擇語系對應的解讀標籤集
  * 優先精確匹配（zh-TW），fallback 到語系（zh），再 fallback 到英文
  */
 function getLabels(lang) {
-    if (!lang) lang = (typeof navigator !== 'undefined') ? navigator.language : 'en';
+    if (!lang) lang = (typeof getSelectedLanguage === 'function')
+        ? getSelectedLanguage()
+        : ((typeof navigator !== 'undefined') ? navigator.language : 'en');
     if (READING_LABELS[lang])            return READING_LABELS[lang];
     const base = lang.split('-')[0];
     // zh → zh-TW（繁中優先）
@@ -110,7 +146,9 @@ function getLabels(lang) {
  * 偵測目前瀏覽器語系，回傳 prompt 用的語言描述
  */
 function getOutputLanguageInstruction(lang) {
-    if (!lang) lang = (typeof navigator !== 'undefined') ? navigator.language : 'en';
+    if (!lang) lang = (typeof getSelectedLanguage === 'function')
+        ? getSelectedLanguage()
+        : ((typeof navigator !== 'undefined') ? navigator.language : 'en');
     const map = {
         'zh-TW': 'Traditional Chinese (繁體中文)',
         'zh-HK': 'Traditional Chinese (繁體中文)',
@@ -130,4 +168,8 @@ if (typeof window !== 'undefined') {
     window.READING_LABELS = READING_LABELS;
     window.getLabels = getLabels;
     window.getOutputLanguageInstruction = getOutputLanguageInstruction;
+    window.SUPPORTED_APP_LANGUAGES = SUPPORTED_APP_LANGUAGES;
+    window.getSelectedLanguage = getSelectedLanguage;
+    window.setSelectedLanguage = setSelectedLanguage;
+    window.runeLanguage = getSelectedLanguage();
 }

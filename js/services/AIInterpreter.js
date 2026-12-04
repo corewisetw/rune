@@ -232,7 +232,9 @@ class AIInterpreter {
      * 查表也失敗：最後備用（符文卡內建資料）
      */
     async interpret(session, { signal } = {}) {
-        const lang = (typeof navigator !== 'undefined') ? navigator.language : 'zh-TW';
+        const lang = (typeof getSelectedLanguage === 'function')
+            ? getSelectedLanguage()
+            : ((typeof navigator !== 'undefined') ? navigator.language : 'zh-TW');
 
         // 無後端：跳過數學引擎草稿，直接查表
         if (this.useBackup) {
