@@ -43,14 +43,14 @@ class AIInterpreter {
      * 查表解讀（主要路徑）
      * 從 rune-readings.json 取出每顆符石在對應位置的解讀
      */
-    async getTableInterpretation(session) {
-        if (typeof getSelectedLanguage === 'function' && getSelectedLanguage() === 'ja') return this.getStaticInterpretation(session);
+    async getTableInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        if (typeof getLanguageConfig === 'function' && !getLanguageConfig(lang).useTableReadings) return this.getStaticInterpretation(session, lang);
         const readings = await this._loadReadings();
         if (!readings) return null;
 
         const typeConfig = session.getTypeConfig();
         const posKeys    = typeConfig?.positionKeys || ['guidance'];
-        const labels = getLabels();
+        const labels = getLabels(lang);
 
         // 建立 posKey 對应表（rune index → posKey）
         const runePartsMap = {};
@@ -66,7 +66,7 @@ class AIInterpreter {
 
             const posLabel = labels[posKey] || posKey;
             const orientLabel = labels[orient];
-            runePartsMap[posKey] = `<p><strong>${posLabel}</strong>——${getRuneDisplayName(rune)} · ${orientLabel}：${text}</p>`;
+            runePartsMap[posKey] = `<p><strong>${posLabel}</strong>——${getRuneDisplayName(rune, lang)} · ${orientLabel}：${text}</p>`;
         });
 
         // 顯示順序：過去 → 當下 → 未來 → 總體建議 → 符文指引
@@ -135,7 +135,7 @@ class AIInterpreter {
      * 數學草稿 → 後端 AI 潤飾 → 350-480 字散文
      * 失敗或無後端時回傳 null，讓外層改走查表路徑
      */
-    async getMathInterpretation(session, signal) {
+    async getMathInterpretation(session, signal, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         const draft = this._buildMathDraft(session);
         if (!draft) return null;
 
@@ -145,7 +145,7 @@ class AIInterpreter {
         // 有後端：小型 AI 只負責把數學結果寫成散文；內容是否合格由本機機械守門判定。
         if (!this.outputGuard) {
             console.warn('[AIInterpreter] InterpretationGuard 未載入，使用純演算法 fallback');
-            return this._algorithmicFallback(session);
+            return this._algorithmicFallback(session, lang);
         }
 
         const requestPolish = async (sourceDraft) => {
@@ -189,15 +189,16 @@ class AIInterpreter {
                 console.warn('[AIInterpreter] math-interpret 失敗，退回純演算法解讀', e.message);
             }
         }
-        return this._algorithmicFallback(session);
+        return this._algorithmicFallback(session, lang);
     }
 
     /** 純 client-side fallback：不呼叫 AI，僅由抽到的符石與其關鍵詞組合成三段散文。 */
-    _algorithmicFallback(session) {
-        if (typeof getSelectedLanguage === 'function' && getSelectedLanguage() === 'ja') return this.getStaticInterpretation(session);
+    _algorithmicFallback(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        const languageConfig = typeof getLanguageConfig === 'function' ? getLanguageConfig(lang) : null;
+        if (languageConfig && !languageConfig.supportsInterpretationGuard) return this.getStaticInterpretation(session, lang);
         return this.outputGuard
             ? this.outputGuard.fallback(session)
-            : this.getStaticInterpretation(session);
+            : this.getStaticInterpretation(session, lang);
     }
 
     /**
@@ -232,24 +233,28 @@ class AIInterpreter {
      * 有 API：數學引擎+AI 潤飾 → 失敗 → 查表（rune-readings.json）
      * 查表也失敗：最後備用（符文卡內建資料）
      */
-    async interpret(session, { signal } = {}) {
-        const lang = (typeof getSelectedLanguage === 'function')
-            ? getSelectedLanguage()
-            : ((typeof navigator !== 'undefined') ? navigator.language : 'zh-TW');
+    async interpret(session, { signal, language } = {}) {
+        const requestedLanguage = language || (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : session.language || 'zh-TW');
+        const lang = typeof normalizeSelectedLanguage === 'function'
+            ? normalizeSelectedLanguage(requestedLanguage)
+            : requestedLanguage;
+        session.language = lang;
+        const languageConfig = typeof getLanguageConfig === 'function' ? getLanguageConfig(lang) : null;
+        const supportsMathPolish = languageConfig ? languageConfig.supportsMathPolish : lang === 'zh-TW';
 
         // 無後端：跳過數學引擎草稿，直接查表
         if (this.useBackup) {
-            const tableResult = await this.getTableInterpretation(session);
+            const tableResult = await this.getTableInterpretation(session, lang);
             if (signal?.aborted) return '';
             if (tableResult) return tableResult;
-            return await this.getBackupInterpretation(session);
+            return await this.getBackupInterpretation(session, lang);
         }
 
         // 有後端：1.數學引擎+AI  2.一般 AI  3.失敗則走查表
         try {
-            // The math-polish endpoint is currently Traditional-Chinese-only; use the language-aware AI path for Japanese.
-            if (session.type === 'four-runes' && lang !== 'ja' && typeof RuneMathEngine !== 'undefined') {
-                const mathResult = await this.getMathInterpretation(session, signal);
+            // Math polish is opt-in per locale; other languages use the language-aware AI endpoint.
+            if (session.type === 'four-runes' && supportsMathPolish && typeof RuneMathEngine !== 'undefined') {
+                const mathResult = await this.getMathInterpretation(session, signal, lang);
                 if (mathResult) return mathResult;
             }
             const aiResult = await this.getAIInterpretation(session, lang, signal);
@@ -262,9 +267,9 @@ class AIInterpreter {
 
         if (signal?.aborted) return '';
         // API 完全失敗 → 查表（與無後端路徑相同結果）
-        const tableResult = await this.getTableInterpretation(session);
+        const tableResult = await this.getTableInterpretation(session, lang);
         if (tableResult) return tableResult;
-        return await this.getBackupInterpretation(session);
+        return await this.getBackupInterpretation(session, lang);
     }
 
     /**
@@ -306,7 +311,13 @@ class AIInterpreter {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ prompt, language: lang }),
+                body: JSON.stringify({
+                    prompt,
+                    language: lang,
+                    outputLanguage: typeof getOutputLanguageInstruction === 'function'
+                        ? getOutputLanguageInstruction(lang)
+                        : lang,
+                }),
                 signal: controller.signal
             });
             
@@ -351,9 +362,9 @@ class AIInterpreter {
      * 與 getStaticInterpretation 相同：只有符文固有含義，不含總體建議 / 建議與行動
      * 「內部用 AI model 或數學草稿」是準您的內層實現細節，不應和 rate limit 連在一起
      */
-    async getBackupInterpretation(session) {
+    async getBackupInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         await this._delay(1500);
-        return this.getStaticInterpretation(session);
+        return this.getStaticInterpretation(session, lang);
     }
 
     /**
@@ -365,23 +376,23 @@ class AIInterpreter {
      *
      * 用於：rate limit 時存入歷史 / AI 失敗时的備案內容
      */
-    getStaticInterpretation(session) {
+    getStaticInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         const typeConfig = session.getTypeConfig();
         const categoryInfo = session.getCategoryConfig();
         let parts = [];
         if (typeConfig.runeCount === 4) {
             // 只取 past/present/future，跳過 overall（總體建議需 AI 綜合）
             const [, past, present, future] = session.selectedRunes;
-            const labels = getLabels();
+            const labels = getLabels(lang);
             parts = [
-                `<strong>${labels.past}</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-                `<strong>${labels.present}</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-                `<strong>${labels.future}</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+                `<strong>${labels.past}</strong>——${past.getFullDescription(lang)}：${past.getDetailedInterpretation(lang)}`,
+                `<strong>${labels.present}</strong>——${present.getFullDescription(lang)}：${present.getDetailedInterpretation(lang)}`,
+                `<strong>${labels.future}</strong>——${future.getFullDescription(lang)}：${future.getDetailedInterpretation(lang)}`,
             ];
         } else if (typeConfig.runeCount === 3) {
-            parts = this._generateThreeRunesInterpretation(session);
+            parts = this._generateThreeRunesInterpretation(session, lang);
         } else {
-            parts = this._generateSingleRuneInterpretation(session, categoryInfo);
+            parts = this._generateSingleRuneInterpretation(session, categoryInfo, lang);
         }
         return parts.map(p => `<p>${p}</p>`).join('\n');
     }
@@ -389,40 +400,40 @@ class AIInterpreter {
     /**
      * 生成三石陣解讀
      */
-    _generateThreeRunesInterpretation(session) {
+    _generateThreeRunesInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         const [past, present, future] = session.selectedRunes;
-        const labels = getLabels();
+        const labels = getLabels(lang);
         return [
-            `<strong>${labels.past}</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-            `<strong>${labels.present}</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-            `<strong>${labels.future}</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+            `<strong>${labels.past}</strong>——${past.getFullDescription(lang)}：${past.getDetailedInterpretation(lang)}`,
+            `<strong>${labels.present}</strong>——${present.getFullDescription(lang)}：${present.getDetailedInterpretation(lang)}`,
+            `<strong>${labels.future}</strong>——${future.getFullDescription(lang)}：${future.getDetailedInterpretation(lang)}`,
         ];
     }
 
     /**
      * 生成四石陣解讀
      */
-    _generateFourRunesInterpretation(session) {
+    _generateFourRunesInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         const [overall, past, present, future] = session.selectedRunes;
-        const labels = getLabels();
+        const labels = getLabels(lang);
         return [
-            `<strong>${labels.overall}</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`,
-            `<strong>${labels.past}</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-            `<strong>${labels.present}</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-            `<strong>${labels.future}</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+            `<strong>${labels.overall}</strong>——${overall.getFullDescription(lang)}：${overall.getDetailedInterpretation(lang)}`,
+            `<strong>${labels.past}</strong>——${past.getFullDescription(lang)}：${past.getDetailedInterpretation(lang)}`,
+            `<strong>${labels.present}</strong>——${present.getFullDescription(lang)}：${present.getDetailedInterpretation(lang)}`,
+            `<strong>${labels.future}</strong>——${future.getFullDescription(lang)}：${future.getDetailedInterpretation(lang)}`,
         ];
     }
 
     /**
      * 生成單石解讀
      */
-    _generateSingleRuneInterpretation(session, categoryInfo) {
+    _generateSingleRuneInterpretation(session, categoryInfo, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         const rune = session.selectedRunes[0];
-        const categoryLabel = typeof t === 'function' ? t(`question.${session.category}`) : categoryInfo?.name;
+        const categoryLabel = typeof t === 'function' ? t(`question.${session.category}`, {}, lang) : categoryInfo?.name;
         const context = categoryLabel ? `${categoryLabel}：` : '';
-        const guidance = getLabels().guidance;
+        const guidance = getLabels(lang).guidance;
         return [
-            `${context}${rune.getFullDescription()}・${guidance}：${rune.getDetailedInterpretation()}`
+            `${context}${rune.getFullDescription(lang)}・${guidance}：${rune.getDetailedInterpretation(lang)}`
         ];
     }
 

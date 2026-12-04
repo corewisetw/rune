@@ -166,18 +166,19 @@ class RuneDivinationApp {
             runes.sort((a, b) => positionRank(a) - positionRank(b));
         }
 
+        const language = session?.language || getSelectedLanguage();
         const positionKeys = session?.type === 'four-runes'
             ? ['past', 'present', 'future', 'overall']
             : session?.type === 'three-runes' ? ['past', 'present', 'future'] : ['guidance'];
         runes.forEach((rune, index) => {
             const paragraph = document.createElement('p');
             const heading = document.createElement('strong');
-            const position = getPositionLabel(rune.position)
-                || getLabels()[positionKeys[index]]
-                || `${t('rune.item')} ${index + 1}`;
-            const description = rune.getFullDescription?.() || getRuneDisplayName(rune) || `${t('rune.item')} ${index + 1}`;
-            const meaning = rune.getDetailedInterpretation?.()
-                || rune.getShortInterpretation?.()
+            const position = getPositionLabel(rune.position, language)
+                || getLabels(language)[positionKeys[index]]
+                || `${t('rune.item', {}, language)} ${index + 1}`;
+            const description = rune.getFullDescription?.(language) || getRuneDisplayName(rune, language) || `${t('rune.item', {}, language)} ${index + 1}`;
+            const meaning = rune.getDetailedInterpretation?.(language)
+                || rune.getShortInterpretation?.(language)
                 || '';
 
             heading.textContent = `${position}——${description}`;
@@ -755,13 +756,15 @@ class RuneDivinationApp {
         if (idx >= 0) this.currentHistoryIndex = idx;
 
         const isFour = record.type === 'four-runes';
+        const currentLanguage = getSelectedLanguage();
+        const recordLanguage = normalizeSelectedLanguage(record.language || DEFAULT_APP_LANGUAGE);
         const canUseAI = this.aiInterpretationAvailable && this.aiInterpretationEnabled;
 
         const runesHtml = (record.selectedRunes || []).map(r => {
-            const posLabel = getPositionLabel(r.position) || r.position || '';
+            const posLabel = getPositionLabel(r.position, currentLanguage) || r.position || '';
             const posClass = isFour && r.position ? ` hd-rune--${r.position}` : '';
             // Wyrd 空白符石只顯示「空白」
-            const displayName = r.name === 'Wyrd' ? t('rune.blank') : getRuneDisplayName(r);
+            const displayName = r.name === 'Wyrd' ? t('rune.blank', {}, currentLanguage) : getRuneDisplayName(r, currentLanguage);
             return `
                 <div class="hd-rune${posClass}">
                     <div class="hd-rune__card">
@@ -774,15 +777,16 @@ class RuneDivinationApp {
 
         const hasRunes = (record.selectedRunes || []).length > 0;
         const runesClass = isFour ? 'hd-runes hd-runes--four' : 'hd-runes';
-        const historyInterpretation = getSelectedLanguage() === 'ja' && record.language !== 'ja' && hasRunes
+        const historyInterpretation = currentLanguage !== recordLanguage && hasRunes
             ? record.selectedRunes.map((rune, index) => {
-                const localized = getLocalizedRuneContent(rune);
+                const localized = getLocalizedRuneContent(rune, currentLanguage);
                 const orientKey = rune.isReversed ? 'reversed' : 'upright';
                 const order = record.selectedRunes.length === 4
                     ? ['overall', 'past', 'present', 'future']
                     : record.selectedRunes.length === 3 ? ['past', 'present', 'future'] : ['guidance'];
-                const position = getPositionLabel(rune.position) || getLabels()[order[index]] || getLabels().guidance;
-                return `<p><strong>${position}</strong>——${getRuneDisplayName(rune)}・${t(`rune.${orientKey}`)}：${localized[orientKey].detailed}</p>`;
+                const labels = getLabels(currentLanguage);
+                const position = getPositionLabel(rune.position, currentLanguage) || labels[order[index]] || labels.guidance;
+                return `<p><strong>${position}</strong>——${getRuneDisplayName(rune, currentLanguage)}・${t(`rune.${orientKey}`, {}, currentLanguage)}：${localized[orientKey].detailed}</p>`;
             }).join('')
             : record.interpretation;
 
@@ -1174,6 +1178,8 @@ class RuneDivinationApp {
 
     async _runAIInterpretation(session = this.currentSession) {
         if (!this.aiInterpretationEnabled || !session || this._isInterpreting) return;
+        const language = getSelectedLanguage();
+        session.language = language;
         const runId = ++this._aiInterpretationRunId;
         const abortController = new AbortController();
         this._aiInterpretationAbortController = abortController;
@@ -1192,7 +1198,7 @@ class RuneDivinationApp {
             if (this.rateLimiter.isExceeded()) {
                 let staticInterp = '';
                 try {
-                    staticInterp = this.interpreter.getStaticInterpretation(session);
+                    staticInterp = this.interpreter.getStaticInterpretation(session, language);
                 } catch (e) { /* 失敗則留空 */ }
                 if (!isCurrentRun()) return;
 
@@ -1209,7 +1215,7 @@ class RuneDivinationApp {
                 sessionStorage.setItem('rune_last_result', JSON.stringify(rateData));
                 return;
             }
-            const interpretation = await this.interpreter.interpret(session, { signal: abortController.signal });
+            const interpretation = await this.interpreter.interpret(session, { signal: abortController.signal, language });
             if (!isCurrentRun()) return;
             this.rateLimiter.consume();
 
@@ -1327,19 +1333,20 @@ class RuneDivinationApp {
         const body = document.getElementById('runeMeaningBody');
         if (!rune || !body) return;
         const total = runes.length;
-        const posLabel = getPositionLabel(rune.position);
-        const localizedRune = getLocalizedRuneContent(rune);
+        const language = this.currentSession?.language || getSelectedLanguage();
+        const posLabel = getPositionLabel(rune.position, language);
+        const localizedRune = getLocalizedRuneContent(rune, language);
         const kw = (localizedRune.keywords || []).map(k => `<span class="rune-meaning__tag">${k}</span>`).join('');
         body.innerHTML = `
             <div class="rune-meaning__pos">${posLabel ? posLabel + ' · ' : ''}${this.meaningIndex + 1} / ${total}</div>
             <div class="rune-card-slot rune-card-slot--revealed" style="width:140px;">
                 <img src="${this.stoneAssets?.getCardBgUrl() || ''}" alt="" class="rune-card-bg">
-                <img src="${this.stoneAssets?.getFrontLibraryUrl((rune.name||'').toLowerCase()) || ''}" alt="${getRuneDisplayName(rune)}" class="rune-card-stone${rune.isReversed ? ' is-reversed' : ''}">
+                <img src="${this.stoneAssets?.getFrontLibraryUrl((rune.name||'').toLowerCase()) || ''}" alt="${getRuneDisplayName(rune, language)}" class="rune-card-stone${rune.isReversed ? ' is-reversed' : ''}">
             </div>
-            <div class="rune-meaning__name">${getRuneDisplayName(rune)} · ${rune.symbol || ''}</div>
-            <div class="rune-meaning__orient rune-meaning__orient--${rune.isReversed ? 'reversed' : 'upright'}">${rune.getOrientationText()}</div>
+            <div class="rune-meaning__name">${getRuneDisplayName(rune, language)} · ${rune.symbol || ''}</div>
+            <div class="rune-meaning__orient rune-meaning__orient--${rune.isReversed ? 'reversed' : 'upright'}">${rune.getOrientationText(language)}</div>
             <div class="rune-meaning__keywords">${kw}</div>
-            <div class="rune-meaning__detail">${rune.getDetailedInterpretation()}</div>
+            <div class="rune-meaning__detail">${rune.getDetailedInterpretation(language)}</div>
         `;
         this._paintRuneCanvases(body);
     }

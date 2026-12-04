@@ -34,14 +34,14 @@ app.use(express.json());
 // API 路由：每個 IP 每 15 分鐘最多 20 次；多實例部署請改用共享 store。
 app.post('/api/interpret', async (req, res) => {
     try {
-        const { prompt, language } = req.body;
+        const { prompt, language, outputLanguage: requestedOutputLanguage } = req.body;
         
         if (!prompt) {
             return res.status(400).json({ error: '缺少 prompt 參數' });
         }
         
         // OpenAI API 調用
-        const interpretation = await callOpenAI(prompt, language);
+        const interpretation = await callOpenAI(prompt, language, requestedOutputLanguage);
         
         res.json({
             success: true,
@@ -60,8 +60,10 @@ app.post('/api/interpret', async (req, res) => {
 /**
  * 調用 OpenAI API
  */
-async function callOpenAI(prompt, language = 'zh-TW') {
-    const outputLanguage = getOutputLanguageName(language);
+async function callOpenAI(prompt, language = 'zh-TW', requestedOutputLanguage) {
+    const outputLanguage = typeof requestedOutputLanguage === 'string' && requestedOutputLanguage.trim()
+        ? requestedOutputLanguage.trim()
+        : getOutputLanguageName(language);
 
     // 方法 1: 使用 OpenAI SDK (推薦)
     if (process.env.OPENAI_API_KEY) {

@@ -1,9 +1,28 @@
 /**
- * Application localization resources.
- * Keep UI copy here so switching language updates the whole interface at once.
+ * Application localization resources and locale registry.
+ * To add a locale, register its aliases/metadata here, add APP_UI_COPY and READING_LABELS,
+ * then add optional rune content under RUNE_CONTENT_BY_LANGUAGE. The picker is generated from the registry.
  */
 const APP_LANGUAGE_STORAGE_KEY = 'rune_divination_language';
-const SUPPORTED_APP_LANGUAGES = ['zh-TW', 'en', 'ja'];
+const DEFAULT_APP_LANGUAGE = 'zh-TW';
+const APP_LANGUAGE_REGISTRY = Object.freeze({
+    'zh-TW': {
+        label: '繁體中文', htmlLang: 'zh-Hant', aliases: ['zh', 'zh-tw', 'zh-hant', 'zh-hk'],
+        outputLanguage: 'Traditional Chinese (繁體中文)', supportsMathPolish: true,
+        supportsInterpretationGuard: true, useTableReadings: true,
+    },
+    en: {
+        label: 'English', htmlLang: 'en', aliases: ['en-us', 'en-gb'],
+        outputLanguage: 'English', supportsMathPolish: false,
+        supportsInterpretationGuard: false, useTableReadings: true,
+    },
+    ja: {
+        label: '日本語', htmlLang: 'ja', aliases: ['jp', 'ja-jp', 'jp-jp'],
+        outputLanguage: 'Japanese (日本語)', supportsMathPolish: false,
+        supportsInterpretationGuard: false, useTableReadings: false,
+    },
+});
+const SUPPORTED_APP_LANGUAGES = Object.freeze(Object.keys(APP_LANGUAGE_REGISTRY));
 let activeAppLanguage = null;
 
 const APP_UI_COPY = {
@@ -16,7 +35,7 @@ const APP_UI_COPY = {
         'nav.home': '回首頁', 'nav.history': '占卜紀錄', 'nav.library': '盧恩符石圖鑑',
         'common.close': '關閉', 'menu.open': '開啟選單',
         'type.title': '選擇占卜方式', 'type.subtitle': '請選擇適合你的占卜方式',
-        'type.three': '三石陣占卜', 'type.threeDescription': '探索過去、現在、未來',
+        'type.three': '三石陣占卜', 'type.threeDescription': '探索過去、現在、未來', 'type.four': '四石陣占卜',
         'type.single': '單石占卜', 'type.singleDescription': '單一符石的指引與建議',
         'question.title': '你想問什麼？', 'question.subtitle': '請輸入你的問題，讓符石為你指引', 'question.general': '綜合',
         'question.love': '感情', 'question.career': '事業', 'question.wealth': '財富', 'question.life': '人生',
@@ -61,7 +80,7 @@ const APP_UI_COPY = {
         'nav.home': 'Home', 'nav.history': 'Reading History', 'nav.library': 'Rune Library',
         'common.close': 'Close', 'menu.open': 'Open menu',
         'type.title': 'Choose a Reading', 'type.subtitle': 'Choose the reading that suits you',
-        'type.three': 'Three-Rune Spread', 'type.threeDescription': 'Explore the past, present, and future',
+        'type.three': 'Three-Rune Spread', 'type.threeDescription': 'Explore the past, present, and future', 'type.four': 'Four-Rune Spread',
         'type.single': 'Single Rune', 'type.singleDescription': 'Guidance and advice from one rune',
         'question.title': 'What would you like to ask?', 'question.subtitle': 'Enter a question and let the runes guide you', 'question.general': 'General',
         'question.love': 'Love', 'question.career': 'Career', 'question.wealth': 'Wealth', 'question.life': 'Life',
@@ -106,7 +125,7 @@ const APP_UI_COPY = {
         'nav.home': 'ホームに戻る', 'nav.history': '占い履歴', 'nav.library': 'ルーン図鑑',
         'common.close': '閉じる', 'menu.open': 'メニューを開く',
         'type.title': '占い方法を選択', 'type.subtitle': 'あなたに合った占い方法をお選びください',
-        'type.three': '三石の占い', 'type.threeDescription': '過去・現在・未来を読み解く',
+        'type.three': '三石の占い', 'type.threeDescription': '過去・現在・未来を読み解く', 'type.four': '四石の占い',
         'type.single': '一石の占い', 'type.singleDescription': '一つのルーンから導きと助言を得る',
         'question.title': '何を占いますか？', 'question.subtitle': '質問を入力して、ルーンから導きを受けましょう', 'question.general': '総合',
         'question.love': '恋愛', 'question.career': '仕事', 'question.wealth': '金運', 'question.life': '人生',
@@ -156,10 +175,16 @@ const READING_LABELS = {
 };
 
 function normalizeSelectedLanguage(lang) {
-    const base = String(lang || '').toLowerCase().split('-')[0];
-    if (base === 'en') return 'en';
-    if (base === 'ja' || base === 'jp') return 'ja';
-    return 'zh-TW';
+    const value = String(lang || '').trim().toLowerCase().replace(/_/g, '-');
+    for (const [locale, config] of Object.entries(APP_LANGUAGE_REGISTRY)) {
+        const aliases = [locale, ...config.aliases].map(alias => alias.toLowerCase());
+        if (aliases.includes(value) || aliases.includes(value.split('-')[0])) return locale;
+    }
+    return DEFAULT_APP_LANGUAGE;
+}
+
+function getLanguageConfig(lang = getSelectedLanguage()) {
+    return APP_LANGUAGE_REGISTRY[normalizeSelectedLanguage(lang)];
 }
 
 function getSelectedLanguage() {
@@ -169,7 +194,7 @@ function getSelectedLanguage() {
         if (stored) return normalizeSelectedLanguage(stored);
     } catch (_) {}
     if (typeof window !== 'undefined' && window.runeLanguage) return normalizeSelectedLanguage(window.runeLanguage);
-    return 'zh-TW';
+    return DEFAULT_APP_LANGUAGE;
 }
 
 function setSelectedLanguage(lang) {
@@ -180,9 +205,9 @@ function setSelectedLanguage(lang) {
     return selected;
 }
 
-function t(key, values = {}) {
-    const language = getSelectedLanguage();
-    const template = APP_UI_COPY[language]?.[key] ?? APP_UI_COPY['zh-TW'][key] ?? key;
+function t(key, values = {}, lang = getSelectedLanguage()) {
+    const language = normalizeSelectedLanguage(lang);
+    const template = APP_UI_COPY[language]?.[key] ?? APP_UI_COPY[DEFAULT_APP_LANGUAGE][key] ?? key;
     return String(template).replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
 }
 
@@ -213,16 +238,24 @@ const RUNE_CONTENT_JA = {
     Othala: ['オサラ', ['ルーツ', '継承', '居場所'], '自分のルーツを大切にし、受け継いだ価値を未来へつなぎましょう'],
     Wyrd: ['ウィルド', ['運命', '未知', '可能性'], 'まだ定まっていない未来に心を開き、自分の選択を重ねましょう'],
 };
-const RUNE_NAMES_JA = Object.fromEntries(Object.entries(RUNE_CONTENT_JA).map(([key, [name]]) => [key, name]));
+const RUNE_CONTENT_BY_LANGUAGE = Object.freeze({ ja: RUNE_CONTENT_JA });
+const RUNE_NAMES_BY_LANGUAGE = Object.fromEntries(Object.entries(RUNE_CONTENT_BY_LANGUAGE).map(([language, content]) => [
+    language,
+    Object.fromEntries(Object.entries(content).map(([key, [name]]) => [key, name])),
+]));
 
-function getRuneDisplayName(rune) {
-    if (getSelectedLanguage() === 'ja') return RUNE_NAMES_JA[rune?.name] || rune?.name || '';
-    return getSelectedLanguage() === 'zh-TW' ? (rune?.chineseName || rune?.name || '') : (rune?.name || '');
+function getRuneDisplayName(rune, lang = getSelectedLanguage()) {
+    const language = normalizeSelectedLanguage(lang);
+    const localizedName = RUNE_NAMES_BY_LANGUAGE[language]?.[rune?.name];
+    if (localizedName) return localizedName;
+    return language === DEFAULT_APP_LANGUAGE ? (rune?.chineseName || rune?.name || '') : (rune?.name || '');
 }
 
-function getLocalizedRuneContent(rune) {
-    if (getSelectedLanguage() !== 'ja') return rune;
-    const [name, keywords, theme] = RUNE_CONTENT_JA[rune?.name] || [rune?.name || 'ルーン', ['導き', '可能性'], '自分の直感を信じ、今できることから始めましょう'];
+function getLocalizedRuneContent(rune, lang = getSelectedLanguage()) {
+    const language = normalizeSelectedLanguage(lang);
+    const content = RUNE_CONTENT_BY_LANGUAGE[language];
+    if (!content) return rune;
+    const [name, keywords, theme] = content[rune?.name] || [rune?.name || 'ルーン', ['導き', '可能性'], '自分の直感を信じ、今できることから始めましょう'];
     return {
         ...rune,
         displayName: name,
@@ -239,7 +272,7 @@ function getLocalizedRuneContent(rune) {
     };
 }
 
-function getPositionLabel(position) {
+function getPositionLabel(position, lang = getSelectedLanguage()) {
     const positionKeys = { top: 'overall', left: 'past', center: 'present', right: 'future' };
     const aliases = {
         '過去': 'past', '過去影響': 'past', '過去の影響': 'past',
@@ -249,26 +282,37 @@ function getPositionLabel(position) {
         '指引': 'guidance', '符石指引': 'guidance', 'ルーンの導き': 'guidance',
     };
     const key = positionKeys[position] || aliases[position];
-    if (key === 'guidance') return getLabels().guidance;
-    return key ? t(`position.${key}`) : (position || '');
+    if (key === 'guidance') return getLabels(lang).guidance;
+    return key ? t(`position.${key}`, {}, lang) : (position || '');
 }
 
-function formatCountdown(seconds) {
+function formatCountdown(seconds, lang = getSelectedLanguage()) {
     const total = Math.max(0, Math.floor(Number(seconds) || 0));
     const hours = Math.floor(total / 3600);
     const minutes = Math.floor((total % 3600) / 60);
     const remainder = total % 60;
-    return `${hours} ${t('common.hours')} ${minutes} ${t('common.minutes')} ${remainder} ${t('common.seconds')}`;
+    return `${hours} ${t('common.hours', {}, lang)} ${minutes} ${t('common.minutes', {}, lang)} ${remainder} ${t('common.seconds', {}, lang)}`;
+}
+
+function renderLanguageOptions(picker) {
+    const options = document.createDocumentFragment();
+    for (const [locale, config] of Object.entries(APP_LANGUAGE_REGISTRY)) {
+        const option = document.createElement('option');
+        option.value = locale;
+        option.textContent = config.label;
+        options.appendChild(option);
+    }
+    picker.replaceChildren(options);
 }
 
 function applyTranslations(language = getSelectedLanguage()) {
     const selected = normalizeSelectedLanguage(language);
     activeAppLanguage = selected;
-    document.documentElement.lang = selected === 'zh-TW' ? 'zh-Hant' : selected;
+    document.documentElement.lang = APP_LANGUAGE_REGISTRY[selected].htmlLang;
     document.querySelectorAll('[data-i18n]').forEach(element => {
         let values = {};
         try { values = JSON.parse(element.dataset.i18nValues || '{}'); } catch (_) {}
-        const value = t(element.dataset.i18n, values);
+        const value = t(element.dataset.i18n, values, selected);
         if (element.dataset.i18nHtml === 'true') element.innerHTML = value;
         else element.textContent = value;
     });
@@ -282,31 +326,30 @@ function applyTranslations(language = getSelectedLanguage()) {
         });
     }
     const picker = document.getElementById('v3-language-select');
-    if (picker) picker.value = selected;
+    if (picker) {
+        renderLanguageOptions(picker);
+        picker.value = selected;
+    }
     return selected;
 }
 
 function getLabels(lang = getSelectedLanguage()) {
-    if (READING_LABELS[lang]) return READING_LABELS[lang];
-    const base = String(lang).toLowerCase().split('-')[0];
-    return READING_LABELS[base] || READING_LABELS[normalizeSelectedLanguage(lang)] || READING_LABELS.en;
+    const value = String(lang || DEFAULT_APP_LANGUAGE).toLowerCase();
+    const base = value.split('-')[0];
+    return READING_LABELS[value]
+        || READING_LABELS[base]
+        || READING_LABELS[normalizeSelectedLanguage(value)]
+        || READING_LABELS[DEFAULT_APP_LANGUAGE];
 }
 
 function getOutputLanguageInstruction(lang = getSelectedLanguage()) {
-    const exact = {
-        'zh-TW': 'Traditional Chinese (繁體中文)', 'zh-HK': 'Traditional Chinese (繁體中文)',
-        'zh-CN': 'Simplified Chinese (简体中文)', zh: 'Traditional Chinese (繁體中文)',
-        en: 'English', ja: 'Japanese (日本語)', ko: 'Korean (한국어)',
-        fr: 'French (Français)', de: 'German (Deutsch)', es: 'Spanish (Español)',
-    };
-    const value = String(lang || getSelectedLanguage());
-    return exact[value] || exact[value.split('-')[0]] || exact[normalizeSelectedLanguage(value)];
+    return getLanguageConfig(lang).outputLanguage;
 }
 
 if (typeof window !== 'undefined') {
     Object.assign(window, {
-        APP_UI_COPY, READING_LABELS, SUPPORTED_APP_LANGUAGES,
-        getLabels, getOutputLanguageInstruction, getSelectedLanguage,
+        APP_UI_COPY, READING_LABELS, APP_LANGUAGE_REGISTRY, SUPPORTED_APP_LANGUAGES,
+        getLanguageConfig, getLabels, getOutputLanguageInstruction, getSelectedLanguage,
         setSelectedLanguage, applyTranslations, t, getRuneDisplayName,
         getLocalizedRuneContent, getPositionLabel, formatCountdown,
         runeLanguage: getSelectedLanguage(),

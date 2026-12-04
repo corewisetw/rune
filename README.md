@@ -1,7 +1,7 @@
 # 盧恩符石占卜 🔮
 
 > 免費線上盧恩符石占卜，結合古老北歐 Elder Futhark 智慧與 AI 輔助解讀。  
-> 靜態網站 · Cloudflare Pages 部署 · 多語言（zh-TW / en / ja / ko / fr / de / es）
+> 靜態網站 · Cloudflare Pages 部署 · 多語言（zh-TW / en / ja）
 
 ---
 
@@ -13,7 +13,7 @@
 | 🔮 三石陣占卜 | 探索過去・現在・未來 |
 | 🔮 單石占卜 | 快速指引 |
 | 🤖 AI 解讀 | 多語言輸出，JSON 共同語言層確保翻譯不失真 |
-| 🌍 多語言 | 自動偵測瀏覽器語系，支援 8 種語言 |
+| 🌍 多語言 | 可切換繁體中文、English、日本語，並記住選擇 |
 | 📚 符石圖鑑 | 24 個 Elder Futhark 符石獨立 SEO 內容頁 |
 | 💾 占卜紀錄 | LocalStorage 自動儲存，30 天保留 |
 | 🛡️ Rate Limit | 每日免費 3 次，防止 AI API 被濫用 |
@@ -67,7 +67,7 @@ rune-divination/
 │   │       ├── click-effects/  # RuneAscendCanvas 等
 │   │       └── shuffle-effects/# CardShuffleCanvas
 │   └── data/
-│       ├── i18n.js             # 多語言標籤（8 種語言）
+│       ├── i18n.js             # 語系 registry、UI 文案與符石語系資源
 │       └── runes-extended.js   # 24 個符石 SEO 擴充資料
 │
 ├── css/
@@ -117,13 +117,15 @@ rune-divination/
 
 ## 🌍 多語言架構
 
+語系由 `APP_LANGUAGE_REGISTRY` 集中管理：語系 ID、選單名稱、HTML locale、別名、AI 輸出語言與支援的解讀管線能力。選單依 registry 產生，`getSelectedLanguage()` 提供目前語系；解讀時會把語系明確傳給 prompt、API、符石內容與結果 renderer。
+
 AI 解讀採用 **JSON 共同語言層**：
 
-1. `DivinationSession.generatePrompt(lang)` → 要求 AI 輸出 JSON
-2. AI 回傳固定 key（`past`/`present`/`future`/`overall`/`advice`）+ 目標語言的文字
-3. `AIInterpreter.renderJSON(json, lang)` → 用 `js/data/i18n.js` 的標籤渲染 HTML
+1. `DivinationSession.generatePrompt(lang)` 要求 AI 使用選定語系並輸出 JSON。
+2. API 同時收到 `language` 和 `outputLanguage`，後端可用相同語系設定 system prompt。
+3. `AIInterpreter.renderJSON(json, lang)` 使用該語系的標籤渲染 HTML。
 
-新增語言只需在 `js/data/i18n.js` 加一個 key，不需改 prompt。
+新增語系時，在 `APP_LANGUAGE_REGISTRY` 註冊語系 ID、別名、輸出語言與管線能力；再補上 `APP_UI_COPY`、`READING_LABELS`，以及需要的 `RUNE_CONTENT_BY_LANGUAGE` 內容，並更新語系回歸測試。
 
 ---
 

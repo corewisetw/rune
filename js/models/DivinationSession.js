@@ -13,6 +13,7 @@ class DivinationSession {
         this.id = Date.now();
         this.type = type; // 'three-runes' or 'single-rune'
         this.category = category; // 'love', 'career', 'wealth', 'life'
+        this.language = typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW';
         this.question = '';
         this.selectedRunes = [];
         this.maxRunes = this._getMaxRunes();
@@ -159,22 +160,30 @@ class DivinationSession {
      *   → 新增語言只需改 i18n.js，不用動 prompt
      */
     generatePrompt(lang) {
+        const selectedLanguage = lang || (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : this.language || 'zh-TW');
         const typeConfig = this.getTypeConfig();
         const posKeys    = typeConfig.positionKeys || ['guidance'];
         const outputLang = (typeof getOutputLanguageInstruction === 'function')
-            ? getOutputLanguageInstruction(lang)
+            ? getOutputLanguageInstruction(selectedLanguage)
             : 'Traditional Chinese (繁體中文)';
 
         // ── 系統角色（英文寫，格式指令更精確）────────────────────────
         let prompt = `You are a warm, insightful rune divination reader. The required output language is ${outputLang}. Write every part of your response in this language only; do not switch languages.\n\n`;
 
-        // ── 占卜資料（符石名稱與含義）────────────────────────────────
-        prompt += `Spread: ${typeConfig.name}  |  Category: ${this.getCategoryConfig().name}\n`;
+        // ── 占卜資料（依本次語系提供給 AI）────────────────────────────
+        const typeLabelKey = { 'three-runes': 'type.three', 'single-rune': 'type.single', 'four-runes': 'type.four' }[this.type];
+        const spreadLabel = typeof t === 'function' && typeLabelKey
+            ? t(typeLabelKey, {}, selectedLanguage)
+            : typeConfig.name;
+        const categoryLabel = typeof t === 'function'
+            ? t(`question.${this.category}`, {}, selectedLanguage)
+            : this.getCategoryConfig().name;
+        prompt += `Spread: ${spreadLabel}  |  Category: ${categoryLabel}\n`;
         if (this.question) prompt += `Question: ${this.question}\n`;
         prompt += '\nRunes drawn:\n';
         this.selectedRunes.forEach((rune, i) => {
-            prompt += `[${posKeys[i]}] ${rune.getFullDescription()}\n`;
-            prompt += `  meaning: ${rune.getShortInterpretation()}\n\n`;
+            prompt += `[${posKeys[i]}] ${rune.getFullDescription(selectedLanguage)}\n`;
+            prompt += `  meaning: ${rune.getShortInterpretation(selectedLanguage)}\n\n`;
         });
 
         // ── JSON schema（key 固定，text 語言由 outputLang 控制）──────
@@ -213,7 +222,7 @@ Rules:
             question: this.question,
             selectedRunes: this.selectedRunes.map(r => r.toJSON()),
             interpretation: this.interpretation,
-            language: typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW',
+            language: this.language || (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW'),
             timestamp: this.timestamp,
             status: this.status
         };
@@ -228,7 +237,9 @@ Rules:
         session.question = json.question;
         session.selectedRunes = json.selectedRunes.map(r => RuneCard.fromJSON(r));
         session.interpretation = json.interpretation;
-        session.language = json.language || 'zh-TW';
+        session.language = typeof normalizeSelectedLanguage === 'function'
+            ? normalizeSelectedLanguage(json.language || (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW'))
+            : (json.language || 'zh-TW');
         session.timestamp = json.timestamp;
         session.status = json.status;
         return session;

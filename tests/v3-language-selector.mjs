@@ -46,7 +46,7 @@ async (page) => {
     start: document.querySelector('#v3-start-btn .v3-breathing__text').textContent,
     hint: document.getElementById('v3-hint').textContent,
     past: document.querySelector('[data-slot="0"] .v3-picked__label').textContent,
-    selectLabel: document.getElementById('v3-language-select').getAttribute('aria-label'),
+    selectLabel: document.getElementById('v3-language-label').textContent.trim(),
   }));
   const englishAiLanguage = await captureAiLanguage();
 
@@ -97,7 +97,7 @@ async (page) => {
     && japanese.outputLanguage === 'Japanese (日本語)'
     && japaneseAiLanguage === 'ja'
     && japanese.start === '占いを始める'
-    && japanese.hint === '手を伸ばし、石を選んでください'
+    && japanese.hint === '手を伸ばし、あなたの石を選んでください'
     && japanese.overall === '総合'
     && japanese.starfield === '見上げれば、満天の星空'
     && persistsAfterReload
