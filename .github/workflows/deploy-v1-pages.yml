@@ -2,7 +2,8 @@ name: Deploy v1 → https://corewise.me/rune/ (GitHub Pages)
 
 # v1（傳統占卜頁）凍結線，只從 release/v1 分支部署。main 上的 v3 更動不會影響它。
 # 建置條件固定：base path = /rune/（子路徑），site origin = corewise.me。
-# build-pages.mjs 會把產物放進 dist/rune/，所以 Pages 網站根目錄直接吃整個 dist/ 即可。
+# corewisetw/rune 的 Pages 是 project site，網址前綴就是倉庫名 /rune/，
+# 所以 artifact 根目錄 = dist/rune（不是 dist，否則會上成 /rune/rune/）。
 on:
   push:
     branches: [release/v1]
@@ -59,7 +60,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: dist/rune
 
   deploy:
     needs: build
