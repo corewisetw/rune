@@ -1,12 +1,13 @@
 name: Deploy v1 → https://corewise.me/rune/ (GitHub Pages)
 
-# v1（傳統占卜頁）凍結線，只從 release/v1 分支部署。main 上的 v3 更動不會影響它。
+# v1（傳統占卜頁）凍結線：本倉庫（corewisetw/rune）的 main 就是 v1。
+# v3 在另一個倉庫 corewisetw/rune-ai，走 Cloudflare，不會動到這裡。
 # 建置條件固定：base path = /rune/（子路徑），site origin = corewise.me。
 # corewisetw/rune 的 Pages 是 project site，網址前綴就是倉庫名 /rune/，
 # 所以 artifact 根目錄 = dist/rune（不是 dist，否則會上成 /rune/rune/）。
 on:
   push:
-    branches: [release/v1]
+    branches: [main, release/v1]
   workflow_dispatch:
 
 permissions:
@@ -24,8 +25,6 @@ jobs:
     steps:
       - name: Checkout v1 branch
         uses: actions/checkout@v4
-        with:
-          ref: release/v1
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
