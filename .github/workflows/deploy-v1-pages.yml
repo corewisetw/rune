@@ -1,0 +1,73 @@
+name: Deploy v1 → https://corewise.me/rune/ (GitHub Pages)
+
+# v1（傳統占卜頁）凍結線，只從 release/v1 分支部署。main 上的 v3 更動不會影響它。
+# 建置條件固定：base path = /rune/（子路徑），site origin = corewise.me。
+# build-pages.mjs 會把產物放進 dist/rune/，所以 Pages 網站根目錄直接吃整個 dist/ 即可。
+on:
+  push:
+    branches: [release/v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy-v1-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v1 branch
+        uses: actions/checkout@v4
+        with:
+          ref: release/v1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build for the /rune/ subpath
+        # v1 不呼叫 Worker（AIInterpreter 沒接 Worker URL），build-pages.mjs 也不支援
+        # PUBLIC_LLM_WORKER_URL；在這裡塞這個變數會讓 v1 建置直接失敗。
+        run: npm run build:pages
+        env:
+          PUBLIC_BASE_PATH: /rune/
+          PUBLIC_SITE_ORIGIN: https://corewise.me
+
+      # 留一份可直接複製到 corewise.me 網站倉庫（corewisetw.github.io/rune/）的產物。
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rune-v1-dist
+          path: dist
+          retention-days: 14
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
