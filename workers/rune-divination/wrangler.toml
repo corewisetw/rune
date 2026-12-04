@@ -18,9 +18,9 @@ run_worker_first = ["/api/*", "/health", "/admin", "/admin/config"]
 # Create a KV namespace, then add its id here before deployment so the admin page
 # can save runtime settings without a new Worker deployment:
 #   npx wrangler kv namespace create RUNE_LLM_CONFIG
-# [[kv_namespaces]]
-# binding = "LLM_CONFIG"
-# id = "<YOUR_KV_NAMESPACE_ID>"
+[[kv_namespaces]]
+binding = "LLM_CONFIG"
+id = "9bcecfc349934081851545dc4117c8cc"
 
 # Optional but strongly recommended in production. Configure a Cloudflare Workers
 # Rate Limiting binding named API_RATE_LIMITER (e.g. 10 requests / IP / minute).
