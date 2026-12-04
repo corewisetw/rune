@@ -40,5 +40,7 @@ test('production Worker config fails closed without rate limiting; local example
     const wrangler = fs.readFileSync(path.join(root, 'workers/rune-divination/wrangler.toml'), 'utf8');
     const localVars = fs.readFileSync(path.join(root, 'workers/rune-divination/.dev.vars.example'), 'utf8');
     assert.match(wrangler, /^REQUIRE_RATE_LIMITER\s*=\s*"true"$/m);
+    assert.match(wrangler, /^ALLOWED_ORIGINS\s*=\s*"https:\/\/rune2\.corewise\.me"$/m);
     assert.match(localVars, /^REQUIRE_RATE_LIMITER=false$/m);
+    assert.match(localVars, /^ALLOWED_ORIGINS=http:\/\/localhost:8000,http:\/\/127\.0\.0\.1:8000$/m);
 });

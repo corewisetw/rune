@@ -15,7 +15,7 @@
    npx wrangler kv namespace create RUNE_LLM_CONFIG
    ```
    把輸出的 ID 加入 `wrangler.toml`，取消註解 `[[kv_namespaces]]` 區塊，binding 名稱必須是 `LLM_CONFIG`。這是管理頁即時存取設定的儲存空間。
-3. 在 `wrangler.toml` 的 `ALLOWED_ORIGINS` 填正式網站的**精確 origin**（例如 `https://corewise.me`），不要使用 `*`。
+3. `wrangler.toml` 預設只允許正式前端 origin `https://rune2.corewise.me`。若更換前端網域，部署前更新 `ALLOWED_ORIGINS`；本機開發則在被 gitignore 的 `.dev.vars` 覆寫為 localhost origins。不要使用 `*`。
 4. 設定密鑰（不要放在 JSON 或 git）：
    ```sh
    npx wrangler secret put NVIDIA_API_KEY
@@ -27,11 +27,7 @@
    ```sh
    npx wrangler deploy
    ```
-7. 複製 Worker URL 到網站的 `js/config/app-config.js`：
-   ```js
-   const llmWorkerUrl = 'https://<worker-name>.<account>.workers.dev';
-   ```
-   這個 URL 是公開 endpoint，不是 secret。前端會自動將它接到 `/api/interpret`；部署後以該設定更新網站。
+7. 將 Worker URL 設為 GitHub Actions repository variable `PUBLIC_LLM_WORKER_URL`（例如 `https://<worker-name>.<account>.workers.dev`）。Cloudflare Pages build 會把此公開 URL 注入產物的 `app-config.js`；它不是 secret，切勿填入 NVIDIA API key。若未設定，網站中的 AI 功能會保持停用。
 
 第一次部署的 `config/llm-config.json` 預設 `enabled: false`，所以還不會呼叫 NVIDIA。請到 `https://<worker-host>/admin` 開管理頁，貼上 `ADMIN_TOKEN`，按「讀取目前 JSON」，確認 `models` 裡的 ID 是你 NVIDIA NIM 帳號可用的模型，再設定 `activeModel` 並將 `enabled` 改為 `true`，最後儲存。管理 JSON 寫入 KV，不需因為換模型或開關 API 重新部署 Worker。
 

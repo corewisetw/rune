@@ -4,8 +4,8 @@ compatibility_date = "2025-03-01"
 workers_dev = true
 
 [vars]
-# Replace with the exact origin(s) hosting the web app before production deployment.
-ALLOWED_ORIGINS = "http://localhost:8000,http://127.0.0.1:8000"
+# Exact production frontend origin; local development overrides this in .dev.vars.
+ALLOWED_ORIGINS = "https://rune2.corewise.me"
 # Production fails closed unless API_RATE_LIMITER is configured. Local dev can opt out in .dev.vars.
 REQUIRE_RATE_LIMITER = "true"
 

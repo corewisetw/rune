@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Stage the static site for its public URL prefix without modifying source files.
- * Local source uses relative URLs; CI sets PUBLIC_BASE_PATH=/rune/ and deploys dist/.
+ * Local source uses relative URLs; CI selects its public path, origin and Worker URL via environment.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputDir = path.resolve(root, process.env.BUILD_OUTPUT_DIR || 'dist');
 const rawBasePath = (process.env.PUBLIC_BASE_PATH || '/rune/').trim();
+const publicSiteOrigin = normalizeHttpsOrigin(process.env.PUBLIC_SITE_ORIGIN, 'PUBLIC_SITE_ORIGIN');
+const publicLlmWorkerUrl = normalizeHttpsOrigin(process.env.PUBLIC_LLM_WORKER_URL, 'PUBLIC_LLM_WORKER_URL');
 
 function normalizeBasePath(value) {
   if (!value.startsWith('/')) throw new Error('PUBLIC_BASE_PATH must start with /.');
@@ -18,6 +20,20 @@ function normalizeBasePath(value) {
   }
   const segments = value.split('/').filter(Boolean);
   return segments.length ? `/${segments.join('/')}/` : '/';
+}
+
+function normalizeHttpsOrigin(value, name) {
+  if (!value?.trim()) return '';
+  let url;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw new Error(`${name} must be an absolute HTTPS origin.`);
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error(`${name} must be an HTTPS origin without a path, credentials, query or fragment.`);
+  }
+  return url.origin;
 }
 
 const basePath = normalizeBasePath(rawBasePath);
@@ -59,6 +75,12 @@ function rewriteTextFiles(directory) {
     let content = fs.readFileSync(file, 'utf8');
     content = content.replace(/<base\s+href=["'][^"']*["']\s*\/?\s*>/i, `<base href="${basePath}">`);
     content = content.replaceAll('/rune/', basePath);
+    if (publicSiteOrigin) content = content.replaceAll('https://corewise.me', publicSiteOrigin);
+    if (publicLlmWorkerUrl && file === path.join(siteOutputDir, 'js', 'config', 'app-config.js')) {
+      const configEntry = "const llmWorkerUrl = '';";
+      if (!content.includes(configEntry)) throw new Error('Unable to locate the public LLM Worker URL setting in app-config.js.');
+      content = content.replace(configEntry, `const llmWorkerUrl = ${JSON.stringify(publicLlmWorkerUrl)};`);
+    }
     fs.writeFileSync(file, content);
   }
 }
@@ -71,10 +93,13 @@ fs.writeFileSync(
   `${mountPath}/runes/:slug ${mountPath}/runes/:slug.html 200\n`,
 );
 
-// Make the Pages preview origin root useful while the app itself lives below /rune/.
-fs.writeFileSync(
-  path.join(outputDir, 'index.html'),
-  `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${basePath}"><title>Rune</title></head><body><a href="${basePath}">Open Rune Divination</a><script>location.replace(${JSON.stringify(basePath)});</script></body></html>\n`,
-);
+// For subpath deployments, make the Pages preview origin root link to the mounted app.
+// At '/', the staged homepage is already the app and must not be replaced by a redirect to itself.
+if (basePath !== '/') {
+  fs.writeFileSync(
+    path.join(outputDir, 'index.html'),
+    `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${basePath}"><title>Rune</title></head><body><a href="${basePath}">Open Rune Divination</a><script>location.replace(${JSON.stringify(basePath)});</script></body></html>\n`,
+  );
+}
 
 console.log(`Built static site at ${path.relative(root, outputDir)} for base path ${basePath}`);

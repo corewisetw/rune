@@ -1,6 +1,7 @@
 # 上架手冊 — 盧恩符石占卜網站
 
-> **接手人請先讀這份，再動任何東西。**
+> **新站 `https://rune2.corewise.me/` 請改看 [`CI_DEPLOY.md`](CI_DEPLOY.md)**：GitHub Actions 會用 `/` 根路徑和 Pages build variables 產生正確網域資料，不要照本手冊手動替換來源檔 URL。
+> 本手冊其餘步驟保留給既有 `https://corewise.me/rune/` 部署。
 > 預計完成時間：1–2 小時（不含等 DNS 生效）
 
 ---

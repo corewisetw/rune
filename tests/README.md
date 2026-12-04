@@ -87,7 +87,7 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | 腳本 | 在驗什麼 | 改什麼 |
 |---|---|---|
 | `verify-readings-table.mjs` | 25 顆符石靜態查表解讀完整性 | PORT + SHOT |
-| `deploy-path.test.cjs` | CI `/rune/` artifact 包含靜態解讀 JSON，且前端依 base path 相對載入 | `node --test tests/deploy-path.test.cjs` |
+| `deploy-path.test.cjs` | CI `/rune/` 舊路徑與 Cloudflare Pages 子網域 `/` artifact、SEO origin 和 Worker URL 注入 | `node --test tests/deploy-path.test.cjs` |
 | `verify-rune-fromjson.mjs` | RuneCard.fromJSON 序列化/反序列化正確 | PORT |
 | `verify-manifest-fetch.mjs` | site.webmanifest 本機路徑可正確 fetch（防 404） | PORT |
 | `verify-github-pages-subpath.mjs` | 模擬 GitHub Pages `/rune/` 子路徑，檢查 CSS、JS、符石圖片與手機版溢位 | PORT |
