@@ -20,10 +20,6 @@ function secureRandomBool() {
 }
 
 
-/** 四石陣位置中文對照（單一真相，三處共用） */
-const POSITION_MEANINGS = {
-    top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢'
-};
 /**
  * 應用主入口
  * 初始化所有管理器和服務
@@ -77,7 +73,7 @@ class RuneDivinationApp {
             listId: 'runeLibraryGrid',
             detailId: 'runeLibraryDetail',
             subtitleId: 'runeLibrarySubtitle',
-            listHint: '點擊任一符石，查看詳細介紹',
+            listHint: t('library.subtitle'),
             modal: this.modal,
             pager: { prevId: 'runePrev', nextId: 'runeNext', onNavigate: (d) => this.navigateRune(d) }
         });
@@ -87,7 +83,7 @@ class RuneDivinationApp {
             detailId: 'historyDetail',
             subtitleId: 'historySubtitle',
             pager: { prevId: 'historyPrev', nextId: 'historyNext', onNavigate: (d) => this.navigateHistory(d) },
-            listHint: `最多儲存最近 ${this.cache.MAX_CACHE_SIZE} 局`,
+            listHint: t('history.subtitle', { count: this.cache.MAX_CACHE_SIZE }),
             modal: this.modal
         });
 
@@ -150,8 +146,8 @@ class RuneDivinationApp {
             toggle.checked = this.aiInterpretationEnabled;
             toggle.disabled = !this.aiInterpretationAvailable;
         }
-        if (status) status.textContent = this.aiInterpretationEnabled ? '已開啟' : '已關閉';
-        if (title) title.textContent = this.aiInterpretationEnabled ? 'AI 智慧解讀' : '符石牌義';
+        if (status) status.textContent = t(this.aiInterpretationEnabled ? 'ai.enabled' : 'ai.disabled');
+        if (title) title.textContent = t(this.aiInterpretationEnabled ? 'ai.title' : 'ai.runeMeaning');
     }
 
     _showStaticRuneMeanings(session = this.currentSession) {
@@ -170,13 +166,16 @@ class RuneDivinationApp {
             runes.sort((a, b) => positionRank(a) - positionRank(b));
         }
 
+        const positionKeys = session?.type === 'four-runes'
+            ? ['past', 'present', 'future', 'overall']
+            : session?.type === 'three-runes' ? ['past', 'present', 'future'] : ['guidance'];
         runes.forEach((rune, index) => {
             const paragraph = document.createElement('p');
             const heading = document.createElement('strong');
-            const position = session?.type === 'four-runes'
-                ? POSITION_MEANINGS[rune.position] || rune.position || `符石 ${index + 1}`
-                : rune.position || `符石 ${index + 1}`;
-            const description = rune.getFullDescription?.() || rune.name || `符石 ${index + 1}`;
+            const position = getPositionLabel(rune.position)
+                || getLabels()[positionKeys[index]]
+                || `${t('rune.item')} ${index + 1}`;
+            const description = rune.getFullDescription?.() || getRuneDisplayName(rune) || `${t('rune.item')} ${index + 1}`;
             const meaning = rune.getDetailedInterpretation?.()
                 || rune.getShortInterpretation?.()
                 || '';
@@ -249,7 +248,7 @@ class RuneDivinationApp {
                             tom.setDate(tom.getDate() + 1);
                             tom.setHours(0, 0, 0, 0);
                             const s = Math.max(0, Math.ceil((tom - now) / 1000));
-                            return `${Math.floor(s / 3600)} 小時 ${Math.floor((s % 3600) / 60)} 分鐘 ${s % 60} 秒`;
+                            return formatCountdown(s);
                         };
                         this.ui.showInlineRateLimit(
                             this.currentSession.interpretation,
@@ -501,7 +500,7 @@ class RuneDivinationApp {
                 break;
 
             case 'about':
-                this.ui.showToast('盧恩符石占卜 · 結合北歐古老智慧與 AI 解讀');
+                this.ui.showToast(t('about.toast'));
                 break;
         }
     }
@@ -529,10 +528,10 @@ class RuneDivinationApp {
             item.innerHTML = `
                 <div class="rune-card-slot rune-card-slot--revealed">
                     <img src="${assets?.getCardBgUrl() || ''}" alt="" class="rune-card-bg">
-                    <img src="${assets?.getFrontLibraryUrl(runeId) || ''}" alt="${rune.name}" class="rune-card-stone">
+                    <img src="${assets?.getFrontLibraryUrl(runeId) || ''}" alt="${getRuneDisplayName(rune)}" class="rune-card-stone">
                 </div>
-                <span class="rune-library__name">${rune.name}</span>
-                <span class="rune-library__cname">${rune.chineseName}</span>
+                <span class="rune-library__name">${getRuneDisplayName(rune)}</span>
+                <span class="rune-library__cname">${rune.symbol || ''}</span>
             `;
             item.addEventListener('click', () => this.showRuneDetail(rune));
             grid.appendChild(item);
@@ -546,39 +545,40 @@ class RuneDivinationApp {
         this.currentRuneIndex = RUNES_DATA.findIndex(r => r.id === rune.id);
         const total = RUNES_DATA.length;
 
-        const keywords = (rune.keywords || [])
+        const localizedRune = getLocalizedRuneContent(rune);
+        const keywords = (localizedRune.keywords || [])
             .map(k => `<span class="rune-detail__tag">${k}</span>`).join('');
 
         const html = `
             <div class="rune-detail__hero">
                 <div class="rune-card-slot rune-card-slot--revealed" style="width:140px;">
                     <img src="${this.stoneAssets?.getCardBgUrl() || ''}" alt="" class="rune-card-bg">
-                    <img src="${this.stoneAssets?.getFrontLibraryUrl((rune.name||'').toLowerCase()) || ''}" alt="${rune.name}" class="rune-card-stone">
+                    <img src="${this.stoneAssets?.getFrontLibraryUrl((rune.name||'').toLowerCase()) || ''}" alt="${getRuneDisplayName(rune)}" class="rune-card-stone">
                 </div>
                 <div class="rune-detail__names">
-                    <span class="rune-detail__name">${rune.name}</span>
-                    <span class="rune-detail__cname">${rune.chineseName}</span>
-                    <span class="rune-detail__meaning">${rune.meaning || ''}</span>
+                    <span class="rune-detail__name">${getRuneDisplayName(rune)}</span>
+                    <span class="rune-detail__cname">${rune.symbol || ''}</span>
+                    <span class="rune-detail__meaning">${localizedRune.meaning || ''}</span>
                 </div>
             </div>
             <div class="rune-detail__keywords">${keywords}</div>
             <div class="rune-detail__orientations">
                 <div class="rune-detail__card rune-detail__card--upright">
-                    <div class="rune-detail__card-title">⬆️ 正位</div>
-                    <p class="rune-detail__card-short">${rune.upright?.short || ''}</p>
-                    <p class="rune-detail__card-detail">${rune.upright?.detailed || ''}</p>
+                    <div class="rune-detail__card-title">${t('rune.uprightTitle')}</div>
+                    <p class="rune-detail__card-short">${localizedRune.upright?.short || ''}</p>
+                    <p class="rune-detail__card-detail">${localizedRune.upright?.detailed || ''}</p>
                 </div>
                 <div class="rune-detail__card rune-detail__card--reversed">
-                    <div class="rune-detail__card-title">⬇️ 逆位</div>
-                    <p class="rune-detail__card-short">${rune.reversed?.short || ''}</p>
-                    <p class="rune-detail__card-detail">${rune.reversed?.detailed || ''}</p>
+                    <div class="rune-detail__card-title">${t('rune.reversedTitle')}</div>
+                    <p class="rune-detail__card-short">${localizedRune.reversed?.short || ''}</p>
+                    <p class="rune-detail__card-detail">${localizedRune.reversed?.detailed || ''}</p>
                 </div>
             </div>
         `;
 
         this.libraryDrawer.showDetail(html, {
-            backLabel: '← 返回',
-            subtitle: `${rune.name}（${rune.chineseName}） · ${this.currentRuneIndex + 1}/${total}`,
+            backLabel: t('drawer.back'),
+            subtitle: `${getRuneDisplayName(rune)} · ${this.currentRuneIndex + 1}/${total}`,
             // counter 移除：subtitle 已顯示名稱+順序，不需重複
         });
         this._paintRuneCanvases(document.getElementById('runeLibraryDetail'));
@@ -625,8 +625,8 @@ class RuneDivinationApp {
             list.innerHTML = `
                 <div class="history__empty">
                     <div class="history__empty-icon">📜</div>
-                    <p>尚無占卜紀錄</p>
-                    <p class="history__empty-hint">完成一次占卜後，紀錄會自動儲存在這裡</p>
+                    <p>${t('history.empty')}</p>
+                    <p class="history__empty-hint">${t('history.emptyHint')}</p>
                 </div>`;
             return;
         }
@@ -636,17 +636,17 @@ class RuneDivinationApp {
         // 清除按鈕
         const actions = document.createElement('div');
         actions.className = 'history__actions';
-        actions.innerHTML = `<button class="history__clear" id="historyClear">清除紀錄</button>`;
+        actions.innerHTML = `<button class="history__clear" id="historyClear">${t('history.clear')}</button>`;
         list.appendChild(actions);
 
         records.forEach(record => {
             const runesHtml = (record.selectedRunes || [])
-                .map(r => `<span class="history-rune${r.isReversed ? ' history-rune--rev' : ''}" title="${r.name} · ${r.isReversed ? '逆位' : '正位'}">${r.symbol}</span>`)
+                .map(r => `<span class="history-rune${r.isReversed ? ' history-rune--rev' : ''}" title="${getRuneDisplayName(r)} · ${t(r.isReversed ? 'rune.reversed' : 'rune.upright')}">${r.symbol}</span>`)
                 .join('');
             const item = document.createElement('div');
             item.className = 'history__item';
             const badge = (record.isStaticInterp || !record.interpretation)
-                ? `<span class="history__no-ai"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> AI 未解讀</span>`
+                ? `<span class="history__no-ai"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> ${t('history.noAI')}</span>`
                 : '';
             item.innerHTML = `
                 <div class="history__runes">${runesHtml}</div>
@@ -665,11 +665,11 @@ class RuneDivinationApp {
             clearBtn.addEventListener('click', () => {
                 if (!pending) {
                     pending = true;
-                    clearBtn.textContent = '確定清除？';
+                    clearBtn.textContent = t('history.confirmClear');
                     clearBtn.classList.add('history__clear--pending');
                     timer = setTimeout(() => {
                         pending = false;
-                        clearBtn.textContent = '清除紀錄';
+                        clearBtn.textContent = t('history.clear');
                         clearBtn.classList.remove('history__clear--pending');
                     }, 3000);
                 } else {
@@ -699,14 +699,14 @@ class RuneDivinationApp {
     async _unlockHistoryRecord(record) {
         if (!this.aiInterpretationAvailable || !this.aiInterpretationEnabled) return;
         const btn = document.getElementById('hdAiUnlockBtn');
-        if (btn) { btn.disabled = true; btn.textContent = 'AI 解讀中…'; }
+        if (btn) { btn.disabled = true; btn.textContent = t('ai.inProgress'); }
 
         try {
             await this._ensureAIServices();
 
             if (this.rateLimiter.isExceeded()) {
-                this.ui.showToast('AI 解讀額度已用完，請明日再試');
-                if (btn) { btn.disabled = false; btn.textContent = '🤖 啟用 AI 解讀'; }
+                this.ui.showToast(t('ai.quotaToast'));
+                if (btn) { btn.disabled = false; btn.textContent = t('ai.unlock'); }
                 return;
             }
 
@@ -725,12 +725,12 @@ class RuneDivinationApp {
             // 重新顯示詳情（用更新後的記錄）
             const freshRecord = { ...record, ...updated };
             this.showHistoryDetail(freshRecord);
-            this.ui.showToast('AI 解讀完成！');
+            this.ui.showToast(t('ai.completed'));
 
         } catch (e) {
             console.error('AI 解讀失敗:', e);
-            this.ui.showToast('AI 解讀失敗，請稍後再試');
-            if (btn) { btn.disabled = false; btn.textContent = '🤖 啟用 AI 解讀'; }
+            this.ui.showToast(t('ai.failed'));
+            if (btn) { btn.disabled = false; btn.textContent = t('ai.unlock'); }
         }
     }
 
@@ -749,7 +749,6 @@ class RuneDivinationApp {
     }
 
     showHistoryDetail(record) {
-        const posMeanings = POSITION_MEANINGS;
         // 追蹤目前在第幾筆（供 navigateHistory 使用）
         const records = this.cache.load();
         const idx = records.findIndex(r => r.id === record.id);
@@ -759,10 +758,10 @@ class RuneDivinationApp {
         const canUseAI = this.aiInterpretationAvailable && this.aiInterpretationEnabled;
 
         const runesHtml = (record.selectedRunes || []).map(r => {
-            const posLabel = posMeanings[r.position] || r.position || '';
+            const posLabel = getPositionLabel(r.position) || r.position || '';
             const posClass = isFour && r.position ? ` hd-rune--${r.position}` : '';
             // Wyrd 空白符石只顯示「空白」
-            const displayName = r.name === 'Wyrd' ? '空白' : r.chineseName;
+            const displayName = r.name === 'Wyrd' ? t('rune.blank') : getRuneDisplayName(r);
             return `
                 <div class="hd-rune${posClass}">
                     <div class="hd-rune__card">
@@ -775,12 +774,23 @@ class RuneDivinationApp {
 
         const hasRunes = (record.selectedRunes || []).length > 0;
         const runesClass = isFour ? 'hd-runes hd-runes--four' : 'hd-runes';
+        const historyInterpretation = getSelectedLanguage() === 'ja' && record.language !== 'ja' && hasRunes
+            ? record.selectedRunes.map((rune, index) => {
+                const localized = getLocalizedRuneContent(rune);
+                const orientKey = rune.isReversed ? 'reversed' : 'upright';
+                const order = record.selectedRunes.length === 4
+                    ? ['overall', 'past', 'present', 'future']
+                    : record.selectedRunes.length === 3 ? ['past', 'present', 'future'] : ['guidance'];
+                const position = getPositionLabel(rune.position) || getLabels()[order[index]] || getLabels().guidance;
+                return `<p><strong>${position}</strong>——${getRuneDisplayName(rune)}・${t(`rune.${orientKey}`)}：${localized[orientKey].detailed}</p>`;
+            }).join('')
+            : record.interpretation;
 
         const html = `
             ${record.question ? `<div class="hd-question">${record.question}</div>` : ''}
             ${hasRunes
                 ? `<div class="${runesClass}">${runesHtml}</div>`
-                : `<div class="hd-empty">（此筆為舊紀錄，無牌陣資料）</div>`
+                : `<div class="hd-empty">${t('history.legacy')}</div>`
             }
             ${(() => {
                 // 倒數計算（與結果頁 / _restoreLastResult 相同公式）
@@ -788,7 +798,7 @@ class RuneDivinationApp {
                     const now = new Date(), tom = new Date(now);
                     tom.setDate(tom.getDate() + 1); tom.setHours(0, 0, 0, 0);
                     const s = Math.max(0, Math.ceil((tom - now) / 1000));
-                    return `${Math.floor(s / 3600)} 小時 ${Math.floor((s % 3600) / 60)} 分鐘 ${s % 60} 秒`;
+                    return formatCountdown(s);
                 };
                 const SVG_LOCK    = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
                 const SVG_SPARKLE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`;
@@ -796,7 +806,7 @@ class RuneDivinationApp {
                 const SVG_CLOCK   = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
 
                 const kofiBtn = this.kofiUrl
-                    ? `<a class="interp-ai-gate__kofi" href="${this.kofiUrl}" target="_blank" rel="noopener noreferrer">${SVG_COFFEE}\u00a0支持免費服務</a>`
+                    ? `<a class="interp-ai-gate__kofi" href="${this.kofiUrl}" target="_blank" rel="noopener noreferrer">${SVG_COFFEE}\u00a0${t('ai.support')}</a>`
                     : '';
                 const remaining = this._getQuotaRemaining();
 
@@ -805,28 +815,28 @@ class RuneDivinationApp {
                     <div class="interp-ai-gate">
                         <div class="interp-ai-gate__header">
                             ${SVG_LOCK}
-                            <span>AI 智慧解讀（含總體建議、建議與行動）</span>
+                            <span>${t('ai.inlineHeader')}</span>
                         </div>
                         <div class="interp-ai-gate__meta">
                             ${SVG_CLOCK}
-                            今日已達上限，將於\u00a0<time class="interp-ai-gate__countdown" data-hd-countdown>${getCountdown()}</time>\u00a0後重置
+                            ${t('ai.inlineReset', { countdown: `<time class="interp-ai-gate__countdown" data-hd-countdown>${getCountdown()}</time>` })}
                             ${kofiBtn}
                         </div>
                         ${withUnlock && remaining > 0
-                            ? `<button class="interp-ai-gate__unlock" id="hdAiUnlockBtn">${SVG_SPARKLE}\u00a0啟用 AI 解讀·今日剩 ${remaining} 次</button>`
+                            ? `<button class="interp-ai-gate__unlock" id="hdAiUnlockBtn">${SVG_SPARKLE}\u00a0${t('ai.unlockRemaining', { count: remaining })}</button>`
                             : ''}
                     </div>`;
 
                 let content = '';
                 if (record.interpretation) {
                     const gate = canUseAI && record.isStaticInterp ? aiGate(true) : '';
-                    content = `<div class="interpretation__content">${record.interpretation}</div>${gate}`;
+                    content = `<div class="interpretation__content">${historyInterpretation}</div>${gate}`;
                 } else if (canUseAI) {
                     // 舊版空白紀錄：僅在 AI 可用時顯示解鎖入口
                     content = `<div class="interp-ai-gate">
-                        <div class="interp-ai-gate__header">${SVG_LOCK}<span>AI 智慧解讀未提供</span></div>
-                        <div class="interp-ai-gate__meta">${SVG_CLOCK}\u00a0當日額度已達上限</div>
-                        ${remaining > 0 ? `<button class="interp-ai-gate__unlock" id="hdAiUnlockBtn">${SVG_SPARKLE}\u00a0啟用 AI 解讀·今日剩 ${remaining} 次</button>` : ''}
+                        <div class="interp-ai-gate__header">${SVG_LOCK}<span>${t('ai.unavailable')}</span></div>
+                        <div class="interp-ai-gate__meta">${SVG_CLOCK}\u00a0${t('ai.quotaReached')}</div>
+                        ${remaining > 0 ? `<button class="interp-ai-gate__unlock" id="hdAiUnlockBtn">${SVG_SPARKLE}\u00a0${t('ai.unlockRemaining', { count: remaining })}</button>` : ''}
                     </div>`;
                 }
                 return content ? `<div class="hd-interp">${content}</div>` : '';
@@ -836,8 +846,8 @@ class RuneDivinationApp {
         const total = this.cache.load().length;
         const idxNow = this.currentHistoryIndex ?? 0;
         this.historyDrawer.showDetail(html, {
-            backLabel: '← 返回',
-            subtitle: '單筆紀錄詳情',
+            backLabel: t('drawer.back'),
+            subtitle: t('history.detail'),
             counter: `${idxNow + 1} / ${total}`
         });
 
@@ -859,7 +869,7 @@ class RuneDivinationApp {
                 const now = new Date(), tom = new Date(now);
                 tom.setDate(tom.getDate() + 1); tom.setHours(0, 0, 0, 0);
                 const s = Math.max(0, Math.ceil((tom - now) / 1000));
-                const txt = `${Math.floor(s / 3600)} 小時 ${Math.floor((s % 3600) / 60)} 分鐘 ${s % 60} 秒`;
+                const txt = formatCountdown(s);
                 els.forEach(el => { if (el.isConnected) el.textContent = txt; });
             }, 1000);
         }
@@ -872,7 +882,7 @@ class RuneDivinationApp {
         this.cache.clear();
         this.renderHistoryList();
         this.historyDrawer.showList();
-        this.ui.showToast('已清除所有占卜紀錄');
+        this.ui.showToast(t('history.cleared'));
     }
 
     /**
@@ -881,7 +891,7 @@ class RuneDivinationApp {
     startDivination() {
         if (this._isShuffling) return; // 防重入：洗牌中不重複觸發
         if (!this.runesLibrary || this.runesLibrary.length < 4) {
-            this.ui.showToast('載入失敗，請重新整理頁面');
+            this.ui.showToast(t('common.loadFailed'));
             return;
         }
         this._isShuffling = true;
@@ -992,7 +1002,7 @@ class RuneDivinationApp {
         // 檢查符石庫
         if (!this.runesLibrary || this.runesLibrary.length < 4) {
             console.error('符石庫數據不足，無法抽取 4 張卡片');
-            this.ui.showToast('載入失敗，請重新整理頁面');
+            this.ui.showToast(t('common.loadFailed'));
             this.reset();
             return;
         }
@@ -1006,7 +1016,7 @@ class RuneDivinationApp {
         });
         
         // 重設為版面方位（供 result-rune--position-* 佈局 class 使用；
-        // 中文位置標籤由 UIManager 的 positionMeanings 對照顯示）
+        // 顯示標籤由 i18n position resources 轉譯）
         ['top', 'left', 'center', 'right'].forEach((pos, i) => {
             if (this.currentSession.selectedRunes[i]) {
                 this.currentSession.selectedRunes[i].position = pos;
@@ -1216,7 +1226,7 @@ class RuneDivinationApp {
         } catch (error) {
             if (isCurrentRun()) {
                 console.error('解讀失敗:', error);
-                this.ui.showError('解讀失敗，請稍後再試');
+                this.ui.showError(t('common.interpretationFailed'));
             }
         } finally {
             if (this._aiInterpretationRunId === runId) {
@@ -1317,16 +1327,16 @@ class RuneDivinationApp {
         const body = document.getElementById('runeMeaningBody');
         if (!rune || !body) return;
         const total = runes.length;
-        const posMeanings = POSITION_MEANINGS;
-        const posLabel = posMeanings[rune.position] || rune.position || '';
-        const kw = (rune.keywords || []).map(k => `<span class="rune-meaning__tag">${k}</span>`).join('');
+        const posLabel = getPositionLabel(rune.position);
+        const localizedRune = getLocalizedRuneContent(rune);
+        const kw = (localizedRune.keywords || []).map(k => `<span class="rune-meaning__tag">${k}</span>`).join('');
         body.innerHTML = `
             <div class="rune-meaning__pos">${posLabel ? posLabel + ' · ' : ''}${this.meaningIndex + 1} / ${total}</div>
             <div class="rune-card-slot rune-card-slot--revealed" style="width:140px;">
                 <img src="${this.stoneAssets?.getCardBgUrl() || ''}" alt="" class="rune-card-bg">
-                <img src="${this.stoneAssets?.getFrontLibraryUrl((rune.name||'').toLowerCase()) || ''}" alt="${rune.name}" class="rune-card-stone${rune.isReversed ? ' is-reversed' : ''}">
+                <img src="${this.stoneAssets?.getFrontLibraryUrl((rune.name||'').toLowerCase()) || ''}" alt="${getRuneDisplayName(rune)}" class="rune-card-stone${rune.isReversed ? ' is-reversed' : ''}">
             </div>
-            <div class="rune-meaning__name">${rune.name}（${rune.chineseName}）</div>
+            <div class="rune-meaning__name">${getRuneDisplayName(rune)} · ${rune.symbol || ''}</div>
             <div class="rune-meaning__orient rune-meaning__orient--${rune.isReversed ? 'reversed' : 'upright'}">${rune.getOrientationText()}</div>
             <div class="rune-meaning__keywords">${kw}</div>
             <div class="rune-meaning__detail">${rune.getDetailedInterpretation()}</div>
@@ -1385,7 +1395,7 @@ class RuneDivinationApp {
 
         const shareBtn = document.getElementById('shareBtn');
         const orig = shareBtn?.textContent;
-        if (shareBtn) { shareBtn.textContent = '截圖中...'; shareBtn.disabled = true; }
+        if (shareBtn) { shareBtn.textContent = t('share.loading'); shareBtn.disabled = true; }
 
         try {
             // [perf] 惰載入 html2canvas：首次點分享時才發起請求，不阻塞首屏
@@ -1409,18 +1419,18 @@ class RuneDivinationApp {
             canvas.toBlob(async (blob) => {
                 const file = new File([blob], 'rune-divination.png', { type: 'image/png' });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({ files: [file], title: '盧恩符石占卜結果' });
+                    await navigator.share({ files: [file], title: t('share.title') });
                 } else {
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url; a.download = 'rune-divination.png'; a.click();
                     URL.revokeObjectURL(url);
-                    this.ui.showToast('占卜結果圖片已下載！');
+                    this.ui.showToast(t('share.downloaded'));
                 }
             }, 'image/png');
         } catch (err) {
             console.error('截圖失敗', err);
-            this.ui.showToast('截圖失敗，請手動截圖');
+            this.ui.showToast(t('share.failed'));
         } finally {
             if (shareBtn) { shareBtn.textContent = orig; shareBtn.disabled = false; }
         }

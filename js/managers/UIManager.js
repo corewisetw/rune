@@ -113,8 +113,8 @@ class UIManager {
         this.showPage('drawPage');
 
         const typeConfig = session.getTypeConfig();
-        this.elements.drawTitle.textContent = `請選擇 ${typeConfig.runeCount} 個符石`;
-        this.elements.drawSubtitle.textContent = '靜心，讓直覺引導你的選擇';
+        this.elements.drawTitle.textContent = t('draw.title', { count: typeConfig.runeCount });
+        this.elements.drawSubtitle.textContent = t('draw.subtitle');
         this.elements.totalCount.textContent = typeConfig.runeCount;
         this.updateSelectedCount(0);
     }
@@ -127,7 +127,7 @@ class UIManager {
 
         // 顯示問題（空白則隱藏）
         if (session.question && session.question.trim()) {
-            this.elements.resultQuestion.textContent = `問題：${session.question}`;
+            this.elements.resultQuestion.textContent = t('result.question', { question: session.question });
             this.elements.resultQuestion.style.display = '';
         } else {
             this.elements.resultQuestion.style.display = 'none';
@@ -142,7 +142,7 @@ class UIManager {
         // 新展開時清空解讀區並補佔位，避免使用者以為區塊是空的
         if (this.elements.interpretationContent) {
             this.elements.interpretationContent.innerHTML =
-                '<p class="interpretation__placeholder">符文解讀中，請稍候片刻…</p>';
+                `<p class="interpretation__placeholder">${t('ai.loadingPlaceholder')}</p>`;
         }
     }
 
@@ -247,11 +247,14 @@ class UIManager {
         }
 
         // 位置意義對照
-        const positionMeanings = window.POSITION_MEANINGS || { top: '總體建議', left: '過去影響', center: '當下狀況', right: '未來趨勢' };
+        const positionMeanings = {
+            top: t('position.overall'), left: t('position.past'),
+            center: t('position.present'), right: t('position.future'),
+        };
 
         const positionLabel = isFourSpread && rune.position
-            ? positionMeanings[rune.position] || rune.position
-            : rune.position || '';
+            ? positionMeanings[rune.position] || getPositionLabel(rune.position) || rune.position
+            : getPositionLabel(rune.position) || rune.position || '';
 
         // ── 分層疊圖卡片結構 ──
         const assets = window.runeStoneAssets;
@@ -308,7 +311,7 @@ class UIManager {
 
         const stoneImg = new Image();
         stoneImg.src = assets?.getFrontUrl(runeId) || '';
-        stoneImg.alt = rune.name || '';
+        stoneImg.alt = getRuneDisplayName(rune);
         stoneImg.className = 'rune-card-stone' + (rune.isReversed ? ' is-reversed' : '');
 
         frontFace.appendChild(bgImg);
@@ -320,7 +323,7 @@ class UIManager {
         const info = document.createElement('div');
         info.innerHTML = `
             ${positionLabel ? `<div class="result-rune__position">${positionLabel}</div>` : ''}
-            <div class="result-rune__meaning">${rune.chineseName} - ${rune.getOrientationText()}</div>
+            <div class="result-rune__meaning">${getRuneDisplayName(rune)} - ${rune.getOrientationText()}</div>
         `;
         while (info.firstChild) runeDiv.appendChild(info.firstChild);
 
@@ -385,25 +388,25 @@ class UIManager {
         this._clearRateLimitCountdown();
         this.hideLoading();
         const kofiBtn = kofiUrl
-            ? `<a class="rate-limit__kofi" href="${kofiUrl}" target="_blank" rel="noopener noreferrer">支持免費服務</a>`
+            ? `<a class="rate-limit__kofi" href="${kofiUrl}" target="_blank" rel="noopener noreferrer">${t('ai.support')}</a>`
             : '';
         this.elements.interpretationContent.innerHTML = `
             <section class="rate-limit" aria-labelledby="rateLimitTitle">
                 <div class="rate-limit__heading">
-                    <h3 class="rate-limit__title" id="rateLimitTitle">今日 AI 解讀額度已用完</h3>
+                    <h3 class="rate-limit__title" id="rateLimitTitle">${t('ai.quotaTitle')}</h3>
                 </div>
                 <p class="rate-limit__usage">
-                    今日AI解讀已免費使用 <strong>${used}</strong> 次，還可免費使用 <strong>${remaining}</strong> 次。
+                    ${t('ai.quotaUsage', { used: `<strong>${used}</strong>`, remaining: `<strong>${remaining}</strong>` })}
                 </p>
                 <p class="rate-limit__reset">
                     <span class="rate-limit__reset-icon" aria-hidden="true">◷</span>
-                    將於 <time class="rate-limit__countdown" data-rate-limit-countdown>${resetsIn}</time> 後重置
+                    ${t('ai.quotaReset', { countdown: `<time class="rate-limit__countdown" data-rate-limit-countdown>${resetsIn}</time>` })}
                 </p>
                 <div class="rate-limit__actions">
                     ${kofiBtn}
-                    <button class="rate-limit__tomorrow" type="button" onclick="location.reload()">明天再來</button>
+                    <button class="rate-limit__tomorrow" type="button" onclick="location.reload()">${t('ai.tomorrow')}</button>
                 </div>
-                <p class="rate-limit__note">感謝支持，明日額度重置後即可再次免費使用。</p>
+                <p class="rate-limit__note">${t('ai.quotaNote')}</p>
             </section>
         `;
 
@@ -437,10 +440,10 @@ class UIManager {
             coffee: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>',
         };
         const kofiBtn = kofiUrl
-            ? '<a class="interp-ai-gate__kofi" href="' + kofiUrl + '" target="_blank" rel="noopener noreferrer">' + IC.coffee + ' 支持免費服務</a>'
+            ? '<a class="interp-ai-gate__kofi" href="' + kofiUrl + '" target="_blank" rel="noopener noreferrer">' + IC.coffee + ' ' + t('ai.support') + '</a>'
             : '';
 
-        this.elements.interpretationContent.innerHTML = staticHtml + '<div class="interp-ai-gate"><div class="interp-ai-gate__header">' + IC.lock + '<span>AI 智慧解讀（含總體建議、建議與行動）</span></div><div class="interp-ai-gate__meta">' + IC.clock + '今日已達上限，將於 <time class="interp-ai-gate__countdown" data-rate-limit-countdown></time> 後重置' + kofiBtn + '</div></div>';
+        this.elements.interpretationContent.innerHTML = staticHtml + '<div class="interp-ai-gate"><div class="interp-ai-gate__header">' + IC.lock + '<span>' + t('ai.inlineHeader') + '</span></div><div class="interp-ai-gate__meta">' + IC.clock + t('ai.inlineReset', { countdown: '<time class="interp-ai-gate__countdown" data-rate-limit-countdown></time>' }) + kofiBtn + '</div></div>';
 
         const countdown = this.elements.interpretationContent.querySelector('[data-rate-limit-countdown]');
         if (!countdown || typeof getResetCountdown !== 'function') return;

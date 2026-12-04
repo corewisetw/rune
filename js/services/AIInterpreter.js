@@ -44,13 +44,13 @@ class AIInterpreter {
      * 從 rune-readings.json 取出每顆符石在對應位置的解讀
      */
     async getTableInterpretation(session) {
+        if (typeof getSelectedLanguage === 'function' && getSelectedLanguage() === 'ja') return this.getStaticInterpretation(session);
         const readings = await this._loadReadings();
         if (!readings) return null;
 
         const typeConfig = session.getTypeConfig();
         const posKeys    = typeConfig?.positionKeys || ['guidance'];
-        const labels     = { past:'過去影響', present:'當下狀況', future:'未來趨勢',
-                             overall:'總體建議', guidance:'符文指引' };
+        const labels = getLabels();
 
         // 建立 posKey 對应表（rune index → posKey）
         const runePartsMap = {};
@@ -64,9 +64,9 @@ class AIInterpreter {
             const text        = runeData[orient]?.[posKey];
             if (!text) return;
 
-            const posLabel    = labels[posKey] || posKey;
-            const orientLabel = orient === 'reversed' ? '逆位' : '正位';
-            runePartsMap[posKey] = `<p><strong>${posLabel}</strong>——${rune.name}（${rune.chineseName}）· ${orientLabel}：${text}</p>`;
+            const posLabel = labels[posKey] || posKey;
+            const orientLabel = labels[orient];
+            runePartsMap[posKey] = `<p><strong>${posLabel}</strong>——${getRuneDisplayName(rune)} · ${orientLabel}：${text}</p>`;
         });
 
         // 顯示順序：過去 → 當下 → 未來 → 總體建議 → 符文指引
@@ -84,7 +84,7 @@ class AIInterpreter {
         const firstOrient  = (firstRune?.isReversed && firstData?.reversed) ? 'reversed' : 'upright';
         const adviceText   = firstData?.[firstOrient]?.overall || firstData?.[firstOrient]?.guidance;
         if (adviceText) {
-            parts.push(`<p><strong>建議與行動</strong><br>${adviceText}</p>`);
+            parts.push(`<p><strong>${labels.advice}</strong><br>${adviceText}</p>`);
         }
 
         return parts.join('\n');
@@ -194,6 +194,7 @@ class AIInterpreter {
 
     /** 純 client-side fallback：不呼叫 AI，僅由抽到的符石與其關鍵詞組合成三段散文。 */
     _algorithmicFallback(session) {
+        if (typeof getSelectedLanguage === 'function' && getSelectedLanguage() === 'ja') return this.getStaticInterpretation(session);
         return this.outputGuard
             ? this.outputGuard.fallback(session)
             : this.getStaticInterpretation(session);
@@ -246,7 +247,8 @@ class AIInterpreter {
 
         // 有後端：1.數學引擎+AI  2.一般 AI  3.失敗則走查表
         try {
-            if (session.type === 'four-runes' && typeof RuneMathEngine !== 'undefined') {
+            // The math-polish endpoint is currently Traditional-Chinese-only; use the language-aware AI path for Japanese.
+            if (session.type === 'four-runes' && lang !== 'ja' && typeof RuneMathEngine !== 'undefined') {
                 const mathResult = await this.getMathInterpretation(session, signal);
                 if (mathResult) return mathResult;
             }
@@ -370,10 +372,11 @@ class AIInterpreter {
         if (typeConfig.runeCount === 4) {
             // 只取 past/present/future，跳過 overall（總體建議需 AI 綜合）
             const [, past, present, future] = session.selectedRunes;
+            const labels = getLabels();
             parts = [
-                `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-                `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-                `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+                `<strong>${labels.past}</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
+                `<strong>${labels.present}</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
+                `<strong>${labels.future}</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
             ];
         } else if (typeConfig.runeCount === 3) {
             parts = this._generateThreeRunesInterpretation(session);
@@ -388,10 +391,11 @@ class AIInterpreter {
      */
     _generateThreeRunesInterpretation(session) {
         const [past, present, future] = session.selectedRunes;
+        const labels = getLabels();
         return [
-            `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-            `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-            `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+            `<strong>${labels.past}</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
+            `<strong>${labels.present}</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
+            `<strong>${labels.future}</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
         ];
     }
 
@@ -400,11 +404,12 @@ class AIInterpreter {
      */
     _generateFourRunesInterpretation(session) {
         const [overall, past, present, future] = session.selectedRunes;
+        const labels = getLabels();
         return [
-            `<strong>總體建議</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`,
-            `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-            `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-            `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+            `<strong>${labels.overall}</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`,
+            `<strong>${labels.past}</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
+            `<strong>${labels.present}</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
+            `<strong>${labels.future}</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
         ];
     }
 
@@ -413,9 +418,11 @@ class AIInterpreter {
      */
     _generateSingleRuneInterpretation(session, categoryInfo) {
         const rune = session.selectedRunes[0];
-        const context = categoryInfo?.name ? `針對${categoryInfo.name}方面，` : '';
+        const categoryLabel = typeof t === 'function' ? t(`question.${session.category}`) : categoryInfo?.name;
+        const context = categoryLabel ? `${categoryLabel}：` : '';
+        const guidance = getLabels().guidance;
         return [
-            `${context}${rune.getFullDescription()} 給予的指引：${rune.getDetailedInterpretation()}`
+            `${context}${rune.getFullDescription()}・${guidance}：${rune.getDetailedInterpretation()}`
         ];
     }
 

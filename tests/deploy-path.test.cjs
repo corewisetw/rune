@@ -26,6 +26,8 @@ test('production build stages the app and rewrites paths to /rune/', () => {
     const interpreter = fs.readFileSync(path.join(outputDir, 'rune', 'js', 'services', 'AIInterpreter.js'), 'utf8');
 
     assert.match(index, /<base href="\/rune\/">/);
+    assert.match(index, /<title data-i18n="meta\.title">/);
+    assert.match(index, /<meta name="description"[^>]*data-i18n-content="meta\.description">/);
     assert.match(index, /href="css\/main\.css"/);
     assert.match(runePage, /href="\/rune\/"/);
     assert.match(redirects, /^\/rune\/runes\/:slug \/rune\/runes\/:slug\.html 200/m);

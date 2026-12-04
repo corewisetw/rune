@@ -28,8 +28,8 @@ function buildMetaHtml(m) {
     <!-- @@META-START@@ — 由 scripts/inject-meta.mjs 自動生成，請勿手動修改；改 js/config/site-meta.js 後重跑腳本 — -->
 
     <!-- ── 主要 SEO ── -->
-    <title>${m.title}</title>
-    <meta name="description" content="${m.description}">
+    <title data-i18n="meta.title">${m.title}</title>
+    <meta name="description" content="${m.description}" data-i18n-content="meta.description">
     <meta name="keywords"    content="${m.keywords}">
     <meta name="author"      content="${m.author}">
     <link rel="canonical"    href="${m.canonical}">

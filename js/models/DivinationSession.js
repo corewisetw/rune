@@ -213,6 +213,7 @@ Rules:
             question: this.question,
             selectedRunes: this.selectedRunes.map(r => r.toJSON()),
             interpretation: this.interpretation,
+            language: typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW',
             timestamp: this.timestamp,
             status: this.status
         };
@@ -227,6 +228,7 @@ Rules:
         session.question = json.question;
         session.selectedRunes = json.selectedRunes.map(r => RuneCard.fromJSON(r));
         session.interpretation = json.interpretation;
+        session.language = json.language || 'zh-TW';
         session.timestamp = json.timestamp;
         session.status = json.status;
         return session;

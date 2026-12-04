@@ -52,7 +52,10 @@ class RuneCard {
      * 獲取當前方向的解釋
      */
     getInterpretation() {
-        return this.isReversed ? this.reversed : this.upright;
+        const data = typeof getLocalizedRuneContent === 'function'
+            ? getLocalizedRuneContent(this)
+            : this;
+        return this.isReversed ? data.reversed : data.upright;
     }
 
     /**
@@ -73,14 +76,17 @@ class RuneCard {
      * 獲取方向文字
      */
     getOrientationText() {
-        return this.isReversed ? '逆位' : '正位';
+        return typeof t === 'function'
+            ? t(this.isReversed ? 'rune.reversed' : 'rune.upright')
+            : (this.isReversed ? '逆位' : '正位');
     }
 
     /**
      * 獲取完整描述
      */
     getFullDescription() {
-        return `${this.name}（${this.chineseName}）- ${this.getOrientationText()}`;
+        const displayName = typeof getRuneDisplayName === 'function' ? getRuneDisplayName(this) : this.chineseName;
+        return `${displayName} - ${this.getOrientationText()}`;
     }
 
     /**
