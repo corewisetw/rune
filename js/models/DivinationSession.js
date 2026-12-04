@@ -166,7 +166,7 @@ class DivinationSession {
             : 'Traditional Chinese (繁體中文)';
 
         // ── 系統角色（英文寫，格式指令更精確）────────────────────────
-        let prompt = 'You are a warm, insightful rune divination reader.\n\n';
+        let prompt = `You are a warm, insightful rune divination reader. The required output language is ${outputLang}. Write every part of your response in this language only; do not switch languages.\n\n`;
 
         // ── 占卜資料（符石名稱與含義）────────────────────────────────
         prompt += `Spread: ${typeConfig.name}  |  Category: ${this.getCategoryConfig().name}\n`;

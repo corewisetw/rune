@@ -34,14 +34,14 @@ app.use(express.json());
 // API 路由：每個 IP 每 15 分鐘最多 20 次；多實例部署請改用共享 store。
 app.post('/api/interpret', async (req, res) => {
     try {
-        const { prompt } = req.body;
+        const { prompt, language } = req.body;
         
         if (!prompt) {
             return res.status(400).json({ error: '缺少 prompt 參數' });
         }
         
         // OpenAI API 調用
-        const interpretation = await callOpenAI(prompt);
+        const interpretation = await callOpenAI(prompt, language);
         
         res.json({
             success: true,
@@ -60,7 +60,9 @@ app.post('/api/interpret', async (req, res) => {
 /**
  * 調用 OpenAI API
  */
-async function callOpenAI(prompt) {
+async function callOpenAI(prompt, language = 'zh-TW') {
+    const outputLanguage = getOutputLanguageName(language);
+
     // 方法 1: 使用 OpenAI SDK (推薦)
     if (process.env.OPENAI_API_KEY) {
         const OpenAI = require('openai');
@@ -73,7 +75,7 @@ async function callOpenAI(prompt) {
             messages: [
                 {
                     role: 'system',
-                    content: '你是一位專業且溫暖的盧恩符石占卜師。你的解讀應該充滿智慧、洞察力，並給予鼓勵和指引。'
+                    content: `你是一位專業且溫暖的盧恩符石占卜師。你的解讀應該充滿智慧、洞察力，並給予鼓勵和指引。請只使用 ${outputLanguage} 回答，不要混用其他語言。`
                 },
                 {
                     role: 'user',
@@ -105,20 +107,41 @@ async function callOpenAI(prompt) {
     // return message.content[0].text;
     
     // 備用方案：返回模擬數據
-    return generateMockInterpretation();
+    return generateMockInterpretation(outputLanguage);
+}
+
+function getOutputLanguageName(language) {
+    const value = String(language || '').toLowerCase();
+    if (value === 'ja' || value === 'jp' || value.startsWith('ja-') || value.startsWith('jp-')) return 'Japanese (日本語)';
+    if (value === 'en' || value.startsWith('en-')) return 'English';
+    return 'Traditional Chinese (繁體中文)';
 }
 
 /**
  * 生成模擬解讀（當沒有 API 密鑰時的備用方案）
  */
-function generateMockInterpretation() {
+function generateMockInterpretation(outputLanguage) {
+    if (outputLanguage === 'Japanese (日本語)') {
+        return `
+            <h4>🔮 総合的な指針</h4>
+            <p>これはAIリーディングのサンプルです。本物のAIリーディングを利用するには、.env ファイルに OPENAI_API_KEY を設定してください。</p>
+            <h4>💡 アドバイスと行動</h4>
+            <p>現在はサンプル表示です。ルーンの基本的な意味もあわせてご覧ください。</p>
+        `;
+    }
+    if (outputLanguage === 'English') {
+        return `
+            <h4>🔮 Overall Guidance</h4>
+            <p>This is a sample AI reading. Add OPENAI_API_KEY to your .env file to enable live AI readings.</p>
+            <h4>💡 Advice & Action</h4>
+            <p>This is sample content. Please also review the rune meanings above.</p>
+        `;
+    }
     return `
         <h4>🔮 整體解讀</h4>
         <p>這是一個模擬的 AI 解讀。要獲得真實的 AI 解讀，請在 .env 檔案中設定你的 OPENAI_API_KEY。</p>
-        
         <h4>💡 建議與行動</h4>
         <p>當前使用的是備用解讀系統。符石已經為你提供了基本的指引，請參考上方符石的含義。</p>
-        
         <p>要啟用真實的 AI 解讀，請按照 README.md 中的說明配置 API 密鑰。</p>
     `;
 }

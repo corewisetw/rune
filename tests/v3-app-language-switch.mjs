@@ -52,6 +52,32 @@ async (page) => {
     };
   });
 
+  const aiRequest = await page.evaluate(async () => {
+    const session = new DivinationSession('four-runes', 'general');
+    RUNES_DATA.slice(0, 4).forEach(rune => session.addRune(new RuneCard(rune)));
+    let captured = null;
+    const originalFetch = window.fetch;
+    window.fetch = async (_url, options) => {
+      captured = JSON.parse(options.body);
+      const positions = session.getTypeConfig().positionKeys.map((key, index) => ({
+        key,
+        rune: getRuneDisplayName(session.selectedRunes[index]),
+        upright: true,
+        text: '日本語での解釈です。',
+      }));
+      return {
+        ok: true,
+        json: async () => ({ success: true, interpretation: JSON.stringify({ positions, advice: '今できることから進みましょう。' }) }),
+      };
+    };
+    try {
+      const html = await new AIInterpreter('https://api.example.test').getAIInterpretation(session, 'ja');
+      return { ...captured, html };
+    } finally {
+      window.fetch = originalFetch;
+    }
+  });
+
   const generated = await page.evaluate(() => {
     const localizedRuneCoverage = RUNES_DATA.every(rune => {
       const localized = getLocalizedRuneContent(rune);
@@ -111,6 +137,8 @@ async (page) => {
     japaneseV3ResultSpread: generated.v3SpreadText.includes('過去') && generated.v3SpreadText.includes('フェフ'),
     japaneseInterpretationFallback: aiFallback.html.includes('過去の影響') && aiFallback.html.includes('正位置') && !aiFallback.html.includes('財富增長'),
     jpAliasUsesJapanesePrompt: aiFallback.outputLanguage === 'Japanese (日本語)',
+    aiRequestExplicitlyTargetsJapanese: aiRequest.language === 'ja' && aiRequest.prompt.includes('required output language is Japanese (日本語)') && aiRequest.prompt.includes('Write ALL text fields in Japanese (日本語)'),
+    aiResponseUsesJapaneseLabelsAndContent: aiRequest.html.includes('過去の影響') && aiRequest.html.includes('日本語での解釈です') && !aiRequest.html.includes('總體建議'),
     allRuneContentHasJapaneseFallback: generated.localizedRuneCoverage,
     legacyHistoryUsesJapaneseFallback: legacyHistory.includes('過去の影響') && legacyHistory.includes('正位置') && !legacyHistory.includes('財富增長'),
     japaneseRuneDetails: generated.runeDetail.includes('フェフ') && generated.runeDetail.includes('正位置') && !generated.runeDetail.includes('財富增長'),
@@ -118,5 +146,5 @@ async (page) => {
     noPageErrors: errors.length === 0,
   };
   const failed = Object.entries(checks).filter(([, pass]) => !pass).map(([name]) => name);
-  return { pass: failed.length === 0, checks, failed, japaneseEntry, traditionalChinese, aiFallback, legacyHistory, persistedJapanese, generated, errors };
+  return { pass: failed.length === 0, checks, failed, japaneseEntry, traditionalChinese, aiFallback, aiRequest, legacyHistory, persistedJapanese, generated, errors };
 }

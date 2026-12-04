@@ -306,7 +306,7 @@ class AIInterpreter {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ prompt }),
+                body: JSON.stringify({ prompt, language: lang }),
                 signal: controller.signal
             });
             
