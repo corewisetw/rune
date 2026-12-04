@@ -38,6 +38,14 @@ class AIInterpreter {
         }
     }
 
+    _remainingTimeout(deadline) {
+        const remainingMs = deadline - Date.now();
+        if (remainingMs > 0) return remainingMs;
+        const error = new Error('Interpretation deadline exceeded');
+        error.name = 'AbortError';
+        throw error;
+    }
+
     /**
      * 載入 rune-readings.json（首次才 fetch，之後讀快取）
      */
@@ -151,7 +159,7 @@ class AIInterpreter {
      * 數學草稿 → 後端 AI 潤飾 → 350-480 字散文
      * 失敗或無後端時回傳 null，讓外層改走查表路徑
      */
-    async getMathInterpretation(session, signal, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+    async getMathInterpretation(session, signal, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW'), deadline = Date.now() + this.timeout) {
         const draft = this._buildMathDraft(session);
         if (!draft) return null;
 
@@ -165,11 +173,12 @@ class AIInterpreter {
         }
 
         const requestPolish = async (sourceDraft) => {
+            const remainingMs = this._remainingTimeout(deadline);
             const controller = new AbortController();
             const abortFromCaller = () => controller.abort();
             if (signal?.aborted) abortFromCaller();
             else signal?.addEventListener('abort', abortFromCaller, { once: true });
-            const tid = setTimeout(() => controller.abort(), this.timeout);
+            const tid = setTimeout(() => controller.abort(), remainingMs);
             try {
                 const res = await fetch(`${this.apiUrl}/api/math-interpret`, {
                     method: 'POST',
@@ -224,27 +233,6 @@ class AIInterpreter {
             : this.getStaticInterpretation(session, lang);
     }
 
-    /**
-     * 把結構化草稿轉成可讀 HTML（API 不可用時的 fallback 顯示）
-     */
-    _mathDraftToHtml(draft) {
-        if (!draft) return '';
-        // 草稿分成「結構分析」與「牌面素材」兩個主要區塊，轉為 HTML
-        const lines = draft.split('\n').filter(l => l.trim());
-        const parts = [];
-        let section = null; // [fix] 初始 null 而非 ''，避免開頭空標題被 push
-        for (const line of lines) {
-            if (line.startsWith('【')) {
-                // 章節標題（只有上一個 section 不為 null 時才 push）
-                if (section !== null) parts.push(`<p><strong>${section}</strong></p>`);
-                section = line.replace(/[【】]/g, '').trim();
-            } else if (line.startsWith('- ')) {
-                parts.push(`<p>${line.substring(2)}</p>`);
-            }
-        }
-        return parts.join('\n');
-    }
-
     // ══════════════════════════════════════════════════════════
     // 主入口
     // ══════════════════════════════════════════════════════════
@@ -257,6 +245,7 @@ class AIInterpreter {
      * 查表也失敗：最後備用（符文卡內建資料）
      */
     async interpret(session, { signal, language } = {}) {
+        const deadline = Date.now() + this.timeout;
         const requestedLanguage = language || (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : session.language || 'zh-TW');
         const lang = typeof normalizeSelectedLanguage === 'function'
             ? normalizeSelectedLanguage(requestedLanguage)
@@ -277,10 +266,10 @@ class AIInterpreter {
         try {
             // Math polish is opt-in per locale; other languages use the language-aware AI endpoint.
             if (session.type === 'four-runes' && supportsMathPolish && typeof RuneMathEngine !== 'undefined') {
-                const mathResult = await this.getMathInterpretation(session, signal, lang);
+                const mathResult = await this.getMathInterpretation(session, signal, lang, deadline);
                 if (mathResult) return mathResult;
             }
-            const aiResult = await this.getAIInterpretation(session, lang, signal);
+            const aiResult = await this.getAIInterpretation(session, lang, signal, deadline);
             if (aiResult) return aiResult;
         } catch (error) {
             if (error.name !== 'AbortError') {
@@ -311,10 +300,16 @@ class AIInterpreter {
             : { past:'Past', present:'Present', future:'Future', overall:'Overall',
                 guidance:'Guidance', advice:'Advice', upright:'Upright', reversed:'Reversed' };
         const allowedKeys = new Set(['past', 'present', 'future', 'overall', 'guidance']);
-        if (!json || !Array.isArray(json.positions) || json.positions.length < 1 || json.positions.length > 4) return null;
-        if (json.positions.some(p => !p || !allowedKeys.has(p.key) || typeof p.rune !== 'string'
-            || typeof p.text !== 'string' || typeof p.upright !== 'boolean')) return null;
-        if (json.advice !== undefined && typeof json.advice !== 'string') return null;
+        if (!json || !Array.isArray(json.positions) || json.positions.length < 1 || json.positions.length > 4
+            || typeof json.advice !== 'string' || json.advice.length > 6_000) return null;
+        const seenKeys = new Set();
+        if (json.positions.some(p => {
+            if (!p || !allowedKeys.has(p.key) || seenKeys.has(p.key) || typeof p.rune !== 'string'
+                || !p.rune.trim() || p.rune.length > 100 || typeof p.text !== 'string'
+                || !p.text.trim() || p.text.length > 6_000 || typeof p.upright !== 'boolean') return true;
+            seenKeys.add(p.key);
+            return false;
+        })) return null;
 
         const parts = json.positions.map(p => {
             const label  = labels[p.key] || p.key;
@@ -330,15 +325,15 @@ class AIInterpreter {
     /**
      * 調用 AI API 獲取解讀，解析 JSON 後用 i18n 渲染
      */
-    async getAIInterpretation(session, lang, signal) {
+    async getAIInterpretation(session, lang, signal, deadline = Date.now() + this.timeout) {
         const prompt = session.generatePrompt(lang);
-        
+        const remainingMs = this._remainingTimeout(deadline);
         const controller = new AbortController();
         const abortFromCaller = () => controller.abort();
         if (signal?.aborted) abortFromCaller();
         else signal?.addEventListener('abort', abortFromCaller, { once: true });
-        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-        
+        const timeoutId = setTimeout(() => controller.abort(), remainingMs);
+
         try {
             const response = await fetch(`${this.apiUrl}/api/interpret`, {
                 method: 'POST',
@@ -348,9 +343,7 @@ class AIInterpreter {
                 body: JSON.stringify({ prompt, language: lang }),
                 signal: controller.signal
             });
-            
-            clearTimeout(timeoutId);
-            
+
             if (!response.ok) {
                 const errorBody = await response.json().catch(() => ({}));
                 const requestId = errorBody.requestId || response.headers.get('X-Request-ID');
@@ -374,19 +367,13 @@ class AIInterpreter {
             } else {
                 throw new Error(data.error || '解讀失敗');
             }
-            
-        } catch (error) {
-            clearTimeout(timeoutId);
-            signal?.removeEventListener('abort', abortFromCaller);
-            throw error;
+
         } finally {
+            clearTimeout(timeoutId);
             signal?.removeEventListener('abort', abortFromCaller);
         }
     }
 
-    /**
-     * 生成備用解讀（不需要 AI API，含模擬延遲）
-     */
     /**
      * 生成備用解讀（AI 完全失敗時的結果頁備案）
      * 與 getStaticInterpretation 相同：只有符文固有含義，不含總體建議 / 建議與行動
@@ -434,20 +421,6 @@ class AIInterpreter {
         const [past, present, future] = session.selectedRunes;
         const labels = getLabels(lang);
         return [
-            `<strong>${labels.past}</strong>——${past.getFullDescription(lang)}：${past.getDetailedInterpretation(lang)}`,
-            `<strong>${labels.present}</strong>——${present.getFullDescription(lang)}：${present.getDetailedInterpretation(lang)}`,
-            `<strong>${labels.future}</strong>——${future.getFullDescription(lang)}：${future.getDetailedInterpretation(lang)}`,
-        ];
-    }
-
-    /**
-     * 生成四石陣解讀
-     */
-    _generateFourRunesInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
-        const [overall, past, present, future] = session.selectedRunes;
-        const labels = getLabels(lang);
-        return [
-            `<strong>${labels.overall}</strong>——${overall.getFullDescription(lang)}：${overall.getDetailedInterpretation(lang)}`,
             `<strong>${labels.past}</strong>——${past.getFullDescription(lang)}：${past.getDetailedInterpretation(lang)}`,
             `<strong>${labels.present}</strong>——${present.getFullDescription(lang)}：${present.getDetailedInterpretation(lang)}`,
             `<strong>${labels.future}</strong>——${future.getFullDescription(lang)}：${future.getDetailedInterpretation(lang)}`,

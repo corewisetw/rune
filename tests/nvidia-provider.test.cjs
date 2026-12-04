@@ -55,6 +55,32 @@ test('NVIDIA adapter classifies rate limits for safe model failover', async () =
     });
 });
 
+test('NVIDIA adapter parses HTTP-date Retry-After and marks ambiguous network errors non-retryable', async () => {
+    const { requestNvidiaChat, ProviderError } = await getProvider();
+    await assert.rejects(requestNvidiaChat({
+        ...baseRequest,
+        fetchImpl: async () => new Response('temporary failure', {
+            status: 503,
+            headers: { 'Retry-After': new Date(Date.now() + 2_000).toUTCString() },
+        }),
+    }), error => {
+        assert.ok(error instanceof ProviderError);
+        assert.equal(error.retryable, true);
+        assert.ok(error.retryAfterMs > 0 && error.retryAfterMs <= 2_000);
+        return true;
+    });
+
+    await assert.rejects(requestNvidiaChat({
+        ...baseRequest,
+        fetchImpl: async () => { throw new Error('connection lost'); },
+    }), error => {
+        assert.ok(error instanceof ProviderError);
+        assert.equal(error.code, 'UPSTREAM_NETWORK_ERROR');
+        assert.equal(error.retryable, false);
+        return true;
+    });
+});
+
 test('NVIDIA adapter aborts at the configured timeout and never retries a timed-out request', async () => {
     const { requestNvidiaChat, ProviderError } = await getProvider();
     await assert.rejects(requestNvidiaChat({

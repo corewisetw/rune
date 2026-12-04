@@ -51,10 +51,14 @@ export async function requestNvidiaChat({
         });
 
         if (!response.ok) {
-            const retryAfterHeader = Number(response.headers?.get?.('retry-after'));
-            const retryAfterMs = Number.isFinite(retryAfterHeader)
-                ? Math.max(0, Math.min(retryAfterHeader * 1000, 5_000))
-                : 0;
+            const retryAfterHeader = response.headers?.get?.('retry-after');
+            const retryAfterSeconds = Number(retryAfterHeader);
+            const retryAfterDate = Date.parse(retryAfterHeader || '');
+            const retryAfterMs = Number.isFinite(retryAfterSeconds) && retryAfterHeader?.trim() !== ''
+                ? Math.max(0, Math.min(retryAfterSeconds * 1000, 5_000))
+                : Number.isFinite(retryAfterDate)
+                    ? Math.max(0, Math.min(retryAfterDate - Date.now(), 5_000))
+                    : 0;
             throw new ProviderError('UPSTREAM_HTTP_ERROR', response.status, {
                 retryable: RETRYABLE_STATUSES.has(response.status),
                 retryAfterMs,
@@ -96,11 +100,11 @@ export async function requestNvidiaChat({
                 cause: error,
             });
         }
-        throw new ProviderError('UPSTREAM_NETWORK_ERROR', 502, { retryable: true, cause: error });
+        // A dropped connection can happen after the provider processed and billed the request.
+        // Do not automatically issue a second paid generation when delivery is ambiguous.
+        throw new ProviderError('UPSTREAM_NETWORK_ERROR', 502, { retryable: false, cause: error });
     } finally {
         clearTimeout(timeoutId);
         parentSignal?.removeEventListener('abort', abortFromParent);
     }
 }
-
-export const __test__ = Object.freeze({ NVIDIA_CHAT_COMPLETIONS_URL, MAX_UPSTREAM_RESPONSE_BYTES });

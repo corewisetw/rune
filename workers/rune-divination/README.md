@@ -22,7 +22,7 @@
    npx wrangler secret put ADMIN_TOKEN
    ```
    `ADMIN_TOKEN` 請用密碼管理器產生至少 32 bytes 隨機值。Worker 不會在任何回應或 log 中記錄它。
-5. 到 Cloudflare 為 Worker 加 Workers Rate Limiting binding，名稱 `API_RATE_LIMITER`，以 `CF-Connecting-IP` 做 key（建議先採每 IP 每分鐘 10 次，再按實際流量調整）。完成後將 `REQUIRE_RATE_LIMITER` 設為 `true`；若 production 要求限流但 binding 不存在，Worker 會 fail closed，不會送出付費 API 請求。
+5. **正式環境必須手動**到 Cloudflare 為 Worker 加 Workers Rate Limiting binding，名稱 `API_RATE_LIMITER`，以 `CF-Connecting-IP` 做 key（建議先採每 IP 每分鐘 10 次，再按實際流量調整）。`wrangler.toml` 預設 `REQUIRE_RATE_LIMITER=true`；忘記建立 binding 時 Worker 會 fail closed，不會送出付費 API 請求。
 6. 部署：
    ```sh
    npx wrangler deploy
@@ -53,7 +53,7 @@
 ## 容錯與安全
 
 - API 關閉、KV 壞掉、API key 遺漏、驗證失敗、超時、NVIDIA 429/5xx、空回應、非 JSON 回應都有明確錯誤碼；前端既有 `AIInterpreter` 會退回本地牌義。
-- 只在可重試的 429/5xx/網路失敗切換 allowlist 中的 fallback model；所有模型共用一個總 timeout，逾時不重送，避免前端等待超時或上游已處理時重複計費。
+- 只在明確的 429/5xx 回應切換 allowlist 中的 fallback model，並在總 timeout 內遵守 `Retry-After`；模糊的網路中斷與 timeout 不重送，避免上游已處理時重複計費。
 - 模型 endpoint 固定為 `https://integrate.api.nvidia.com/v1/chat/completions`，不允許管理 JSON 指定 URL，避免 SSRF。
 - 語系只接受 `zh-TW`、`en`、`ja` 和明確列出的 alias；system instruction 的輸出語言由 Worker allowlist 決定，不信任前端的 `outputLanguage`。
 - CORS 只允許 `ALLOWED_ORIGINS`；Body 有大小與 prompt 長度上限。API key 不回傳給前端。
@@ -64,7 +64,7 @@
 
 ```sh
 cd workers/rune-divination
-cp .dev.vars.example .dev.vars   # 填入測試用 key/token；此檔已 gitignore
+cp .dev.vars.example .dev.vars   # 填入測試用 key/token；REQUIRE_RATE_LIMITER=false 僅供本機使用
 npx wrangler dev
 ```
 

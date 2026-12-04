@@ -96,10 +96,11 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `verify-aurora-bg.mjs` | AuroraNebulaCanvas 已載入並運作 | PORT |
 | `interpretation-guard.test.cjs` | 禁用詞、必備牌面關鍵詞、字數／句數／三段格式、重試與純演算法 fallback | `node --test` |
 | `interpretation-guard-verify.mjs` | Browser lazy-loader、AI 重試一次後退回無禁用詞三段 fallback | PORT |
-| `cloudflare-llm-worker.test.cjs` | Worker API 開關、CORS、KV 管理授權、模型 fallback、日誌脫敏與錯誤容錯 | `node --test tests/cloudflare-llm-worker.test.cjs` |
+| `cloudflare-llm-worker.test.cjs` | Worker API 開關、CORS、KV 管理授權、模型 fallback、Retry-After、避免模糊網路錯誤重複計費 | `node --test tests/cloudflare-llm-worker.test.cjs` |
 | `cloudflare-llm-admin.mjs` | Worker 管理頁呈現、Bearer 驗證錯誤與頁面 JS 無錯 | Wrangler local :8790 + BrowserPool |
 | `nvidia-provider.test.cjs` | NVIDIA 相容 API adapter、timeout、429 與錯誤回應處理 | `node --test tests/nvidia-provider.test.cjs` |
 | `llm-client-config.test.cjs` | 瀏覽器只讀公開 Worker URL、明確 `null` 仍可停用 API | `node --test tests/llm-client-config.test.cjs` |
+| `llm-config.test.cjs` | 共用設定允許不同 shell 的布林功能旗標，正式限流預設 fail-closed | `node --test tests/llm-config.test.cjs` |
 
 #### B4. 額度系統
 

@@ -23,6 +23,7 @@ function makeEnv({ config = null, withKv = true, ...overrides } = {}) {
     };
     return {
         ALLOWED_ORIGINS: 'https://app.example',
+        REQUIRE_RATE_LIMITER: 'false',
         NVIDIA_API_KEY: 'test-nvidia-secret-do-not-log',
         ADMIN_TOKEN: 'test-admin-token-that-is-longer-than-thirty-two-characters',
         ...(withKv ? { LLM_CONFIG: kv } : {}),
@@ -144,12 +145,20 @@ test('temporary provider failures switch to an allowlisted fallback model and ar
     const logs = captureLogs(t);
     const originalFetch = globalThis.fetch;
     const calls = [];
+    let firstFailureAt = 0;
+    let fallbackStartedAt = 0;
     globalThis.fetch = async (_url, options) => {
         const model = JSON.parse(options.body).model;
         calls.push(model);
-        return calls.length === 1
-            ? mockNvidiaResponse('', 503)
-            : mockNvidiaResponse('{"positions":[{"key":"present","rune":"Uruz","upright":true,"text":"Keep going."}],"advice":"Take one step."}');
+        if (calls.length === 1) {
+            firstFailureAt = Date.now();
+            return new Response('upstream private diagnostic', {
+                status: 503,
+                headers: { 'Retry-After': '0.02' },
+            });
+        }
+        fallbackStartedAt = Date.now();
+        return mockNvidiaResponse('{"positions":[{"key":"present","rune":"Uruz","upright":true,"text":"Keep going."}],"advice":"Take one step."}');
     };
     t.after(() => { globalThis.fetch = originalFetch; });
 
@@ -161,9 +170,30 @@ test('temporary provider failures switch to an allowlisted fallback model and ar
 
     assert.equal(response.status, 200);
     assert.deepEqual(calls, [config.activeModel, fallback]);
+    assert.ok(fallbackStartedAt - firstFailureAt >= 10, 'fallback should honor Retry-After within the shared deadline');
     assert.equal(body.model, fallback);
     assert.match(serializedLogs, /llm_fallback_selected/);
     assert.match(serializedLogs, /UPSTREAM_HTTP_ERROR/);
+});
+
+test('ambiguous upstream network failure does not trigger a potentially billable retry', async t => {
+    const { default: worker } = await getWorker();
+    const originalFetch = globalThis.fetch;
+    let upstreamCalls = 0;
+    globalThis.fetch = async () => {
+        upstreamCalls += 1;
+        throw new Error('connection dropped after request dispatch');
+    };
+    t.after(() => { globalThis.fetch = originalFetch; });
+
+    const config = makeConfig({ enabled: true, fallbackModels: [defaultConfig.models[1].id] });
+    const response = await worker.fetch(makeRequest('/api/interpret', {
+        prompt: 'safe prompt', language: 'en',
+    }), makeEnv({ config }));
+
+    assert.equal(response.status, 502);
+    assert.equal((await responseJson(response)).code, 'LLM_UPSTREAM_FAILED');
+    assert.equal(upstreamCalls, 1);
 });
 
 test('malformed model output is rejected so the app can use its local fallback', async t => {

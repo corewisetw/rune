@@ -6,8 +6,8 @@ workers_dev = true
 [vars]
 # Replace with the exact origin(s) hosting the web app before production deployment.
 ALLOWED_ORIGINS = "http://localhost:8000,http://127.0.0.1:8000"
-# Set to "true" in production after adding the API_RATE_LIMITER binding.
-REQUIRE_RATE_LIMITER = "false"
+# Production fails closed unless API_RATE_LIMITER is configured. Local dev can opt out in .dev.vars.
+REQUIRE_RATE_LIMITER = "true"
 
 [assets]
 directory = "./public"

@@ -196,7 +196,7 @@ function authorizeAdmin(request, env) {
 
 async function applyRateLimit(request, env) {
     if (!env.API_RATE_LIMITER) {
-        if (env.REQUIRE_RATE_LIMITER === 'true') {
+        if (env.REQUIRE_RATE_LIMITER !== 'false') {
             throw new HttpError(503, 'RATE_LIMIT_NOT_CONFIGURED', '服務流量保護尚未設定');
         }
         return;
@@ -209,6 +209,21 @@ async function applyRateLimit(request, env) {
         if (error instanceof HttpError) throw error;
         throw new HttpError(503, 'RATE_LIMIT_UNAVAILABLE', '服務暫時無法處理請求');
     }
+}
+
+function waitForRetry(delayMs, signal) {
+    if (delayMs <= 0 || signal?.aborted) return Promise.resolve();
+    return new Promise(resolve => {
+        let timer;
+        const finish = () => {
+            clearTimeout(timer);
+            signal?.removeEventListener('abort', finish);
+            resolve();
+        };
+        timer = setTimeout(finish, delayMs);
+        signal?.addEventListener('abort', finish, { once: true });
+        if (signal?.aborted) finish();
+    });
 }
 
 function systemMessage(language) {
@@ -292,6 +307,12 @@ async function runWithFallback({ config, env, request, requestId, route, languag
                 retryAfterMs: error.retryAfterMs,
                 errorCode: error.code,
             });
+            const delayMs = Math.min(error.retryAfterMs, Math.max(0, deadline - Date.now()));
+            await waitForRetry(delayMs, request.signal);
+            if (request.signal?.aborted) {
+                lastError = new ProviderError('CLIENT_ABORTED', 499);
+                break;
+            }
         }
     }
 
@@ -506,13 +527,3 @@ export default {
         }
     },
 };
-
-export const __test__ = Object.freeze({
-    normalizeLanguage,
-    systemMessage,
-    mathPolishSystemMessage,
-    readJsonBody,
-    timingSafeEqual,
-    loadConfig,
-    MAX_REQUEST_BYTES,
-});

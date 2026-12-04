@@ -5,6 +5,8 @@ const MIN_TIMEOUT_MS = 1_000;
 const MAX_TIMEOUT_MS = 25_000;
 const MIN_MAX_TOKENS = 64;
 const MAX_MAX_TOKENS = 4_096;
+const MAX_FEATURE_FLAGS = 32;
+const FEATURE_KEY_PATTERN = /^[a-z][a-zA-Z0-9_-]{0,63}$/;
 
 export function validateLlmConfig(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
@@ -62,11 +64,18 @@ export function validateLlmConfig(input) {
     if (!input.features || typeof input.features !== 'object' || Array.isArray(input.features)) {
         throw new TypeError('features 必須是 object');
     }
-    if (typeof input.features.interpretation !== 'boolean' || typeof input.features.mathPolish !== 'boolean') {
-        throw new TypeError('features.interpretation 與 features.mathPolish 必須是 boolean');
+    const featureEntries = Object.entries(input.features);
+    if (featureEntries.length > MAX_FEATURE_FLAGS) {
+        throw new TypeError(`features 最多只能有 ${MAX_FEATURE_FLAGS} 個開關`);
+    }
+    const features = {};
+    for (const [key, enabled] of featureEntries) {
+        if (!FEATURE_KEY_PATTERN.test(key)) throw new TypeError(`features.${key} 名稱格式錯誤`);
+        if (typeof enabled !== 'boolean') throw new TypeError(`features.${key} 必須是 boolean`);
+        features[key] = enabled;
     }
 
-    // Return only recognized fields; unknown JSON keys are never forwarded to the provider.
+    // Return only recognized config fields; each shell may define its own validated feature flags.
     return {
         version: 1,
         enabled: input.enabled,
@@ -76,9 +85,6 @@ export function validateLlmConfig(input) {
         timeoutMs,
         maxTokens,
         temperature,
-        features: {
-            interpretation: input.features.interpretation,
-            mathPolish: input.features.mathPolish,
-        },
+        features,
     };
 }

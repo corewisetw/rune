@@ -1,3 +1,5 @@
 # Copy to .dev.vars for local `wrangler dev`; never commit the real file.
 NVIDIA_API_KEY=replace-with-your-nvidia-api-key
 ADMIN_TOKEN=replace-with-a-random-secret-at-least-32-characters-long
+# Local-only opt-out: production wrangler.toml defaults to fail-closed rate limiting.
+REQUIRE_RATE_LIMITER=false

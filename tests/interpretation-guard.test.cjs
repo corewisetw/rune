@@ -121,7 +121,9 @@ test('AI JSON renderer validates the schema and escapes untrusted HTML before re
     assert.ok(rendered.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
     assert.ok(rendered.includes('&lt;svg onload=alert(1)&gt;'));
     assert.doesNotMatch(rendered, /<img|<script|<svg/i);
-    assert.equal(interpreter.renderJSON({ positions: [{ key: 'attacker-key', rune: 'x', upright: true, text: 'x' }] }, 'en'), null);
+    assert.equal(interpreter.renderJSON({ positions: [{ key: 'attacker-key', rune: 'x', upright: true, text: 'x' }], advice: '' }, 'en'), null);
+    assert.equal(interpreter.renderJSON({ positions: [{ key: 'past', rune: 'x', upright: true, text: 'x' }, { key: 'past', rune: 'y', upright: false, text: 'y' }], advice: '' }, 'en'), null);
+    assert.equal(interpreter.renderJSON({ positions: [{ key: 'past', rune: 'x', upright: true, text: 'x' }] }, 'en'), null);
     assert.equal(interpreter.renderJSON({ positions: [] }, 'en'), null);
 });
 
@@ -184,6 +186,52 @@ test('disabled math-polish feature falls through to the regular language-aware A
             'https://api.example.test/api/interpret',
         ]);
         assert.match(result, /General AI interpretation\./);
+    } finally {
+        context.fetch = originalFetch;
+        if (originalMathEngine === undefined) delete context.RuneMathEngine;
+        else context.RuneMathEngine = originalMathEngine;
+    }
+});
+
+test('math-polish and regular AI share one overall timeout budget', async () => {
+    const originalFetch = context.fetch;
+    const originalMathEngine = context.RuneMathEngine;
+    let regularRequestAborted = false;
+    context.RuneMathEngine = {};
+    context.fetch = async (url, options) => {
+        if (url.endsWith('/api/math-interpret')) {
+            await new Promise(resolve => setTimeout(resolve, 35));
+            return { ok: false, status: 503, json: async () => ({ code: 'FEATURE_DISABLED', error: 'feature disabled' }) };
+        }
+        return new Promise((resolve, reject) => {
+            const abort = () => {
+                regularRequestAborted = true;
+                const error = new Error('request deadline reached');
+                error.name = 'AbortError';
+                reject(error);
+            };
+            if (options.signal.aborted) abort();
+            else options.signal.addEventListener('abort', abort, { once: true });
+        });
+    };
+
+    try {
+        const interpreter = new context.AIInterpreter('https://api.example.test');
+        interpreter.timeout = 50;
+        interpreter._buildMathDraft = () => 'math draft';
+        interpreter.getTableInterpretation = async () => '<p>local fallback</p>';
+        const session = {
+            type: 'four-runes',
+            language: 'zh-TW',
+            generatePrompt: () => 'reading prompt',
+        };
+        const startedAt = Date.now();
+        const result = await interpreter.interpret(session);
+        const elapsedMs = Date.now() - startedAt;
+
+        assert.equal(regularRequestAborted, true);
+        assert.match(result, /local fallback/);
+        assert.ok(elapsedMs < 250, `workflow exceeded one bounded deadline: ${elapsedMs}ms`);
     } finally {
         context.fetch = originalFetch;
         if (originalMathEngine === undefined) delete context.RuneMathEngine;
