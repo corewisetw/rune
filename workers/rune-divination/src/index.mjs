@@ -450,6 +450,14 @@ async function routeRequest(request, env, requestId) {
         return serveAdminPage(request, env, url);
     }
 
+    if (pathname === '/api/config' && request.method === 'GET') {
+        const config = await loadConfig(env);
+        return jsonResponse(request, env, pathname, requestId, 200, {
+            aiEnabled: config.enabled,
+            activeModel: config.activeModel,
+        }, { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=120' });
+    }
+
     if (pathname === '/health' && request.method === 'GET') {
         const config = await loadConfig(env);
         return jsonResponse(request, env, pathname, requestId, 200, {

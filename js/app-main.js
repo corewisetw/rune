@@ -33,7 +33,7 @@ class RuneDivinationApp {
         this.aiInterpretationAvailable = globalThis.RUNE_CONFIG?.features?.aiInterpretationEnabled === true;
         const savedAIPreference = this._loadAIInterpretationPreference();
         this.aiInterpretationEnabled = this.aiInterpretationAvailable
-            && (savedAIPreference === null ? true : savedAIPreference);
+            && (savedAIPreference === null ? false : savedAIPreference);
         this._aiInterpretationRunId = 0;
         this._aiInterpretationAbortController = null;
 
@@ -124,6 +124,35 @@ class RuneDivinationApp {
         
         // 重整頁面時恢復上次結果（手誤重整不回首頁）
         this._restoreLastResult();
+
+        // 從 Worker 動態取得 AI 開關狀態（不阻塞頁面載入）
+        void this._fetchWorkerConfig();
+    }
+
+    /**
+     * 從 Cloudflare Worker GET /api/config 取得管理者設定的 AI 開關狀態。
+     * 非同步背景執行；失敗時安靜降級（AI 保持關閉）。
+     */
+    async _fetchWorkerConfig() {
+        const workerUrl = globalThis.RUNE_CONFIG?.llm?.workerUrl;
+        if (!workerUrl) return;
+        try {
+            const res = await fetch(`${workerUrl}/api/config`, {
+                signal: AbortSignal.timeout(5000),
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const adminEnabled = data.aiEnabled === true;
+            this.aiInterpretationAvailable = adminEnabled;
+            // 保留使用者儲存的偏好；新客人預設 false（需主動開啟）
+            const saved = this._loadAIInterpretationPreference();
+            this.aiInterpretationEnabled = adminEnabled && (saved === null ? false : saved);
+            // 更新 interpreter API 目標
+            if (this.interpreter) this.interpreter.setApiUrl(workerUrl);
+            this._syncAIInterpretationToggle();
+        } catch {
+            // 網路失敗 / timeout → AI 保持關閉，不影響占卜主流程
+        }
     }
 
     /** 讀取使用者偏好；未設定時交由 app-config.js 決定初始狀態。 */

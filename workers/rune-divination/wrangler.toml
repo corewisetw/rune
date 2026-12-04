@@ -1,11 +1,11 @@
-name = "rune-divination-llm"
+name = "rune-ai"
 main = "src/index.mjs"
 compatibility_date = "2025-03-01"
 workers_dev = true
 
 [vars]
 # Exact production frontend origin; local development overrides this in .dev.vars.
-ALLOWED_ORIGINS = "https://rune2.corewise.me"
+ALLOWED_ORIGINS = "https://corewise.me,https://rune2.corewise.me"
 # Production fails closed unless API_RATE_LIMITER is configured. Local dev can opt out in .dev.vars.
 REQUIRE_RATE_LIMITER = "true"
 
