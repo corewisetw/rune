@@ -117,15 +117,15 @@ rune-divination/
 
 ## 🌍 多語言架構
 
-語系由 `APP_LANGUAGE_REGISTRY` 集中管理：語系 ID、選單名稱、HTML locale、別名、AI 輸出語言與支援的解讀管線能力。選單依 registry 產生，`getSelectedLanguage()` 提供目前語系；解讀時會把語系明確傳給 prompt、API、符石內容與結果 renderer。
+語系由 `APP_LANGUAGE_REGISTRY` 集中管理：語系 ID、選單名稱、HTML locale、別名、AI 輸出語言與支援的解讀管線能力。選單依 registry 產生，`getSelectedLanguage()` 提供目前語系；解讀時會把語系明確傳給 prompt、API、符石內容與結果 renderer。英文正逆位內容重用 `RUNES_ORIENTATION_EN`，不會回退顯示中文查表內容。
 
 AI 解讀採用 **JSON 共同語言層**：
 
 1. `DivinationSession.generatePrompt(lang)` 要求 AI 使用選定語系並輸出 JSON。
-2. API 同時收到 `language` 和 `outputLanguage`，後端可用相同語系設定 system prompt。
+2. API 只收到語系 ID `language`；後端以伺服器端 allowlist 對應 AI 輸出語言，不信任客戶端傳入 system 指令。
 3. `AIInterpreter.renderJSON(json, lang)` 使用該語系的標籤渲染 HTML。
 
-新增語系時，在 `APP_LANGUAGE_REGISTRY` 註冊語系 ID、別名、輸出語言與管線能力；再補上 `APP_UI_COPY`、`READING_LABELS`，以及需要的 `RUNE_CONTENT_BY_LANGUAGE` 內容，並更新語系回歸測試。
+新增語系時，在 `APP_LANGUAGE_REGISTRY` 註冊語系 ID、別名、輸出語言與管線能力；再補上 `APP_UI_COPY`、`READING_LABELS`、伺服器端 `server/output-language.js` allowlist，以及需要的 `RUNE_CONTENT_BY_LANGUAGE` 內容，並更新語系回歸測試。
 
 ---
 

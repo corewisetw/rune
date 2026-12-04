@@ -102,4 +102,5 @@ const RUNES_ORIENTATION_EN = {
     },
 };
 
+if (typeof window !== 'undefined') window.RUNES_ORIENTATION_EN = RUNES_ORIENTATION_EN;
 if (typeof module !== 'undefined' && module.exports) module.exports = RUNES_ORIENTATION_EN;

@@ -79,7 +79,8 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `v3-start-button-glow.mjs` | v3 首頁開始占卜按鈕呼吸光暈、減少動態偏好與點擊流程 | PORT |
 | `v3-overall-stone-label-glow.mjs` | 系統自動選擇整體石頭後，標籤發光並尊重減少動態偏好 | PORT |
 | `v3-language-selector.mjs` | v3 首頁繁中／英文／日文切換、持久化與手機版位置 | PORT |
-| `v3-app-language-switch.mjs` | Registry 產生語系選單、明確語系參數、AI 日文 prompt/API payload 與渲染、符石內容及語系持久化 | PORT |
+| `v3-app-language-switch.mjs` | Registry 語系選單、英文／日文結果標籤與符石內容、AI 語系參數、歷史 fallback 及持久化 | PORT |
+| `i18n-perf-verify.mjs` | 5 秒語系切換量測、Long Task 與切換同步耗時（< 100ms） | PORT |
 
 #### B3. 資料與 API
 

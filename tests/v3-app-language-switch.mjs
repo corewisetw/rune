@@ -10,6 +10,7 @@ async (page) => {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(PORT + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.RuneApp && window.v3Controller, { timeout: 10000 });
+  await page.addScriptTag({ url: PORT + '/js/services/AIInterpreter.js' });
 
   const japaneseEntry = await page.evaluate(() => ({
     language: getSelectedLanguage(),
@@ -44,8 +45,29 @@ async (page) => {
     start: document.querySelector('#v3-start-btn').innerText.trim(),
     navHistory: document.querySelector('#navHistoryBtn').textContent.trim(),
   }));
+  await page.locator('#v3-language-select').selectOption('en');
+  const englishResultLabels = await page.evaluate(async () => {
+    const session = new DivinationSession('four-runes', 'general');
+    RUNES_DATA.slice(0, 4).forEach(rune => session.addRune(new RuneCard(rune)));
+    ['left', 'center', 'right', 'top'].forEach((position, index) => {
+      session.selectedRunes[index].position = position;
+    });
+    window.RuneApp.currentSession = session;
+    window.v3Controller._renderResultStones();
+    const v3 = [...document.querySelectorAll('#selectedRunes .v3-spread__position')].map(el => el.textContent.trim());
+    window.RuneApp.ui.renderSelectedRunes(session.selectedRunes, true);
+    const standard = [...document.querySelectorAll('#selectedRunes .result-rune__position')].map(el => el.textContent.trim());
+    const localizedContent = RUNES_DATA.every(rune => {
+      const content = getLocalizedRuneContent(rune, 'en');
+      return content.meaning === window.RUNES_ORIENTATION_EN[rune.name.toLowerCase()].upright.short
+        && content.upright.detailed === window.RUNES_ORIENTATION_EN[rune.name.toLowerCase()].upright.detailed
+        && content.reversed.detailed === window.RUNES_ORIENTATION_EN[rune.name.toLowerCase()].reversed.detailed
+        && !/[\u3400-\u9fff]/.test(content.meaning + content.upright.detailed + content.reversed.detailed);
+    });
+    const interpretation = await new AIInterpreter(null).getTableInterpretation(session, 'en');
+    return { language: getSelectedLanguage(), v3, standard, localizedContent, interpretation };
+  });
   await page.locator('#v3-language-select').selectOption('ja');
-  await page.addScriptTag({ url: PORT + '/js/services/AIInterpreter.js' });
   const aiFallback = await page.evaluate(() => {
     const session = new DivinationSession('four-runes', 'general');
     RUNES_DATA.slice(0, 4).forEach(rune => session.addRune(new RuneCard(rune)));
@@ -147,12 +169,16 @@ async (page) => {
     selectedLanguageIsPassedAsParameter: explicitLanguageParameters.currentLanguage === 'ja' && explicitLanguageParameters.chineseStart === '開始占卜' && explicitLanguageParameters.japaneseStart === '占いを始める' && explicitLanguageParameters.japaneseRuneName === 'フェフ',
     localeConfigOwnsAiSettings: explicitLanguageParameters.japaneseOutputLanguage === 'Japanese (日本語)' && explicitLanguageParameters.japaneseDisablesChineseMathPolish,
     canSwitchToTraditionalChinese: traditionalChinese.language === 'zh-TW' && traditionalChinese.start === '開始占卜' && traditionalChinese.navHistory === '占卜紀錄',
+    englishV3ResultLabels: englishResultLabels.language === 'en' && JSON.stringify(englishResultLabels.v3) === JSON.stringify(['Past', 'Present', 'Future', 'Overall']),
+    englishStandardResultLabels: englishResultLabels.language === 'en' && JSON.stringify(englishResultLabels.standard) === JSON.stringify(['Past Influence', 'Present State', 'Future Trend', 'Overall Guidance']),
+    englishRuneContentUsesSharedLocaleData: englishResultLabels.localizedContent,
+    englishReadingAvoidsChineseTableFallback: englishResultLabels.interpretation.includes('Past Influence') && englishResultLabels.interpretation.includes('Upright') && englishResultLabels.interpretation.includes('Uruz carries the primal life force') && !/[\u3400-\u9fff]/.test(englishResultLabels.interpretation),
     japaneseSelectionPersistedAndJPRecognized: persistedJapanese.stored === 'ja' && persistedJapanese.jpAlias === 'ja',
     japaneseDynamicDrawTitle: generated.drawTitle === 'ルーンを4個選んでください',
     japaneseV3ResultSpread: generated.v3SpreadText.includes('過去') && generated.v3SpreadText.includes('フェフ'),
     japaneseInterpretationFallback: aiFallback.html.includes('過去の影響') && aiFallback.html.includes('正位置') && !aiFallback.html.includes('財富增長'),
     jpAliasUsesJapanesePrompt: aiFallback.outputLanguage === 'Japanese (日本語)',
-    aiRequestExplicitlyTargetsJapanese: aiRequest.language === 'ja' && aiRequest.outputLanguage === 'Japanese (日本語)' && aiRequest.prompt.includes('required output language is Japanese (日本語)') && aiRequest.prompt.includes('Write ALL text fields in Japanese (日本語)') && aiRequest.prompt.includes('Spread: 四石の占い  |  Category: 総合'),
+    aiRequestExplicitlyTargetsJapanese: aiRequest.language === 'ja' && !Object.hasOwn(aiRequest, 'outputLanguage') && aiRequest.prompt.includes('required output language is Japanese (日本語)') && aiRequest.prompt.includes('Write ALL text fields in Japanese (日本語)') && aiRequest.prompt.includes('Spread: 四石の占い  |  Category: 総合'),
     aiResponseUsesJapaneseLabelsAndContent: aiRequest.html.includes('過去の影響') && aiRequest.html.includes('日本語での解釈です') && !aiRequest.html.includes('總體建議'),
     sessionKeepsItsLocale: aiRequest.sessionLanguage === 'ja' && aiRequest.storedSessionLanguage === 'ja',
     allRuneContentHasJapaneseFallback: generated.localizedRuneCoverage,
@@ -162,5 +188,5 @@ async (page) => {
     noPageErrors: errors.length === 0,
   };
   const failed = Object.entries(checks).filter(([, pass]) => !pass).map(([name]) => name);
-  return { pass: failed.length === 0, checks, failed, japaneseEntry, traditionalChinese, aiFallback, explicitLanguageParameters, aiRequest, legacyHistory, persistedJapanese, generated, errors };
+  return { pass: failed.length === 0, checks, failed, japaneseEntry, traditionalChinese, englishResultLabels, aiFallback, explicitLanguageParameters, aiRequest, legacyHistory, persistedJapanese, generated, errors };
 }

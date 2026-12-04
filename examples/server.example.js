@@ -14,6 +14,7 @@ const express = require('express');
 const cors = require('cors');
 const { createIpRateLimiter } = require('../server/ip-rate-limiter');
 const appConfig = require('../js/config/app-config');
+const { getOutputLanguageName } = require('../server/output-language');
 
 const app = express();
 const trustedProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
@@ -34,14 +35,14 @@ app.use(express.json());
 // API 路由：每個 IP 每 15 分鐘最多 20 次；多實例部署請改用共享 store。
 app.post('/api/interpret', async (req, res) => {
     try {
-        const { prompt, language, outputLanguage: requestedOutputLanguage } = req.body;
+        const { prompt, language } = req.body;
         
         if (!prompt) {
             return res.status(400).json({ error: '缺少 prompt 參數' });
         }
         
         // OpenAI API 調用
-        const interpretation = await callOpenAI(prompt, language, requestedOutputLanguage);
+        const interpretation = await callOpenAI(prompt, language);
         
         res.json({
             success: true,
@@ -60,10 +61,9 @@ app.post('/api/interpret', async (req, res) => {
 /**
  * 調用 OpenAI API
  */
-async function callOpenAI(prompt, language = 'zh-TW', requestedOutputLanguage) {
-    const outputLanguage = typeof requestedOutputLanguage === 'string' && requestedOutputLanguage.trim()
-        ? requestedOutputLanguage.trim()
-        : getOutputLanguageName(language);
+async function callOpenAI(prompt, language = 'zh-TW') {
+    // Resolve language from a server-side allowlist; never interpolate client-supplied output instructions into the system prompt.
+    const outputLanguage = getOutputLanguageName(language);
 
     // 方法 1: 使用 OpenAI SDK (推薦)
     if (process.env.OPENAI_API_KEY) {
@@ -110,13 +110,6 @@ async function callOpenAI(prompt, language = 'zh-TW', requestedOutputLanguage) {
     
     // 備用方案：返回模擬數據
     return generateMockInterpretation(outputLanguage);
-}
-
-function getOutputLanguageName(language) {
-    const value = String(language || '').toLowerCase();
-    if (value === 'ja' || value === 'jp' || value.startsWith('ja-') || value.startsWith('jp-')) return 'Japanese (日本語)';
-    if (value === 'en' || value.startsWith('en-')) return 'English';
-    return 'Traditional Chinese (繁體中文)';
 }
 
 /**

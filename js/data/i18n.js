@@ -14,7 +14,7 @@ const APP_LANGUAGE_REGISTRY = Object.freeze({
     en: {
         label: 'English', htmlLang: 'en', aliases: ['en-us', 'en-gb'],
         outputLanguage: 'English', supportsMathPolish: false,
-        supportsInterpretationGuard: false, useTableReadings: true,
+        supportsInterpretationGuard: false, useTableReadings: false,
     },
     ja: {
         label: '日本語', htmlLang: 'ja', aliases: ['jp', 'ja-jp', 'jp-jp'],
@@ -253,6 +253,26 @@ function getRuneDisplayName(rune, lang = getSelectedLanguage()) {
 
 function getLocalizedRuneContent(rune, lang = getSelectedLanguage()) {
     const language = normalizeSelectedLanguage(lang);
+    if (language === 'en') {
+        const orientation = typeof window !== 'undefined'
+            ? window.RUNES_ORIENTATION_EN?.[rune?.name?.toLowerCase()]
+            : null;
+        if (orientation) {
+            return {
+                ...rune,
+                displayName: rune.name,
+                meaning: orientation.upright.short,
+                keywords: [],
+                upright: orientation.upright,
+                reversed: orientation.reversed,
+            };
+        }
+        const unavailable = {
+            short: 'English interpretation unavailable.',
+            detailed: 'An English interpretation for this rune is not available yet.',
+        };
+        return { ...rune, displayName: rune?.name || '', meaning: unavailable.short, keywords: [], upright: unavailable, reversed: unavailable };
+    }
     const content = RUNE_CONTENT_BY_LANGUAGE[language];
     if (!content) return rune;
     const [name, keywords, theme] = content[rune?.name] || [rune?.name || 'ルーン', ['導き', '可能性'], '自分の直感を信じ、今できることから始めましょう'];
