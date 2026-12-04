@@ -19,9 +19,9 @@
 4. 設定密鑰（不要放在 JSON 或 git）：
    ```sh
    npx wrangler secret put NVIDIA_API_KEY
-   npx wrangler secret put ADMIN_TOKEN
+   npx wrangler secret put config_token
    ```
-   `ADMIN_TOKEN` 請用密碼管理器產生至少 32 bytes 隨機值。Worker 不會在任何回應或 log 中記錄它。
+   `config_token` 請用密碼管理器產生至少 32 bytes 隨機值。Worker 不會在任何回應或 log 中記錄它。
 5. **正式環境必須手動**到 Cloudflare 為 Worker 加 Workers Rate Limiting binding，名稱 `API_RATE_LIMITER`，以 `CF-Connecting-IP` 做 key（建議先採每 IP 每分鐘 10 次，再按實際流量調整）。`wrangler.toml` 預設 `REQUIRE_RATE_LIMITER=true`；忘記建立 binding 時 Worker 會 fail closed，不會送出付費 API 請求。
 6. 部署：
    ```sh
@@ -29,7 +29,7 @@
    ```
 7. 將 Worker URL 設為 GitHub Actions repository variable `PUBLIC_LLM_WORKER_URL`（例如 `https://<worker-name>.<account>.workers.dev`）。Cloudflare Pages build 會把此公開 URL 注入產物的 `app-config.js`；它不是 secret，切勿填入 NVIDIA API key。若未設定，網站中的 AI 功能會保持停用。
 
-第一次部署的 `config/llm-config.json` 預設 `enabled: false`，所以還不會呼叫 NVIDIA。請到 `https://<worker-host>/admin` 開管理頁，貼上 `ADMIN_TOKEN`，按「讀取目前 JSON」，確認 `models` 裡的 ID 是你 NVIDIA NIM 帳號可用的模型，再設定 `activeModel` 並將 `enabled` 改為 `true`，最後儲存。管理 JSON 寫入 KV，不需因為換模型或開關 API 重新部署 Worker。
+第一次部署的 `config/llm-config.json` 預設 `enabled: false`，所以還不會呼叫 NVIDIA。請到 `https://<worker-host>/admin` 開管理頁，貼上 `config_token`，按「讀取目前 JSON」，確認 `models` 裡的 ID 是你 NVIDIA NIM 帳號可用的模型，再設定 `activeModel` 並將 `enabled` 改為 `true`，最後儲存。管理 JSON 寫入 KV，不需因為換模型或開關 API 重新部署 Worker。
 
 ## 只改管理 JSON
 
@@ -54,7 +54,7 @@
 - 語系只接受 `zh-TW`、`en`、`ja` 和明確列出的 alias；system instruction 的輸出語言由 Worker allowlist 決定，不信任前端的 `outputLanguage`。
 - CORS 只允許 `ALLOWED_ORIGINS`；Body 有大小與 prompt 長度上限。API key 不回傳給前端。
 - JSON structured logs 含 `requestId`/Cloudflare Ray ID、route、model、狀態、延遲與錯誤碼；**不記錄 prompt、回應內容、API key 或 IP**。錯誤回應的 `requestId` 可用於 Cloudflare Workers Logs / `npx wrangler tail` 查詢。
-- Admin API 要求 Bearer `ADMIN_TOKEN`；頁面只將 token 留在記憶體，不寫 `localStorage`。管理頁回應加上嚴格 CSP、`X-Frame-Options: DENY`、`no-store` 與 `no-referrer`。KV/secret 的 Cloudflare 控制台仍應啟用 MFA。
+- Admin API 要求 Bearer `config_token`；頁面只將 token 留在記憶體，不寫 `localStorage`。管理頁回應加上嚴格 CSP、`X-Frame-Options: DENY`、`no-store` 與 `no-referrer`。KV/secret 的 Cloudflare 控制台仍應啟用 MFA。
 
 ## 本機開發與測試
 

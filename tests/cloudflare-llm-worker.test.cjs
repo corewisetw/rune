@@ -25,7 +25,7 @@ function makeEnv({ config = null, withKv = true, ...overrides } = {}) {
         ALLOWED_ORIGINS: 'https://app.example',
         REQUIRE_RATE_LIMITER: 'false',
         NVIDIA_API_KEY: 'test-nvidia-secret-do-not-log',
-        ADMIN_TOKEN: 'test-admin-token-that-is-longer-than-thirty-two-characters',
+        config_token: 'test-admin-token-that-is-longer-than-thirty-two-characters',
         ...(withKv ? { LLM_CONFIG: kv } : {}),
         __kv: kv,
         ...overrides,
@@ -248,7 +248,7 @@ test('admin JSON requires a secret, validates allowlists and persists the active
         activeModel: defaultConfig.models[1].id,
         fallbackModels: [defaultConfig.models[0].id],
     });
-    const headers = { Authorization: `Bearer ${env.ADMIN_TOKEN}` };
+    const headers = { Authorization: `Bearer ${env.config_token}` };
     const saved = await worker.fetch(makeRequest('/admin/config', nextConfig, {
         method: 'PUT', origin: 'https://llm.example.workers.dev', headers,
     }), env);

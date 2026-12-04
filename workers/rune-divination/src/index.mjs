@@ -184,7 +184,7 @@ function timingSafeEqual(left, right) {
 }
 
 function authorizeAdmin(request, env) {
-    const token = env.ADMIN_TOKEN;
+    const token = env.config_token;
     if (typeof token !== 'string' || token.length < 32) {
         throw new HttpError(503, 'ADMIN_NOT_CONFIGURED', '管理驗證尚未設定');
     }

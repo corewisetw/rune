@@ -32,6 +32,6 @@ npm run build:pages
 
 ## NVIDIA Worker remains a separate service
 
-Pages hosts only the static frontend. The NVIDIA API key and all paid LLM calls stay in the Cloudflare Worker. Configure that Worker separately using [`../../workers/rune-divination/README.md`](../../workers/rune-divination/README.md): bind KV and `API_RATE_LIMITER`, set `NVIDIA_API_KEY` and `ADMIN_TOKEN` as Worker secrets, and allow the exact origin `https://rune2.corewise.me`. The Pages build receives only the public Worker URL.
+Pages hosts only the static frontend. The NVIDIA API key and all paid LLM calls stay in the Cloudflare Worker. Configure that Worker separately using [`../../workers/rune-divination/README.md`](../../workers/rune-divination/README.md): bind KV and `API_RATE_LIMITER`, set `NVIDIA_API_KEY` and `config_token` as Worker secrets, and allow the exact origin `https://rune2.corewise.me`. The Pages build receives only the public Worker URL.
 
 Pages preview deployments use different `pages.dev` origins. Keep the production Worker CORS allowlist restricted to `https://rune2.corewise.me`; previews can run with the Worker URL unset or use a separate staging Worker and allowlist.
