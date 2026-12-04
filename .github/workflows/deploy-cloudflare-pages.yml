@@ -26,10 +26,12 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Build with production subpath
+      - name: Build for the rune2 subdomain root
         run: npm run build:pages
         env:
-          PUBLIC_BASE_PATH: /rune/
+          PUBLIC_BASE_PATH: /
+          PUBLIC_SITE_ORIGIN: https://rune2.corewise.me
+          PUBLIC_LLM_WORKER_URL: ${{ vars.PUBLIC_LLM_WORKER_URL }}
 
       - name: Deploy Worker to Cloudflare
         run: |

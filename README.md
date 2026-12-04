@@ -1,7 +1,7 @@
 # 盧恩符石占卜 🔮
 
 > 免費線上盧恩符石占卜，結合古老北歐 Elder Futhark 智慧與 AI 輔助解讀。  
-> 靜態網站 · Cloudflare Pages 部署 · 多語言（zh-TW / en / ja / ko / fr / de / es）
+> 靜態網站 · Cloudflare Pages 部署 · 多語言（zh-TW / en / ja）
 
 ---
 
@@ -13,7 +13,7 @@
 | 🔮 三石陣占卜 | 探索過去・現在・未來 |
 | 🔮 單石占卜 | 快速指引 |
 | 🤖 AI 解讀 | 多語言輸出，JSON 共同語言層確保翻譯不失真 |
-| 🌍 多語言 | 自動偵測瀏覽器語系，支援 8 種語言 |
+| 🌍 多語言 | 可切換繁體中文、English、日本語，並記住選擇 |
 | 📚 符石圖鑑 | 24 個 Elder Futhark 符石獨立 SEO 內容頁 |
 | 💾 占卜紀錄 | LocalStorage 自動儲存，30 天保留 |
 | 🛡️ Rate Limit | 每日免費 3 次，防止 AI API 被濫用 |
@@ -38,6 +38,12 @@ python -m http.server 8000
 ```
 
 > **多 session 開發**：請先讀 `AGENTS.md`，使用 `node scripts/wt.mjs new <type>/<name>` 建立 worktree，不要直接在 main 改動。
+
+---
+
+## ☁️ NVIDIA API / Cloudflare Worker
+
+NVIDIA API key 與 LLM 呼叫都由 Cloudflare Worker 處理，不放進瀏覽器。Worker 有受 Bearer token 保護的 `/admin` JSON 管理頁，可切換 API 開關、active model 與 fallback model；設定儲存在 Cloudflare KV，修改後不必重新部署。Pages 部署至 `https://rune2.corewise.me/` 的 GitHub Actions 設定見 [`docs/guides/CI_DEPLOY.md`](docs/guides/CI_DEPLOY.md)；Worker 部署、Secrets、CORS、限流與日誌追蹤見 [`workers/rune-divination/README.md`](workers/rune-divination/README.md)。
 
 ---
 
@@ -67,7 +73,7 @@ rune-divination/
 │   │       ├── click-effects/  # RuneAscendCanvas 等
 │   │       └── shuffle-effects/# CardShuffleCanvas
 │   └── data/
-│       ├── i18n.js             # 多語言標籤（8 種語言）
+│       ├── i18n.js             # 語系 registry、UI 文案與符石語系資源
 │       └── runes-extended.js   # 24 個符石 SEO 擴充資料
 │
 ├── css/
@@ -117,13 +123,15 @@ rune-divination/
 
 ## 🌍 多語言架構
 
+語系由 `APP_LANGUAGE_REGISTRY` 集中管理：語系 ID、選單名稱、HTML locale、別名、AI 輸出語言與支援的解讀管線能力。選單依 registry 產生，`getSelectedLanguage()` 提供目前語系；解讀時會把語系明確傳給 prompt、API、符石內容與結果 renderer。各語系的完整符石牌義各自維護在 `js/data/rune-content/<locale>.js`（例如 `en.js`、`ja.js`、`zh-TW.js`），renderer 只依目前語系查詢同一套資料介面；檔名使用 canonical locale ID，`JP` 別名會正規化為 `ja`。
+
 AI 解讀採用 **JSON 共同語言層**：
 
-1. `DivinationSession.generatePrompt(lang)` → 要求 AI 輸出 JSON
-2. AI 回傳固定 key（`past`/`present`/`future`/`overall`/`advice`）+ 目標語言的文字
-3. `AIInterpreter.renderJSON(json, lang)` → 用 `js/data/i18n.js` 的標籤渲染 HTML
+1. `DivinationSession.generatePrompt(lang)` 要求 AI 使用選定語系並輸出 JSON。
+2. API 只收到語系 ID `language`；後端以伺服器端 allowlist 對應 AI 輸出語言，不信任客戶端傳入 system 指令。
+3. `AIInterpreter.renderJSON(json, lang)` 使用該語系的標籤渲染 HTML。
 
-新增語言只需在 `js/data/i18n.js` 加一個 key，不需改 prompt。
+新增語系時，新增 `js/data/rune-content/<locale>.js` 牌義檔並在 `index.html` 註冊，再於 `APP_LANGUAGE_REGISTRY` 註冊語系 ID、別名、輸出語言與管線能力，補上 `APP_UI_COPY`、`READING_LABELS` 及伺服器端 `server/output-language.js` allowlist，最後更新回歸測試。每份牌義檔使用相同 schema（`displayName`、`meaning`、`keywords`、`upright`、`reversed`），因此新增語系只需編輯該語系檔，不必複製或改寫 renderer。
 
 ---
 

@@ -1,0 +1,26 @@
+name = "rune-ai"
+main = "src/index.mjs"
+compatibility_date = "2025-03-01"
+workers_dev = true
+
+[vars]
+# Exact production frontend origin; local development overrides this in .dev.vars.
+ALLOWED_ORIGINS = "https://corewise.me,https://rune2.corewise.me"
+# Production fails closed unless API_RATE_LIMITER is configured. Local dev can opt out in .dev.vars.
+REQUIRE_RATE_LIMITER = "true"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "none"
+run_worker_first = ["/api/*", "/health", "/admin", "/admin/config"]
+
+# Create a KV namespace, then add its id here before deployment so the admin page
+# can save runtime settings without a new Worker deployment:
+#   npx wrangler kv namespace create RUNE_LLM_CONFIG
+[[kv_namespaces]]
+binding = "LLM_CONFIG"
+id = "9bcecfc349934081851545dc4117c8cc"
+
+# Optional but strongly recommended in production. Configure a Cloudflare Workers
+# Rate Limiting binding named API_RATE_LIMITER (e.g. 10 requests / IP / minute).

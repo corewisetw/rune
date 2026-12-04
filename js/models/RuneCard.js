@@ -51,36 +51,42 @@ class RuneCard {
     /**
      * 獲取當前方向的解釋
      */
-    getInterpretation() {
-        return this.isReversed ? this.reversed : this.upright;
+    getInterpretation(lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        const data = typeof getLocalizedRuneContent === 'function'
+            ? getLocalizedRuneContent(this, lang)
+            : this;
+        return this.isReversed ? data.reversed : data.upright;
     }
 
     /**
      * 獲取簡短解釋
      */
-    getShortInterpretation() {
-        return this.getInterpretation()?.short ?? '';
+    getShortInterpretation(lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        return this.getInterpretation(lang)?.short ?? '';
     }
 
     /**
      * 獲取詳細解釋
      */
-    getDetailedInterpretation() {
-        return this.getInterpretation()?.detailed ?? '';
+    getDetailedInterpretation(lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        return this.getInterpretation(lang)?.detailed ?? '';
     }
 
     /**
      * 獲取方向文字
      */
-    getOrientationText() {
-        return this.isReversed ? '逆位' : '正位';
+    getOrientationText(lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        return typeof t === 'function'
+            ? t(this.isReversed ? 'rune.reversed' : 'rune.upright', {}, lang)
+            : (this.isReversed ? '逆位' : '正位');
     }
 
     /**
      * 獲取完整描述
      */
-    getFullDescription() {
-        return `${this.name}（${this.chineseName}）- ${this.getOrientationText()}`;
+    getFullDescription(lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        const displayName = typeof getRuneDisplayName === 'function' ? getRuneDisplayName(this, lang) : this.chineseName;
+        return `${displayName} - ${this.getOrientationText(lang)}`;
     }
 
     /**

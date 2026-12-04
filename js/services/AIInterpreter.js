@@ -6,9 +6,13 @@
  *   3. 內建靜態文字 ← 最後防線
  */
 class AIInterpreter {
-    constructor(apiUrl = null) {
-        this.apiUrl = apiUrl || 'http://localhost:3000';
-        this.useBackup = !apiUrl;
+    constructor(apiUrl = undefined) {
+        const configuredUrl = apiUrl === undefined
+            ? globalThis.RUNE_CONFIG?.llm?.workerUrl
+            : apiUrl;
+        const normalizedUrl = this._normalizeApiUrl(configuredUrl);
+        this.apiUrl = normalizedUrl || 'http://localhost:3000';
+        this.useBackup = !normalizedUrl;
         this.timeout = 30000;
         this._readingsCache = null; // 快取 rune-readings.json
         this.outputGuard = typeof InterpretationGuard !== 'undefined' ? new InterpretationGuard() : null;
@@ -18,8 +22,28 @@ class AIInterpreter {
      * 設定 API URL
      */
     setApiUrl(url) {
-        this.apiUrl = url;
-        this.useBackup = !url;
+        const normalizedUrl = this._normalizeApiUrl(url);
+        this.apiUrl = normalizedUrl || 'http://localhost:3000';
+        this.useBackup = !normalizedUrl;
+    }
+
+    _normalizeApiUrl(url) {
+        if (typeof url !== 'string' || !url.trim()) return null;
+        const normalized = url.trim().replace(/\/+$/, '');
+        try {
+            const parsed = new URL(normalized);
+            return ['http:', 'https:'].includes(parsed.protocol) ? normalized : null;
+        } catch {
+            return null;
+        }
+    }
+
+    _remainingTimeout(deadline) {
+        const remainingMs = deadline - Date.now();
+        if (remainingMs > 0) return remainingMs;
+        const error = new Error('Interpretation deadline exceeded');
+        error.name = 'AbortError';
+        throw error;
     }
 
     /**
@@ -43,14 +67,14 @@ class AIInterpreter {
      * 查表解讀（主要路徑）
      * 從 rune-readings.json 取出每顆符石在對應位置的解讀
      */
-    async getTableInterpretation(session) {
+    async getTableInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        if (typeof getLanguageConfig === 'function' && !getLanguageConfig(lang).useTableReadings) return this.getStaticInterpretation(session, lang);
         const readings = await this._loadReadings();
         if (!readings) return null;
 
         const typeConfig = session.getTypeConfig();
         const posKeys    = typeConfig?.positionKeys || ['guidance'];
-        const labels     = { past:'過去影響', present:'當下狀況', future:'未來趨勢',
-                             overall:'總體建議', guidance:'符文指引' };
+        const labels = getLabels(lang);
 
         // 建立 posKey 對应表（rune index → posKey）
         const runePartsMap = {};
@@ -64,9 +88,9 @@ class AIInterpreter {
             const text        = runeData[orient]?.[posKey];
             if (!text) return;
 
-            const posLabel    = labels[posKey] || posKey;
-            const orientLabel = orient === 'reversed' ? '逆位' : '正位';
-            runePartsMap[posKey] = `<p><strong>${posLabel}</strong>——${rune.name}（${rune.chineseName}）· ${orientLabel}：${text}</p>`;
+            const posLabel = labels[posKey] || posKey;
+            const orientLabel = labels[orient];
+            runePartsMap[posKey] = `<p><strong>${posLabel}</strong>——${getRuneDisplayName(rune, lang)} · ${orientLabel}：${text}</p>`;
         });
 
         // 顯示順序：過去 → 當下 → 未來 → 總體建議 → 符文指引
@@ -84,7 +108,7 @@ class AIInterpreter {
         const firstOrient  = (firstRune?.isReversed && firstData?.reversed) ? 'reversed' : 'upright';
         const adviceText   = firstData?.[firstOrient]?.overall || firstData?.[firstOrient]?.guidance;
         if (adviceText) {
-            parts.push(`<p><strong>建議與行動</strong><br>${adviceText}</p>`);
+            parts.push(`<p><strong>${labels.advice}</strong><br>${adviceText}</p>`);
         }
 
         return parts.join('\n');
@@ -135,7 +159,7 @@ class AIInterpreter {
      * 數學草稿 → 後端 AI 潤飾 → 350-480 字散文
      * 失敗或無後端時回傳 null，讓外層改走查表路徑
      */
-    async getMathInterpretation(session, signal) {
+    async getMathInterpretation(session, signal, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW'), deadline = Date.now() + this.timeout) {
         const draft = this._buildMathDraft(session);
         if (!draft) return null;
 
@@ -145,15 +169,16 @@ class AIInterpreter {
         // 有後端：小型 AI 只負責把數學結果寫成散文；內容是否合格由本機機械守門判定。
         if (!this.outputGuard) {
             console.warn('[AIInterpreter] InterpretationGuard 未載入，使用純演算法 fallback');
-            return this._algorithmicFallback(session);
+            return this._algorithmicFallback(session, lang);
         }
 
         const requestPolish = async (sourceDraft) => {
+            const remainingMs = this._remainingTimeout(deadline);
             const controller = new AbortController();
             const abortFromCaller = () => controller.abort();
             if (signal?.aborted) abortFromCaller();
             else signal?.addEventListener('abort', abortFromCaller, { once: true });
-            const tid = setTimeout(() => controller.abort(), this.timeout);
+            const tid = setTimeout(() => controller.abort(), remainingMs);
             try {
                 const res = await fetch(`${this.apiUrl}/api/math-interpret`, {
                     method: 'POST',
@@ -161,7 +186,13 @@ class AIInterpreter {
                     body: JSON.stringify({ draft: sourceDraft }),
                     signal: controller.signal
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    const errorBody = await res.json().catch(() => ({}));
+                    const requestId = errorBody.requestId ? ` (requestId: ${errorBody.requestId})` : '';
+                    const error = new Error(`${errorBody.error || `HTTP ${res.status}`}${requestId}`);
+                    error.code = errorBody.code;
+                    throw error;
+                }
                 const data = await res.json();
                 if (!data.success || !data.interpretation) throw new Error(data.error || 'AI 未回傳解讀');
                 return data.interpretation;
@@ -185,39 +216,21 @@ class AIInterpreter {
 
             console.warn('[AIInterpreter] 二次潤飾仍未通過機械檢查，退回純演算法解讀', checked.issues);
         } catch (e) {
+            if (e.code === 'FEATURE_DISABLED') return null;
             if (e.name !== 'AbortError') {
                 console.warn('[AIInterpreter] math-interpret 失敗，退回純演算法解讀', e.message);
             }
         }
-        return this._algorithmicFallback(session);
+        return this._algorithmicFallback(session, lang);
     }
 
     /** 純 client-side fallback：不呼叫 AI，僅由抽到的符石與其關鍵詞組合成三段散文。 */
-    _algorithmicFallback(session) {
+    _algorithmicFallback(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
+        const languageConfig = typeof getLanguageConfig === 'function' ? getLanguageConfig(lang) : null;
+        if (languageConfig && !languageConfig.supportsInterpretationGuard) return this.getStaticInterpretation(session, lang);
         return this.outputGuard
             ? this.outputGuard.fallback(session)
-            : this.getStaticInterpretation(session);
-    }
-
-    /**
-     * 把結構化草稿轉成可讀 HTML（API 不可用時的 fallback 顯示）
-     */
-    _mathDraftToHtml(draft) {
-        if (!draft) return '';
-        // 草稿分成「結構分析」與「牌面素材」兩個主要區塊，轉為 HTML
-        const lines = draft.split('\n').filter(l => l.trim());
-        const parts = [];
-        let section = null; // [fix] 初始 null 而非 ''，避免開頭空標題被 push
-        for (const line of lines) {
-            if (line.startsWith('【')) {
-                // 章節標題（只有上一個 section 不為 null 時才 push）
-                if (section !== null) parts.push(`<p><strong>${section}</strong></p>`);
-                section = line.replace(/[【】]/g, '').trim();
-            } else if (line.startsWith('- ')) {
-                parts.push(`<p>${line.substring(2)}</p>`);
-            }
-        }
-        return parts.join('\n');
+            : this.getStaticInterpretation(session, lang);
     }
 
     // ══════════════════════════════════════════════════════════
@@ -231,24 +244,32 @@ class AIInterpreter {
      * 有 API：數學引擎+AI 潤飾 → 失敗 → 查表（rune-readings.json）
      * 查表也失敗：最後備用（符文卡內建資料）
      */
-    async interpret(session, { signal } = {}) {
-        const lang = (typeof navigator !== 'undefined') ? navigator.language : 'zh-TW';
+    async interpret(session, { signal, language } = {}) {
+        const deadline = Date.now() + this.timeout;
+        const requestedLanguage = language || (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : session.language || 'zh-TW');
+        const lang = typeof normalizeSelectedLanguage === 'function'
+            ? normalizeSelectedLanguage(requestedLanguage)
+            : requestedLanguage;
+        session.language = lang;
+        const languageConfig = typeof getLanguageConfig === 'function' ? getLanguageConfig(lang) : null;
+        const supportsMathPolish = languageConfig ? languageConfig.supportsMathPolish : lang === 'zh-TW';
 
         // 無後端：跳過數學引擎草稿，直接查表
         if (this.useBackup) {
-            const tableResult = await this.getTableInterpretation(session);
+            const tableResult = await this.getTableInterpretation(session, lang);
             if (signal?.aborted) return '';
             if (tableResult) return tableResult;
-            return await this.getBackupInterpretation(session);
+            return await this.getBackupInterpretation(session, lang);
         }
 
         // 有後端：1.數學引擎+AI  2.一般 AI  3.失敗則走查表
         try {
-            if (session.type === 'four-runes' && typeof RuneMathEngine !== 'undefined') {
-                const mathResult = await this.getMathInterpretation(session, signal);
+            // Math polish is opt-in per locale; other languages use the language-aware AI endpoint.
+            if (session.type === 'four-runes' && supportsMathPolish && typeof RuneMathEngine !== 'undefined') {
+                const mathResult = await this.getMathInterpretation(session, signal, lang, deadline);
                 if (mathResult) return mathResult;
             }
-            const aiResult = await this.getAIInterpretation(session, lang, signal);
+            const aiResult = await this.getAIInterpretation(session, lang, signal, deadline);
             if (aiResult) return aiResult;
         } catch (error) {
             if (error.name !== 'AbortError') {
@@ -258,28 +279,45 @@ class AIInterpreter {
 
         if (signal?.aborted) return '';
         // API 完全失敗 → 查表（與無後端路徑相同結果）
-        const tableResult = await this.getTableInterpretation(session);
+        const tableResult = await this.getTableInterpretation(session, lang);
         if (tableResult) return tableResult;
-        return await this.getBackupInterpretation(session);
+        return await this.getBackupInterpretation(session, lang);
     }
 
     /**
      * 將 AI 回傳的 JSON 渲染成 HTML
      * 標籤由 i18n.js getLabels() 提供，與 AI 輸出內容完全分離
      */
+    _escapeHtml(value) {
+        return String(value).replace(/[&<>\"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;',
+        }[char]));
+    }
+
     renderJSON(json, lang) {
         const labels = (typeof getLabels === 'function')
             ? getLabels(lang)
             : { past:'Past', present:'Present', future:'Future', overall:'Overall',
                 guidance:'Guidance', advice:'Advice', upright:'Upright', reversed:'Reversed' };
+        const allowedKeys = new Set(['past', 'present', 'future', 'overall', 'guidance']);
+        if (!json || !Array.isArray(json.positions) || json.positions.length < 1 || json.positions.length > 4
+            || typeof json.advice !== 'string' || json.advice.length > 6_000) return null;
+        const seenKeys = new Set();
+        if (json.positions.some(p => {
+            if (!p || !allowedKeys.has(p.key) || seenKeys.has(p.key) || typeof p.rune !== 'string'
+                || !p.rune.trim() || p.rune.length > 100 || typeof p.text !== 'string'
+                || !p.text.trim() || p.text.length > 6_000 || typeof p.upright !== 'boolean') return true;
+            seenKeys.add(p.key);
+            return false;
+        })) return null;
 
-        const parts = (json.positions || []).map(p => {
+        const parts = json.positions.map(p => {
             const label  = labels[p.key] || p.key;
             const orient = p.upright ? labels.upright : labels.reversed;
-            return `<p><strong>${label}</strong>——${p.rune} · ${orient}：${p.text}</p>`;
+            return `<p><strong>${label}</strong>——${this._escapeHtml(p.rune)} · ${orient}：${this._escapeHtml(p.text)}</p>`;
         });
         if (json.advice) {
-            parts.push(`<p><strong>${labels.advice}</strong><br>${json.advice}</p>`);
+            parts.push(`<p><strong>${labels.advice}</strong><br>${this._escapeHtml(json.advice)}</p>`);
         }
         return parts.join('\n');
     }
@@ -287,29 +325,29 @@ class AIInterpreter {
     /**
      * 調用 AI API 獲取解讀，解析 JSON 後用 i18n 渲染
      */
-    async getAIInterpretation(session, lang, signal) {
+    async getAIInterpretation(session, lang, signal, deadline = Date.now() + this.timeout) {
         const prompt = session.generatePrompt(lang);
-        
+        const remainingMs = this._remainingTimeout(deadline);
         const controller = new AbortController();
         const abortFromCaller = () => controller.abort();
         if (signal?.aborted) abortFromCaller();
         else signal?.addEventListener('abort', abortFromCaller, { once: true });
-        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-        
+        const timeoutId = setTimeout(() => controller.abort(), remainingMs);
+
         try {
             const response = await fetch(`${this.apiUrl}/api/interpret`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ prompt }),
+                body: JSON.stringify({ prompt, language: lang }),
                 signal: controller.signal
             });
-            
-            clearTimeout(timeoutId);
-            
+
             if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+                const errorBody = await response.json().catch(() => ({}));
+                const requestId = errorBody.requestId || response.headers.get('X-Request-ID');
+                throw new Error(`HTTP error! status: ${response.status}${requestId ? ` (requestId: ${requestId})` : ''}`);
             }
             
             const data = await response.json();
@@ -322,34 +360,28 @@ class AIInterpreter {
                     const parsed  = JSON.parse(jsonStr);
                     return this.renderJSON(parsed, lang);
                 } catch (parseErr) {
-                    // AI 沒照格式輸出，直接顯示原文（降級）
-                    console.warn('JSON 解析失敗，使用原始文字:', parseErr.message);
-                    return data.interpretation;
+                    // Never inject an untrusted raw model response as HTML; let interpret() use its local fallback.
+                    console.warn('[AIInterpreter] AI JSON 無效，改用本地備用牌義', parseErr.message);
+                    return null;
                 }
             } else {
                 throw new Error(data.error || '解讀失敗');
             }
-            
-        } catch (error) {
-            clearTimeout(timeoutId);
-            signal?.removeEventListener('abort', abortFromCaller);
-            throw error;
+
         } finally {
+            clearTimeout(timeoutId);
             signal?.removeEventListener('abort', abortFromCaller);
         }
     }
 
     /**
-     * 生成備用解讀（不需要 AI API，含模擬延遲）
-     */
-    /**
      * 生成備用解讀（AI 完全失敗時的結果頁備案）
      * 與 getStaticInterpretation 相同：只有符文固有含義，不含總體建議 / 建議與行動
      * 「內部用 AI model 或數學草稿」是準您的內層實現細節，不應和 rate limit 連在一起
      */
-    async getBackupInterpretation(session) {
+    async getBackupInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         await this._delay(1500);
-        return this.getStaticInterpretation(session);
+        return this.getStaticInterpretation(session, lang);
     }
 
     /**
@@ -361,22 +393,23 @@ class AIInterpreter {
      *
      * 用於：rate limit 時存入歷史 / AI 失敗时的備案內容
      */
-    getStaticInterpretation(session) {
+    getStaticInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         const typeConfig = session.getTypeConfig();
         const categoryInfo = session.getCategoryConfig();
         let parts = [];
         if (typeConfig.runeCount === 4) {
             // 只取 past/present/future，跳過 overall（總體建議需 AI 綜合）
             const [, past, present, future] = session.selectedRunes;
+            const labels = getLabels(lang);
             parts = [
-                `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-                `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-                `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+                `<strong>${labels.past}</strong>——${past.getFullDescription(lang)}：${past.getDetailedInterpretation(lang)}`,
+                `<strong>${labels.present}</strong>——${present.getFullDescription(lang)}：${present.getDetailedInterpretation(lang)}`,
+                `<strong>${labels.future}</strong>——${future.getFullDescription(lang)}：${future.getDetailedInterpretation(lang)}`,
             ];
         } else if (typeConfig.runeCount === 3) {
-            parts = this._generateThreeRunesInterpretation(session);
+            parts = this._generateThreeRunesInterpretation(session, lang);
         } else {
-            parts = this._generateSingleRuneInterpretation(session, categoryInfo);
+            parts = this._generateSingleRuneInterpretation(session, categoryInfo, lang);
         }
         return parts.map(p => `<p>${p}</p>`).join('\n');
     }
@@ -384,36 +417,26 @@ class AIInterpreter {
     /**
      * 生成三石陣解讀
      */
-    _generateThreeRunesInterpretation(session) {
+    _generateThreeRunesInterpretation(session, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         const [past, present, future] = session.selectedRunes;
+        const labels = getLabels(lang);
         return [
-            `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-            `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-            `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
-        ];
-    }
-
-    /**
-     * 生成四石陣解讀
-     */
-    _generateFourRunesInterpretation(session) {
-        const [overall, past, present, future] = session.selectedRunes;
-        return [
-            `<strong>總體建議</strong>——${overall.getFullDescription()}：${overall.getDetailedInterpretation()}`,
-            `<strong>過去影響</strong>——${past.getFullDescription()}：${past.getDetailedInterpretation()}`,
-            `<strong>當下狀況</strong>——${present.getFullDescription()}：${present.getDetailedInterpretation()}`,
-            `<strong>未來趨勢</strong>——${future.getFullDescription()}：${future.getDetailedInterpretation()}`,
+            `<strong>${labels.past}</strong>——${past.getFullDescription(lang)}：${past.getDetailedInterpretation(lang)}`,
+            `<strong>${labels.present}</strong>——${present.getFullDescription(lang)}：${present.getDetailedInterpretation(lang)}`,
+            `<strong>${labels.future}</strong>——${future.getFullDescription(lang)}：${future.getDetailedInterpretation(lang)}`,
         ];
     }
 
     /**
      * 生成單石解讀
      */
-    _generateSingleRuneInterpretation(session, categoryInfo) {
+    _generateSingleRuneInterpretation(session, categoryInfo, lang = (typeof getSelectedLanguage === 'function' ? getSelectedLanguage() : 'zh-TW')) {
         const rune = session.selectedRunes[0];
-        const context = categoryInfo?.name ? `針對${categoryInfo.name}方面，` : '';
+        const categoryLabel = typeof t === 'function' ? t(`question.${session.category}`, {}, lang) : categoryInfo?.name;
+        const context = categoryLabel ? `${categoryLabel}：` : '';
+        const guidance = getLabels(lang).guidance;
         return [
-            `${context}${rune.getFullDescription()} 給予的指引：${rune.getDetailedInterpretation()}`
+            `${context}${rune.getFullDescription(lang)}・${guidance}：${rune.getDetailedInterpretation(lang)}`
         ];
     }
 

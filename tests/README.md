@@ -76,13 +76,18 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `verify-layered-card.mjs` | 分層疊圖卡片結構：底層背景永遠正向、石頭逆位正確 | PORT |
 | `verify-card-layer-alignment.mjs` | 符石含義 modal 疊圖對齊 + 卡片背景提亮設定 | PORT |
 | `verify-footer-kofi-image.mjs` | Footer Ko-fi 圖片顯示正常 | PORT |
+| `v3-start-button-glow.mjs` | v3 首頁開始占卜按鈕呼吸光暈、減少動態偏好與點擊流程 | PORT |
+| `v3-overall-stone-label-glow.mjs` | 系統自動選擇整體石頭後，標籤發光並尊重減少動態偏好 | PORT |
+| `v3-language-selector.mjs` | v3 首頁繁中／英文／日文切換、持久化與手機版位置 | PORT |
+| `v3-app-language-switch.mjs` | Registry 語系選單、英文／日文結果標籤與符石內容、AI 語系參數、歷史 fallback 及持久化 | PORT |
+| `i18n-perf-verify.mjs` | 5 秒語系切換量測、Long Task 與切換同步耗時（< 100ms） | PORT |
 
 #### B3. 資料與 API
 
 | 腳本 | 在驗什麼 | 改什麼 |
 |---|---|---|
 | `verify-readings-table.mjs` | 25 顆符石靜態查表解讀完整性 | PORT + SHOT |
-| `deploy-path.test.cjs` | CI `/rune/` artifact 包含靜態解讀 JSON，且前端依 base path 相對載入 | `node --test tests/deploy-path.test.cjs` |
+| `deploy-path.test.cjs` | CI `/rune/` 舊路徑與 Cloudflare Pages 子網域 `/` artifact、SEO origin 和 Worker URL 注入 | `node --test tests/deploy-path.test.cjs` |
 | `verify-rune-fromjson.mjs` | RuneCard.fromJSON 序列化/反序列化正確 | PORT |
 | `verify-manifest-fetch.mjs` | site.webmanifest 本機路徑可正確 fetch（防 404） | PORT |
 | `verify-github-pages-subpath.mjs` | 模擬 GitHub Pages `/rune/` 子路徑，檢查 CSS、JS、符石圖片與手機版溢位 | PORT |
@@ -91,6 +96,11 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `verify-aurora-bg.mjs` | AuroraNebulaCanvas 已載入並運作 | PORT |
 | `interpretation-guard.test.cjs` | 禁用詞、必備牌面關鍵詞、字數／句數／三段格式、重試與純演算法 fallback | `node --test` |
 | `interpretation-guard-verify.mjs` | Browser lazy-loader、AI 重試一次後退回無禁用詞三段 fallback | PORT |
+| `cloudflare-llm-worker.test.cjs` | Worker API 開關、CORS、KV 管理授權、模型 fallback、Retry-After、避免模糊網路錯誤重複計費 | `node --test tests/cloudflare-llm-worker.test.cjs` |
+| `cloudflare-llm-admin.mjs` | Worker 管理頁呈現、Bearer 驗證錯誤與頁面 JS 無錯 | Wrangler local :8790 + BrowserPool |
+| `nvidia-provider.test.cjs` | NVIDIA 相容 API adapter、timeout、429 與錯誤回應處理 | `node --test tests/nvidia-provider.test.cjs` |
+| `llm-client-config.test.cjs` | 瀏覽器只讀公開 Worker URL、明確 `null` 仍可停用 API | `node --test tests/llm-client-config.test.cjs` |
+| `llm-config.test.cjs` | 共用設定允許不同 shell 的布林功能旗標，正式限流預設 fail-closed | `node --test tests/llm-config.test.cjs` |
 
 #### B4. 額度系統
 
@@ -108,6 +118,7 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `rune-directory-links-verify.mjs` | 點擊圖鑑連結驗證 Fehu / Wyrd 導頁，確認空白符石內容 | PORT |
 | `btn-kofi-hidden-verify.mjs` | Ko-fi 按鈕在結果頁正確顯示/隱藏 | PORT |
 | `rune-en-orientation.test.cjs` | 靜態檢查 25 個生成頁都有完整英文正逆位內容 | 無 |
+| `rune-content-locales.test.cjs` | 驗證 zh-TW／en／ja 各有完整 25 顆符石牌義檔，且 schema 一致 | `node --test tests/rune-content-locales.test.cjs` |
 | `rune-guide-doc.test.cjs` | 25 顆符文指南完整性（意義、正逆位、三大組、四元素） | 無 |
 
 ---

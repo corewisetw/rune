@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { RUNES_DATA } = require('../runes-data.js');
-const RUNES_ORIENTATION_EN = require('../js/data/runes-orientation-en.js');
+const EN_RUNE_CONTENT = require('../js/data/rune-content/en.js');
 const ORIENTATION_FIELDS = ['uptShort', 'uptDetail', 'revShort', 'revDetail'];
 const CJK = /[\u3400-\u9fff]/;
 
@@ -23,7 +23,7 @@ test('all English rune SEO pages have translated upright and reversed copy', () 
 
     for (const rune of runes) {
         const slug = rune.name.toLowerCase();
-        const translation = RUNES_ORIENTATION_EN[slug];
+        const translation = EN_RUNE_CONTENT[slug];
         assert.ok(translation, `missing English orientation data for ${slug}`);
 
         for (const direction of ['upright', 'reversed']) {

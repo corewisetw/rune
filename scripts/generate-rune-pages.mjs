@@ -22,7 +22,7 @@ const req   = createRequire(root + '/package.json');
 
 const { RUNES_DATA }     = req(root + '/runes-data.js');
 const { RUNES_EXTENDED } = req(root + '/js/data/runes-extended.js');
-const RUNES_ORIENTATION_EN = req(root + '/js/data/runes-orientation-en.js');
+const EN_RUNE_CONTENT = req(root + '/js/data/rune-content/en.js');
 
 mkdirSync(path.join(root, 'runes'), { recursive: true });
 
@@ -31,7 +31,7 @@ const merged = RUNES_DATA
     .map(r => {
         const slug = r.name.toLowerCase();
         const ext = RUNES_EXTENDED.find(e => e.slug === slug);
-        const orientationEn = RUNES_ORIENTATION_EN[slug];
+        const orientationEn = EN_RUNE_CONTENT[slug];
         if (!orientationEn?.upright?.short || !orientationEn?.upright?.detailed
             || !orientationEn?.reversed?.short || !orientationEn?.reversed?.detailed) {
             throw new Error(`Missing English orientation copy for rune: ${slug}`);

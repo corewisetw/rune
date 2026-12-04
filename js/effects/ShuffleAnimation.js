@@ -39,7 +39,7 @@ class ShuffleAnimation {
         this.wrapper = document.createElement('div');
         this.wrapper.className = 'shuffle-animation';
         this.wrapper.innerHTML = `
-            <div class="shuffle-animation__title">正在洗牌...</div>
+            <div class="shuffle-animation__title">${t('shuffle.title')}</div>
             <div class="shuffle-animation__cards" id="shuffleCards"></div>
         `;
         

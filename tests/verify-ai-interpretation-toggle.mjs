@@ -10,7 +10,7 @@ async (page) => {
   await page.route('**/js/config/app-config.js', async route => {
     const response = await route.fetch();
     let body = await response.text();
-    if (configAiEnabled) body = body.replace('aiInterpretationEnabled: false', 'aiInterpretationEnabled: true');
+    if (configAiEnabled) body = body.replace("const llmWorkerUrl = '';", "const llmWorkerUrl = 'https://mock-worker.example';");
     await route.fulfill({ response, body });
   });
 
@@ -22,6 +22,7 @@ async (page) => {
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.addInitScript(() => {
     try {
+      localStorage.setItem('rune_divination_language', 'zh-TW');
       localStorage.removeItem('rune_ai_interpretation_enabled');
       localStorage.removeItem('rune_quota');
       sessionStorage.removeItem('rune_last_result');
@@ -29,6 +30,8 @@ async (page) => {
   });
   await page.goto(PORT + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.RuneApp && !!window.DivinationSession);
+  // This script verifies the legacy result-pane AI switch beneath the V3 overlay.
+  await page.evaluate(() => { if (document.getElementById('v3-shell')) document.getElementById('v3-shell').style.display = 'none'; });
 
   await page.evaluate(async () => {
     const app = window.RuneApp;
@@ -219,7 +222,7 @@ async (page) => {
     && defaultState.documentWidth <= defaultState.viewportWidth
     && defaultState.toggleWidth === 0
     && defaultState.title === '符石牌義'
-    && defaultState.message.includes('Fehu（費胡）- 正位')
+    && defaultState.message.includes('符石指引——財富')
     && defaultState.message.includes('豐盛')
     && !defaultState.message.includes('功能目前')
     && !defaultState.interpreterLoaded
@@ -240,14 +243,14 @@ async (page) => {
     && fourRuneState.labelOrder.every((index, position, order) =>
       index >= 0 && (position === 0 || index > order[position - 1])
     )
-    && fourRuneState.message.includes('過去影響——Uruz（野牛）')
-    && fourRuneState.message.includes('當下狀況——Tiwaz（戰神）')
-    && fourRuneState.message.includes('未來趨勢——Berkano（樺樹）')
-    && fourRuneState.message.includes('總體建議——Fehu（財富）')
+    && fourRuneState.message.includes('過去影響——野牛 - 正位')
+    && fourRuneState.message.includes('當下狀況——戰神 - 正位')
+    && fourRuneState.message.includes('未來趨勢——樺樹 - 正位')
+    && fourRuneState.message.includes('總體建議——財富 - 正位')
     && fourRuneState.message.includes('豐盛')
-    && fourRuneState.message.includes('力量牌義')
-    && fourRuneState.message.includes('勇氣牌義')
-    && fourRuneState.message.includes('成長牌義')
+    && fourRuneState.message.includes('野牛般的原始生命力')
+    && fourRuneState.message.includes('戰神提爾的勇氣')
+    && fourRuneState.message.includes('樺樹的新生')
     && enabledState.checked === true
     && enabledState.status === '已開啟'
     && enabledState.title === 'AI 智慧解讀'

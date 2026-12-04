@@ -11,6 +11,35 @@ async (page) => {
   await page.goto(PORT + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1000);
 
+  // V3 以沉浸式 shell 取代舊首頁；舊 navbar 被 shell 遮住是設計行為，
+  // 因此在 V3 站點改驗 V3 開場與重置互動，不點擊舊版首頁導覽。
+  if (await page.locator('#v3-shell').count()) {
+    const shellVisible = await page.locator('#v3-shell').isVisible();
+    const idleVisible = await page.locator('#v3-idle').isVisible();
+    const startVisible = await page.locator('#v3-start-btn').isVisible();
+    const startEnabled = await page.locator('#v3-start-btn').isEnabled();
+    const canvasReset = await page.evaluate(() => {
+      const canvas = document.getElementById('v3-stone-cvs');
+      if (!canvas || !window.v3Controller) return false;
+      canvas.style.pointerEvents = 'none';
+      canvas.style.cursor = 'default';
+      window.v3Controller.reset();
+      return canvas.style.pointerEvents === '' && canvas.style.cursor === '';
+    });
+    results.push({ test: 'V3 shell 可見', pass: shellVisible });
+    results.push({ test: 'V3 IDLE 開場可見', pass: idleVisible });
+    results.push({ test: 'V3 開始按鈕可操作', pass: startVisible && startEnabled });
+    results.push({ test: 'V3 reset 恢復選石 canvas', pass: canvasReset });
+    results.push({ test: '無JS錯誤', pass: errors.length === 0, detail: errors[0] });
+    const failed = results.filter(r => !r.pass);
+    return {
+      pass: failed.length === 0,
+      summary: `${results.length - failed.length}/${results.length} passed (V3)`,
+      failed: failed.map(r => `${r.test}${r.detail ? ' ('+r.detail+')' : ''}`),
+      results,
+    };
+  }
+
   // ── A. 基本元素 ────────────────────────────────────────────────
   results.push({ test: 'A1 startBtn 可見',      pass: await page.locator('#startBtn').isVisible() });
   results.push({ test: 'A2 navHistoryBtn 可見',  pass: await page.locator('#navHistoryBtn').isVisible() });

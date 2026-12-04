@@ -56,7 +56,7 @@ class Drawer {
      * @param {Object} [opts] { backLabel, subtitle, counter, onBack, rightHint }
      */
     showDetail(html, opts = {}) {
-        const { backLabel = '← 返回', subtitle, counter, onBack, rightHint } = opts;
+        const { backLabel = t('drawer.back'), subtitle, counter, onBack, rightHint } = opts;
         const counterHtml = (this.pager && counter)
             ? `<span class="drawer__counter">${counter}</span>` : '';
         const rightHintHtml = (!this.pager && rightHint)
