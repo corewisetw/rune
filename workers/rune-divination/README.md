@@ -1,5 +1,9 @@
 # Cloudflare NVIDIA LLM Gateway
 
+> **已部署**：`https://rune-ai.corewise-me.workers.dev`  
+> **Admin 頁**：`https://rune-ai.corewise-me.workers.dev/admin`（輸入 `config_token`）  
+> **維護手冊**：見 [`docs/MAINTENANCE.md`](../../docs/MAINTENANCE.md)
+
 這個 Worker 把符石網站的 `/api/interpret`、`/api/math-interpret` 轉送到 NVIDIA NIM OpenAI-compatible Chat Completions API。瀏覽器只呼叫 Worker；NVIDIA API key、模型選擇、功能開關都留在 Worker / Cloudflare，絕不放進前端。
 
 共用元件放在 `workers/shared/`：`nvidia-provider.mjs` 處理固定 NVIDIA endpoint、timeout、錯誤分類與回應解析；`llm-config.mjs` 驗證跨站共用的設定 schema。不同網站 shell 可重用 provider/config，再各自提供 route adapter 和 prompt。
@@ -15,12 +19,13 @@
    npx wrangler kv namespace create RUNE_LLM_CONFIG
    ```
    把輸出的 ID 加入 `wrangler.toml`，取消註解 `[[kv_namespaces]]` 區塊，binding 名稱必須是 `LLM_CONFIG`。這是管理頁即時存取設定的儲存空間。
-3. `wrangler.toml` 預設只允許正式前端 origin `https://rune2.corewise.me`。若更換前端網域，部署前更新 `ALLOWED_ORIGINS`；本機開發則在被 gitignore 的 `.dev.vars` 覆寫為 localhost origins。不要使用 `*`。
+3. `wrangler.toml` 預設允許 `https://corewise.me` 與 `https://rune2.corewise.me`。若更換前端網域，部署前更新 `ALLOWED_ORIGINS`；本機開發則在被 gitignore 的 `.dev.vars` 覆寫為 localhost origins。不要使用 `*`。
 4. 設定密鑰（不要放在 JSON 或 git）：
    ```sh
    npx wrangler secret put NVIDIA_API_KEY
    npx wrangler secret put config_token
    ```
+   > ✅ 已在 Cloudflare Dashboard → corewise-me 帳號設定完成。
    `config_token` 請用密碼管理器產生至少 32 bytes 隨機值。Worker 不會在任何回應或 log 中記錄它。
 5. **正式環境必須手動**到 Cloudflare 為 Worker 加 Workers Rate Limiting binding，名稱 `API_RATE_LIMITER`，以 `CF-Connecting-IP` 做 key（建議先採每 IP 每分鐘 10 次，再按實際流量調整）。`wrangler.toml` 預設 `REQUIRE_RATE_LIMITER=true`；忘記建立 binding 時 Worker 會 fail closed，不會送出付費 API 請求。
 6. 部署：
