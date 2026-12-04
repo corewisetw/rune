@@ -352,6 +352,17 @@
     <!-- Main App -->
     <script src="js/app-main.js" defer></script>
 
+    <!-- [perf] Service Worker：靜態資源瀏覽器端快取，繞過 GitHub Pages 固定 10 分鐘的 Cache-Control -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker
+                    .register(new URL('sw.js', document.baseURI).href)
+                    .catch(() => {});
+            });
+        }
+    </script>
+
     <!-- 底部 -->
     <footer class="site-footer">
         <span>design by corewise</span>
