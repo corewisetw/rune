@@ -243,6 +243,15 @@
 }
 .v3-picked__item--filled .v3-picked__label { color: rgba(255,210,70,0.7); }
 .v3-picked__item--system .v3-picked__label { color: rgba(255,255,255,0.12); }
+.v3-picked__item--system.v3-picked__item--filled .v3-picked__label {
+  color: rgba(255, 226, 145, 0.96);
+  text-shadow: 0 0 8px rgba(255, 210, 105, 0.82), 0 0 20px rgba(224, 168, 77, 0.48);
+  animation: v3-overall-label-breathe 2.6s ease-in-out infinite;
+}
+@keyframes v3-overall-label-breathe {
+  0%,100% { opacity: 0.78; }
+  50% { opacity: 1; }
+}
 
 /* ── 點擊拾取特效（金色光環）── */
 .v3-pick-ring {
@@ -470,7 +479,8 @@
   #v3-idle .v3-breathing,
   #v3-idle .v3-breathing__frame,
   #v3-idle .v3-breathing__frame::before,
-  #v3-idle .v3-breathing__text {
+  #v3-idle .v3-breathing__text,
+  .v3-picked__item--system.v3-picked__item--filled .v3-picked__label {
     animation: none;
   }
 

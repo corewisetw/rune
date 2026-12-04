@@ -77,6 +77,7 @@ node pool-run.mjs tests/perf-render-load.mjs # CSS transition + Long Task（< 20
 | `verify-card-layer-alignment.mjs` | 符石含義 modal 疊圖對齊 + 卡片背景提亮設定 | PORT |
 | `verify-footer-kofi-image.mjs` | Footer Ko-fi 圖片顯示正常 | PORT |
 | `v3-start-button-glow.mjs` | v3 首頁開始占卜按鈕呼吸光暈、減少動態偏好與點擊流程 | PORT |
+| `v3-overall-stone-label-glow.mjs` | 系統自動選擇整體石頭後，標籤發光並尊重減少動態偏好 | PORT |
 
 #### B3. 資料與 API
 
