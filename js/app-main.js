@@ -529,8 +529,8 @@ class RuneDivinationApp {
             const runeId = (rune.name || '').toLowerCase();
             item.innerHTML = `
                 <div class="rune-card-slot rune-card-slot--revealed">
-                    <img src="${assets?.getCardBgUrl() || ''}" alt="" class="rune-card-bg">
-                    <img src="${assets?.getFrontLibraryUrl(runeId) || ''}" alt="${rune.name}" class="rune-card-stone">
+                    <img src="${assets?.getCardBgUrl() || ''}" alt="" class="rune-card-bg" loading="lazy" decoding="async">
+                    <img src="${assets?.getFrontLibraryUrl(runeId) || ''}" alt="${rune.name}" class="rune-card-stone" loading="lazy" decoding="async">
                 </div>
                 <span class="rune-library__name">${rune.name}</span>
                 <span class="rune-library__cname">${rune.chineseName}</span>
